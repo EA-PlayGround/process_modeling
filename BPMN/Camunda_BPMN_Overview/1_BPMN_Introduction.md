@@ -80,4 +80,4 @@ The exclusive gateway helps representing multiple possible paths.
 
 ---
 
-Last updated at 2026-11-28
+Last updated at 2026-11-29
