@@ -8,6 +8,7 @@ Course link: https://academy.camunda.com/bpmn-overview/
     - [Main BPMN Elements](#main-bpmn-elements)
       - [BPMN Diagram Example: Linear Process](#bpmn-diagram-example-linear-process)
       - [BPMN Process with Exclusive Gateway](#bpmn-process-with-exclusive-gateway)
+      - [](#)
   - [Gateways](#gateways)
   - [Course Completion](#course-completion)
   - [Additional Information](#additional-information)
@@ -70,7 +71,15 @@ BPMN file: [linear_process.bpmn](./linear_process.bpmn)
 
 The exclusive gateway helps representing multiple possible paths.
 
+![exclusive-gateway-sample](img/exclusive-gateway-sample.png)
 
+BPMN file: [exclusive_gateway.bpmn](./exclusive_gateway.bpmn)
+
+| Key Element | Best Practice |
+| --- | --- |
+| Exclusive Gateway | In this example, the gateway shows that there are two possible outcome: to send the items with, or without insurance (since out of stock).<br/>As best practice you should **label gateways using a question mark**. |
+
+#### 
 
 ## Gateways
 
