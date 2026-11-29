@@ -6,6 +6,8 @@ Course link: https://academy.camunda.com/bpmn-overview/
   - [Introduction](#introduction)
     - [Introduction to BPMN](#introduction-to-bpmn)
     - [Main BPMN Elements](#main-bpmn-elements)
+      - [BPMN Diagram Example: Linear Process](#bpmn-diagram-example-linear-process)
+      - [BPMN Process with Exclusive Gateway](#bpmn-process-with-exclusive-gateway)
   - [Gateways](#gateways)
   - [Course Completion](#course-completion)
   - [Additional Information](#additional-information)
@@ -42,7 +44,33 @@ BPMN classifies the graphical elements by categories so users can easily recogni
 
 One category is represented by the **flow elements**: there are building blocks of any diagram and include events, tasks and gateways.
 
-- Events: describes
+- Events: describes things that happen before, during, or at the end of a process. They can happen regardless of the process, or as a result of the process. You can react to events or trigger events.
+- Tasks: steps in a process; these are activities that have to be done.
+- Gateways: elements that represent multiple possible paths in a process. Later in this course, you will learn more about two of the most commonly used gateway types: exclusive gateways and parallel gateways.
+
+Another category is represented by **connecting elements**. They define how the flow elements relate to each other and include the sequence flows:
+
+- Sequence flows (arrows) show the order of the elements in a process and how they connect to each other
+
+#### BPMN Diagram Example: Linear Process
+
+![linear-process-sample](img/linear-process-sample.png)
+
+BPMN file: [linear_process.bpmn](./linear_process.bpmn)
+
+| Key Element | Best Practice |
+| --- | --- |
+| Start Event | The **start event** shows which event causes the process to start. This one is labeled "Order received".<br/>As a best practice, when you label an event, **use the past tense**, because the action already happened when the event triggers. |
+| Sequence Flow | The **sequence flow** marks the direction for the process flow.<br/>In this example, the flow indicates that after receiving the order, the next step is the task "Send order confirmation." |
+| Task | The **task** is a step in a process. In this example, after receiving the order, you must send a confirmation. The task is labeled "Send order confirmation".<br/>As a best practice, when you label a task in the diagram, always use the format: **verb + object**. |
+| Intermediate Event | The **intermediate event** represents a status reached in the process that you want to model explicitly.<br/>As an example use case: perhaps you consider reaching a certain status to be a milestone, in which case, you may want to measure the time until the milestone is reached. |
+| End Event | The **end event** represents the end of a process. You can have one or more end events in a process.<br/>An example use case for multiple end events would be a conditional process that takes different routes based on business rules (for example, an order being either accepted or rejected). |
+
+#### BPMN Process with Exclusive Gateway
+
+The exclusive gateway helps representing multiple possible paths.
+
+
 
 ## Gateways
 
@@ -52,4 +80,4 @@ One category is represented by the **flow elements**: there are building blocks 
 
 ---
 
-Last updated at 2026-11-27
+Last updated at 2026-11-28
