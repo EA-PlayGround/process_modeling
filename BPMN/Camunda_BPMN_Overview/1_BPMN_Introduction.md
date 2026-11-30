@@ -3,17 +3,16 @@
 Course link: https://academy.camunda.com/bpmn-overview/
 
 - [BPMN Overview (Camunda Academy)](#bpmn-overview-camunda-academy)
-  - [Introduction](#introduction)
+  - [1. Introduction](#1-introduction)
     - [Introduction to BPMN](#introduction-to-bpmn)
     - [Main BPMN Elements](#main-bpmn-elements)
       - [BPMN Diagram Example: Linear Process](#bpmn-diagram-example-linear-process)
       - [BPMN Process with Exclusive Gateway](#bpmn-process-with-exclusive-gateway)
-      - [](#)
-  - [Gateways](#gateways)
-  - [Course Completion](#course-completion)
-  - [Additional Information](#additional-information)
+      - [Simulating a process: token flow](#simulating-a-process-token-flow)
+  - [2. Gateways](#2-gateways)
+  - [3. Challenge Practice](#3-challenge-practice)
 
-## Introduction
+## 1. Introduction
 
 ### Introduction to BPMN
 
@@ -59,6 +58,8 @@ Another category is represented by **connecting elements**. They define how the 
 
 BPMN file: [linear_process.bpmn](./linear_process.bpmn)
 
+Modeling tool: BPMN Modeler for VS Code
+
 | Key Element | Best Practice |
 | --- | --- |
 | Start Event | The **start event** shows which event causes the process to start. This one is labeled "Order received".<br/>As a best practice, when you label an event, **use the past tense**, because the action already happened when the event triggers. |
@@ -79,13 +80,15 @@ BPMN file: [exclusive_gateway.bpmn](./exclusive_gateway.bpmn)
 | --- | --- |
 | Exclusive Gateway | In this example, the gateway shows that there are two possible outcome: to send the items with, or without insurance (since out of stock).<br/>As best practice you should **label gateways using a question mark**. |
 
-#### 
+#### Simulating a process: token flow
 
-## Gateways
+In BPMN, a **token** is a conceptual marker that shows the flow of a process.
 
-## Course Completion
+Log in to Camunda web: https://hub.camunda.io/
 
-## Additional Information
+## 2. Gateways
+
+## 3. Challenge Practice
 
 ---
 
