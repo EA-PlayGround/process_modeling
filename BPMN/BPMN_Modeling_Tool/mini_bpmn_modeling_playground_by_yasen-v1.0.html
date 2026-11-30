@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini BPMN Modeling Playground (by Yasen) V1.0</title>
+
+  <!-- Tailwind CSS for clean, modern toolbar and modal layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- bpmn-js Modeler Stylesheets (Official unpkg CDN for full palette, context pad, and BPMN font icons) -->
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn-codes.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn-embedded.css" />
+
+  <!-- bpmn-js Modeler Script (Complete Modeler with all BPMN 2.0 elements, replace menus, and relationships) -->
+  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.production.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    /* Subtle engineering dot-grid background for the BPMN canvas */
+    #canvas {
+      width: 100%;
+      height: 100%;
+      background-color: #ffffff;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Polish bpmn-js palette & context-pad appearance */
+    .djs-palette {
+      top: 16px !important;
+      left: 16px !important;
+      border-radius: 10px !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04) !important;
+      background: rgba(255, 255, 255, 0.96) !important;
+      backdrop-filter: blur(8px);
+    }
+
+    .djs-popup {
+      border-radius: 10px !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    /* Hide default bpmn.io watermark overlap or keep tidy in bottom-right */
+    .bjs-powered-by {
+      bottom: 12px !important;
+      right: 14px !important;
+      opacity: 0.75;
+      transition: opacity 0.2s ease;
+    }
+    .bjs-powered-by:hover {
+      opacity: 1;
+    }
+
+    /* Drag-and-drop overlay transition */
+    #drop-overlay {
+      transition: opacity 0.15s ease;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden select-none">
+
+  <!-- Top Application Header & Toolbar -->
+  <header class="h-14 bg-slate-900 text-white border-b border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-2 shrink-0 z-30 shadow-sm">
+    <!-- Brand & Title -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0 shadow-inner border border-indigo-400/30">
+        <!-- Mini BPMN Gateway + Event SVG Emblem -->
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="5" cy="12" r="2.5" />
+          <path d="M7.5 12H11" />
+          <polygon points="15,7.5 19.5,12 15,16.5 10.5,12" />
+          <path d="M13.5 10.5L16.5 13.5M16.5 10.5L13.5 13.5" stroke-width="1.6" />
+        </svg>
+      </div>
+      <div class="truncate">
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">
+          Mini BPMN Modeling Playground <span class="text-indigo-400 font-medium">(by Yasen)</span>
+        </h1>
+      </div>
+    </div>
+
+    <!-- Primary Actions Toolbar -->
+    <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1">
+
+      <!-- Diagram File Group: New / Open / Save -->
+      <div class="flex items-center bg-slate-800/90 rounded-lg p-1 border border-slate-700/80 gap-1">
+        <button
+          id="btn-new-blank"
+          type="button"
+          title="Create a new blank BPMN 2.0 diagram"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-700 active:bg-slate-600 transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="hidden md:inline">New Blank</span>
+        </button>
+
+        <button
+          id="btn-load-sample"
+          type="button"
+          title="Load rich BPMN 2.0 reference sample (Pools, Lanes, Events, Gateways, Data Stores & Relationships)"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-700 active:bg-slate-600 transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+          </svg>
+          <span class="hidden lg:inline">Sample</span>
+        </button>
+
+        <label
+          for="file-input"
+          title="Open / Import .bpmn or .xml file"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-700 active:bg-slate-600 transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          <span class="hidden sm:inline">Open</span>
+        </label>
+        <input id="file-input" type="file" accept=".bpmn,.xml,application/xml,text/xml" class="hidden" />
+      </div>
+
+      <!-- Export Group: .bpmn / .svg / .png -->
+      <div class="flex items-center bg-slate-800/90 rounded-lg p-1 border border-slate-700/80 gap-1">
+        <button
+          id="btn-save-bpmn"
+          type="button"
+          title="Save & Download as BPMN 2.0 XML (.bpmn)"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white transition cursor-pointer shadow-sm"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>.BPMN</span>
+        </button>
+
+        <button
+          id="btn-export-svg"
+          type="button"
+          title="Export diagram as crisp vector SVG image"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-700 active:bg-slate-600 transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>SVG</span>
+        </button>
+
+        <button
+          id="btn-export-png"
+          type="button"
+          title="Export diagram as high-DPI PNG image"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-700 active:bg-slate-600 transition cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-pink-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+          </svg>
+          <span>PNG</span>
+        </button>
+      </div>
+
+      <!-- History Group: Undo / Redo -->
+      <div class="hidden sm:flex items-center bg-slate-800/90 rounded-lg p-1 border border-slate-700/80 gap-0.5">
+        <button
+          id="btn-undo"
+          type="button"
+          title="Undo (Ctrl/Cmd + Z)"
+          class="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+          </svg>
+        </button>
+        <button
+          id="btn-redo"
+          type="button"
+          title="Redo (Ctrl/Cmd + Y or Ctrl/Cmd + Shift + Z)"
+          class="p-1.5 rounded-md text-slate-300 hover:text-white hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Zoom Controls Group: Zoom Out / Percentage / Zoom In / Fit -->
+      <div class="flex items-center bg-slate-800/90 rounded-lg p-1 border border-slate-700/80 gap-0.5">
+        <button
+          id="btn-zoom-out"
+          type="button"
+          title="Zoom Out (Ctrl/Cmd + -)"
+          class="p-1.5 rounded-md text-slate-200 hover:text-white hover:bg-slate-700 active:bg-slate-600 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM13.5 10.5h-6" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-zoom-reset"
+          type="button"
+          title="Reset Zoom to 100%"
+          class="px-2 py-1 rounded-md text-xs font-mono font-semibold text-slate-200 hover:text-white hover:bg-slate-700 transition cursor-pointer min-w-[3.4rem] text-center"
+        >
+          <span id="zoom-level">100%</span>
+        </button>
+
+        <button
+          id="btn-zoom-in"
+          type="button"
+          title="Zoom In (Ctrl/Cmd + +)"
+          class="p-1.5 rounded-md text-slate-200 hover:text-white hover:bg-slate-700 active:bg-slate-600 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" />
+          </svg>
+        </button>
+
+        <button
+          id="btn-zoom-fit"
+          type="button"
+          title="Fit Diagram to Viewport"
+          class="px-2 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700 transition cursor-pointer"
+        >
+          Fit
+        </button>
+      </div>
+
+      <!-- Help / Element & Shortcut Guide Button -->
+      <button
+        id="btn-help"
+        type="button"
+        title="BPMN 2.0 Modeling Guide & Keyboard Shortcuts"
+        class="p-2 rounded-lg bg-slate-800/90 border border-slate-700/80 text-slate-300 hover:text-white hover:bg-slate-700 transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Interactive BPMN 2.0 Modeler Workspace -->
+  <main class="relative flex-1 w-full h-full overflow-hidden">
+    <div id="canvas"></div>
+
+    <!-- Subtle Bottom-Left Tip Pill -->
+    <div class="hidden md:flex items-center gap-2 absolute bottom-3 left-4 bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-sm rounded-full px-3.5 py-1.5 text-xs text-slate-600 pointer-events-none z-10">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      <span>Select any element and click the <strong>Wrench (Change Type)</strong> icon in its context pad to access all BPMN 2.0 subtypes &amp; flows.</span>
+    </div>
+
+    <!-- Drag & Drop .bpmn File Overlay -->
+    <div
+      id="drop-overlay"
+      class="hidden fixed inset-0 bg-indigo-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-6 pointer-events-none"
+    >
+      <div class="bg-white rounded-2xl border-2 border-dashed border-indigo-500 p-8 max-w-md w-full text-center shadow-2xl">
+        <div class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+        </div>
+        <h3 class="text-base font-semibold text-slate-900">Drop your .BPMN or .XML file</h3>
+        <p class="text-xs text-slate-500 mt-1">Release to load the diagram into the modeling canvas</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification Container (Replaces alert/confirm cleanly) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Help & Modeling Reference Modal -->
+  <div
+    id="help-modal"
+    class="hidden fixed inset-0 bg-slate-950/55 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+          <h2 class="text-base font-bold text-slate-900">BPMN 2.0 Modeling Guide &amp; Shortcuts</h2>
+        </div>
+        <button
+          id="btn-close-help"
+          type="button"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 text-sm text-slate-700">
+        <div>
+          <h3 class="font-semibold text-slate-900 mb-2">All Supported BPMN 2.0 Elements &amp; Relationships</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-semibold text-indigo-700 mb-1">Events (Start, Intermediate, End)</div>
+              <p class="text-slate-600 leading-relaxed">None, Message, Timer, Conditional, Link, Signal, Error, Escalation, Compensation, Cancel, Terminate, Multiple &amp; Parallel Multiple (Interrupting &amp; Non-Interrupting).</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-semibold text-indigo-700 mb-1">Activities &amp; Sub-Processes</div>
+              <p class="text-slate-600 leading-relaxed">Abstract Task, User, Service, Send, Receive, Manual, Business Rule, Script, Call Activity, Expanded/Collapsed Sub-Process, Event Sub-Process &amp; Transaction.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-semibold text-indigo-700 mb-1">Gateways &amp; Swimlanes</div>
+              <p class="text-slate-600 leading-relaxed">Exclusive (XOR), Parallel (AND), Inclusive (OR), Event-Based, Complex Gateways, plus Collaborative Pools/Participants and Lanes.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div class="font-semibold text-indigo-700 mb-1">Data, Artifacts &amp; Relationships</div>
+              <p class="text-slate-600 leading-relaxed">Data Object References, Data Stores, Groups, Text Annotations, Sequence Flows, Conditional &amp; Default Flows, Message Flows, Data Associations &amp; Associations.</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="font-semibold text-slate-900 mb-2">Keyboard Shortcuts</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/70">
+              <span>Undo / Redo</span>
+              <kbd class="font-mono bg-white px-2 py-0.5 rounded border border-slate-300 text-slate-800">Ctrl/⌘ + Z / Y</kbd>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/70">
+              <span>Edit Element Label</span>
+              <kbd class="font-mono bg-white px-2 py-0.5 rounded border border-slate-300 text-slate-800">Double-Click / E</kbd>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/70">
+              <span>Hand (Pan) / Lasso Tool</span>
+              <kbd class="font-mono bg-white px-2 py-0.5 rounded border border-slate-300 text-slate-800">H / L</kbd>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/70">
+              <span>Space Tool / Global Connect</span>
+              <kbd class="font-mono bg-white px-2 py-0.5 rounded border border-slate-300 text-slate-800">S / C</kbd>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/70">
+              <span>Zoom In / Out</span>
+              <kbd class="font-mono bg-white px-2 py-0.5 rounded border border-slate-300 text-slate-800">Ctrl/⌘ + Scroll</kbd>
+            </div>
+            <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-200/70">
+              <span>Delete Selected</span>
+              <kbd class="font-mono bg-white px-2 py-0.5 rounded border border-slate-300 text-slate-800">Delete / Backspace</kbd>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-slate-100 bg-slate-50 flex justify-end">
+        <button
+          id="btn-modal-ok"
+          type="button"
+          class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer"
+        >
+          Got it
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. BPMN 2.0 XML Templates (Blank Starter & Rich Showcase Sample)
+      // =========================================================================
+
+      const BLANK_BPMN_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  id="Definitions_Blank"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_1" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Start" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_1">
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="220" y="200" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="226" y="243" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+      // Rich showcase diagram featuring Pools/Lanes, Message Flows, Sequence/Conditional/Default Flows,
+      // User/Service/BusinessRule Tasks, Exclusive & Parallel Gateways, Data Objects, Data Store & Annotations.
+      const SAMPLE_BPMN_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_OrderShowcase"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_1">
+    <bpmn:participant id="Participant_Customer" name="Customer" processRef="Process_Customer" />
+    <bpmn:participant id="Participant_Enterprise" name="Order Fulfillment System" processRef="Process_Enterprise" />
+    <bpmn:messageFlow id="MessageFlow_OrderSubmit" name="Order Request" sourceRef="Task_SubmitOrder" targetRef="StartEvent_OrderReceived" />
+    <bpmn:messageFlow id="MessageFlow_Confirmation" name="Confirmation" sourceRef="Task_SendConfirmation" targetRef="Event_CatchConfirmation" />
+  </bpmn:collaboration>
+
+  <bpmn:process id="Process_Customer" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Customer" name="Need Product">
+      <bpmn:outgoing>Flow_C1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_SubmitOrder" name="Submit Online Order">
+      <bpmn:incoming>Flow_C1</bpmn:incoming>
+      <bpmn:outgoing>Flow_C2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:intermediateCatchEvent id="Event_CatchConfirmation" name="Receipt Received">
+      <bpmn:incoming>Flow_C2</bpmn:incoming>
+      <bpmn:outgoing>Flow_C3</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDef_1" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:endEvent id="EndEvent_Customer" name="Order Placed">
+      <bpmn:incoming>Flow_C3</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_C1" sourceRef="StartEvent_Customer" targetRef="Task_SubmitOrder" />
+    <bpmn:sequenceFlow id="Flow_C2" sourceRef="Task_SubmitOrder" targetRef="Event_CatchConfirmation" />
+    <bpmn:sequenceFlow id="Flow_C3" sourceRef="Event_CatchConfirmation" targetRef="EndEvent_Customer" />
+  </bpmn:process>
+
+  <bpmn:process id="Process_Enterprise" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_1">
+      <bpmn:lane id="Lane_Sales" name="Order Processing">
+        <bpmn:flowNodeRef>StartEvent_OrderReceived</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ValidateOrder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ValidCheck</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_SendConfirmation</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Rejected</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>EndEvent_Completed</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Logistics" name="Warehouse &amp; Billing">
+        <bpmn:flowNodeRef>Gateway_ParallelSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ChargePayment</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_ReserveStock</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gateway_ParallelJoin</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="StartEvent_OrderReceived" name="Order Received">
+      <bpmn:outgoing>Flow_E1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDef_2" />
+    </bpmn:startEvent>
+
+    <bpmn:businessRuleTask id="Task_ValidateOrder" name="Validate Order &amp; Fraud Score">
+      <bpmn:incoming>Flow_E1</bpmn:incoming>
+      <bpmn:outgoing>Flow_E2</bpmn:outgoing>
+      <bpmn:property id="Property_1" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssoc_1">
+        <bpmn:sourceRef>DataObjectRef_OrderPayload</bpmn:sourceRef>
+        <bpmn:targetRef>Property_1</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:businessRuleTask>
+
+    <bpmn:dataObjectReference id="DataObjectRef_OrderPayload" name="Order Payload [Validated]" dataObjectRef="DataObject_1" />
+    <bpmn:dataObject id="DataObject_1" />
+
+    <bpmn:exclusiveGateway id="Gateway_ValidCheck" name="Valid?" default="Flow_Invalid">
+      <bpmn:incoming>Flow_E2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Valid</bpmn:outgoing>
+      <bpmn:outgoing>Flow_Invalid</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+
+    <bpmn:endEvent id="EndEvent_Rejected" name="Order Rejected">
+      <bpmn:incoming>Flow_Invalid</bpmn:incoming>
+      <bpmn:errorEventDefinition id="ErrorEventDef_1" />
+    </bpmn:endEvent>
+
+    <bpmn:parallelGateway id="Gateway_ParallelSplit">
+      <bpmn:incoming>Flow_Valid</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToBilling</bpmn:outgoing>
+      <bpmn:outgoing>Flow_ToStock</bpmn:outgoing>
+    </bpmn:parallelGateway>
+
+    <bpmn:serviceTask id="Task_ChargePayment" name="Capture Payment">
+      <bpmn:incoming>Flow_ToBilling</bpmn:incoming>
+      <bpmn:outgoing>Flow_FromBilling</bpmn:outgoing>
+    </bpmn:serviceTask>
+
+    <bpmn:serviceTask id="Task_ReserveStock" name="Reserve Inventory">
+      <bpmn:incoming>Flow_ToStock</bpmn:incoming>
+      <bpmn:outgoing>Flow_FromStock</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssoc_1">
+        <bpmn:targetRef>DataStoreRef_ERP</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:serviceTask>
+
+    <bpmn:dataStoreReference id="DataStoreRef_ERP" name="ERP Inventory DB" />
+
+    <bpmn:parallelGateway id="Gateway_ParallelJoin">
+      <bpmn:incoming>Flow_FromBilling</bpmn:incoming>
+      <bpmn:incoming>Flow_FromStock</bpmn:incoming>
+      <bpmn:outgoing>Flow_ToConfirm</bpmn:outgoing>
+    </bpmn:parallelGateway>
+
+    <bpmn:sendTask id="Task_SendConfirmation" name="Send Receipt">
+      <bpmn:incoming>Flow_ToConfirm</bpmn:incoming>
+      <bpmn:outgoing>Flow_E_End</bpmn:outgoing>
+    </bpmn:sendTask>
+
+    <bpmn:endEvent id="EndEvent_Completed" name="Fulfilled">
+      <bpmn:incoming>Flow_E_End</bpmn:incoming>
+    </bpmn:endEvent>
+
+    <bpmn:sequenceFlow id="Flow_E1" sourceRef="StartEvent_OrderReceived" targetRef="Task_ValidateOrder" />
+    <bpmn:sequenceFlow id="Flow_E2" sourceRef="Task_ValidateOrder" targetRef="Gateway_ValidCheck" />
+    <bpmn:sequenceFlow id="Flow_Valid" name="Approved" sourceRef="Gateway_ValidCheck" targetRef="Gateway_ParallelSplit">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">score &gt;= 80</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_Invalid" name="Rejected" sourceRef="Gateway_ValidCheck" targetRef="EndEvent_Rejected" />
+    <bpmn:sequenceFlow id="Flow_ToBilling" sourceRef="Gateway_ParallelSplit" targetRef="Task_ChargePayment" />
+    <bpmn:sequenceFlow id="Flow_ToStock" sourceRef="Gateway_ParallelSplit" targetRef="Task_ReserveStock" />
+    <bpmn:sequenceFlow id="Flow_FromBilling" sourceRef="Task_ChargePayment" targetRef="Gateway_ParallelJoin" />
+    <bpmn:sequenceFlow id="Flow_FromStock" sourceRef="Task_ReserveStock" targetRef="Gateway_ParallelJoin" />
+    <bpmn:sequenceFlow id="Flow_ToConfirm" sourceRef="Gateway_ParallelJoin" targetRef="Task_SendConfirmation" />
+    <bpmn:sequenceFlow id="Flow_E_End" sourceRef="Task_SendConfirmation" targetRef="EndEvent_Completed" />
+
+    <bpmn:textAnnotation id="TextAnnotation_1">
+      <bpmn:text>Use the Wrench icon on any element to switch BPMN subtypes</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_1" sourceRef="Task_ValidateOrder" targetRef="TextAnnotation_1" />
+  </bpmn:process>
+
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Showcase">
+    <bpmndi:BPMNPlane id="BPMNPlane_Showcase" bpmnElement="Collaboration_1">
+      <!-- Customer Pool -->
+      <bpmndi:BPMNShape id="Participant_Customer_di" bpmnElement="Participant_Customer" isHorizontal="true">
+        <dc:Bounds x="160" y="60" width="880" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="StartEvent_Customer_di" bpmnElement="StartEvent_Customer">
+        <dc:Bounds x="222" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="206" y="155" width="68" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SubmitOrder_di" bpmnElement="Task_SubmitOrder">
+        <dc:Bounds x="310" y="90" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_CatchConfirmation_di" bpmnElement="Event_CatchConfirmation">
+        <dc:Bounds x="832" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="807" y="88" width="86" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Customer_di" bpmnElement="EndEvent_Customer">
+        <dc:Bounds x="932" y="112" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="918" y="155" width="65" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_C1_di" bpmnElement="Flow_C1">
+        <di:waypoint x="258" y="130" /><di:waypoint x="310" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C2_di" bpmnElement="Flow_C2">
+        <di:waypoint x="410" y="130" /><di:waypoint x="832" y="130" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_C3_di" bpmnElement="Flow_C3">
+        <di:waypoint x="868" y="130" /><di:waypoint x="932" y="130" />
+      </bpmndi:BPMNEdge>
+
+      <!-- Enterprise Pool & Lanes -->
+      <bpmndi:BPMNShape id="Participant_Enterprise_di" bpmnElement="Participant_Enterprise" isHorizontal="true">
+        <dc:Bounds x="160" y="240" width="880" height="360" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Sales_di" bpmnElement="Lane_Sales" isHorizontal="true">
+        <dc:Bounds x="190" y="240" width="850" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Logistics_di" bpmnElement="Lane_Logistics" isHorizontal="true">
+        <dc:Bounds x="190" y="400" width="850" height="200" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="StartEvent_OrderReceived_di" bpmnElement="StartEvent_OrderReceived">
+        <dc:Bounds x="242" y="302" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="221" y="345" width="78" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ValidateOrder_di" bpmnElement="Task_ValidateOrder">
+        <dc:Bounds x="330" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectRef_OrderPayload_di" bpmnElement="DataObjectRef_OrderPayload">
+        <dc:Bounds x="252" y="248" width="36" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="234" y="232" width="72" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_1_di" bpmnElement="TextAnnotation_1">
+        <dc:Bounds x="450" y="246" width="160" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ValidCheck_di" bpmnElement="Gateway_ValidCheck" isMarkerVisible="true">
+        <dc:Bounds x="485" y="295" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="495" y="273" width="30" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Rejected_di" bpmnElement="EndEvent_Rejected">
+        <dc:Bounds x="612" y="302" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="593" y="345" width="75" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Gateway_ParallelSplit_di" bpmnElement="Gateway_ParallelSplit">
+        <dc:Bounds x="485" y="465" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ChargePayment_di" bpmnElement="Task_ChargePayment">
+        <dc:Bounds x="590" y="415" width="100" height="65" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ReserveStock_di" bpmnElement="Task_ReserveStock">
+        <dc:Bounds x="590" y="505" width="100" height="65" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreRef_ERP_di" bpmnElement="DataStoreRef_ERP">
+        <dc:Bounds x="745" y="530" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="726" y="584" width="88" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ParallelJoin_di" bpmnElement="Gateway_ParallelJoin">
+        <dc:Bounds x="745" y="465" width="50" height="50" />
+      </bpmndi:BPMNShape>
+
+      <bpmndi:BPMNShape id="Task_SendConfirmation_di" bpmnElement="Task_SendConfirmation">
+        <dc:Bounds x="800" y="280" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Completed_di" bpmnElement="EndEvent_Completed">
+        <dc:Bounds x="952" y="302" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="951" y="345" width="39" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+
+      <!-- Sequence, Message, Data & Annotation Edges -->
+      <bpmndi:BPMNEdge id="Flow_E1_di" bpmnElement="Flow_E1">
+        <di:waypoint x="278" y="320" /><di:waypoint x="330" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_E2_di" bpmnElement="Flow_E2">
+        <di:waypoint x="430" y="320" /><di:waypoint x="485" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Valid_di" bpmnElement="Flow_Valid">
+        <di:waypoint x="510" y="345" /><di:waypoint x="510" y="465" />
+        <bpmndi:BPMNLabel><dc:Bounds x="516" y="368" width="48" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Invalid_di" bpmnElement="Flow_Invalid">
+        <di:waypoint x="535" y="320" /><di:waypoint x="612" y="320" />
+        <bpmndi:BPMNLabel><dc:Bounds x="552" y="302" width="44" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToBilling_di" bpmnElement="Flow_ToBilling">
+        <di:waypoint x="510" y="465" /><di:waypoint x="510" y="447" /><di:waypoint x="590" y="447" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToStock_di" bpmnElement="Flow_ToStock">
+        <di:waypoint x="510" y="515" /><di:waypoint x="510" y="537" /><di:waypoint x="590" y="537" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FromBilling_di" bpmnElement="Flow_FromBilling">
+        <di:waypoint x="690" y="447" /><di:waypoint x="770" y="447" /><di:waypoint x="770" y="465" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_FromStock_di" bpmnElement="Flow_FromStock">
+        <di:waypoint x="690" y="537" /><di:waypoint x="770" y="537" /><di:waypoint x="770" y="515" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_ToConfirm_di" bpmnElement="Flow_ToConfirm">
+        <di:waypoint x="795" y="490" /><di:waypoint x="850" y="490" /><di:waypoint x="850" y="360" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_E_End_di" bpmnElement="Flow_E_End">
+        <di:waypoint x="900" y="320" /><di:waypoint x="952" y="320" />
+      </bpmndi:BPMNEdge>
+
+      <bpmndi:BPMNEdge id="MessageFlow_OrderSubmit_di" bpmnElement="MessageFlow_OrderSubmit">
+        <di:waypoint x="360" y="170" /><di:waypoint x="360" y="236" /><di:waypoint x="260" y="236" /><di:waypoint x="260" y="302" />
+        <bpmndi:BPMNLabel><dc:Bounds x="274" y="216" width="72" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="MessageFlow_Confirmation_di" bpmnElement="MessageFlow_Confirmation">
+        <di:waypoint x="850" y="280" /><di:waypoint x="850" y="148" />
+        <bpmndi:BPMNLabel><dc:Bounds x="858" y="216" width="63" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssoc_1_di" bpmnElement="DataInputAssoc_1">
+        <di:waypoint x="288" y="278" /><di:waypoint x="330" y="295" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssoc_1_di" bpmnElement="DataOutputAssoc_1">
+        <di:waypoint x="690" y="555" /><di:waypoint x="745" y="555" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Association_1_di" bpmnElement="Association_1">
+        <di:waypoint x="430" y="290" /><di:waypoint x="450" y="280" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+      // =========================================================================
+      // 2. Initialize Full bpmn-js Modeler Instance
+      // =========================================================================
+
+      const modeler = new BpmnJS({
+        container: '#canvas',
+        keyboard: {
+          bindTo: document
+        }
+      });
+
+      const canvas = modeler.get('canvas');
+      const commandStack = modeler.get('commandStack');
+      const eventBus = modeler.get('eventBus');
+
+      // DOM References
+      const zoomLevelEl = document.getElementById('zoom-level');
+      const btnUndo = document.getElementById('btn-undo');
+      const btnRedo = document.getElementById('btn-redo');
+      const fileInput = document.getElementById('file-input');
+      const dropOverlay = document.getElementById('drop-overlay');
+      const helpModal = document.getElementById('help-modal');
+
+      // =========================================================================
+      // 3. Toast Notification Helper (Non-blocking UI Feedback)
+      // =========================================================================
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+
+        const styles = {
+          success: 'bg-slate-900 text-white border-emerald-500/60',
+          error: 'bg-red-950 text-red-100 border-red-500/70',
+          info: 'bg-slate-900 text-slate-100 border-indigo-500/60'
+        };
+
+        const dotColors = {
+          success: 'bg-emerald-400',
+          error: 'bg-red-400',
+          info: 'bg-indigo-400'
+        };
+
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-medium transition-all duration-200 transform translate-y-2 opacity-0 ${styles[type] || styles.info}`;
+        toast.innerHTML = `
+          <span class="w-2 h-2 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span>
+          <span>${message}</span>
+        `;
+
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+
+        setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-1');
+          setTimeout(() => toast.remove(), 220);
+        }, 3200);
+      }
+
+      // =========================================================================
+      // 4. Diagram Loading, Zoom & Undo/Redo State Synchronization
+      // =========================================================================
+
+      function updateZoomReadout() {
+        try {
+          const currentZoom = canvas.zoom();
+          zoomLevelEl.textContent = `${Math.round(currentZoom * 100)}%`;
+        } catch (err) {
+          // Ignore before diagram initialization
+        }
+      }
+
+      function updateHistoryButtons() {
+        btnUndo.disabled = !commandStack.canUndo();
+        btnRedo.disabled = !commandStack.canRedo();
+      }
+
+      async function openDiagram(xml, label = 'Diagram') {
+        try {
+          const { warnings } = await modeler.importXML(xml);
+          if (warnings && warnings.length) {
+            console.warn('BPMN import warnings:', warnings);
+          }
+          canvas.zoom('fit-viewport', 'auto');
+          updateZoomReadout();
+          updateHistoryButtons();
+          showToast(`${label} loaded`, 'success');
+        } catch (err) {
+          console.error('Failed to import BPMN XML:', err);
+          showToast(`Import error: ${err.message || 'Invalid BPMN 2.0 XML'}`, 'error');
+        }
+      }
+
+      // Listen for viewport zoom changes & command stack changes
+      eventBus.on('canvas.viewbox.changed', updateZoomReadout);
+      eventBus.on('commandStack.changed', updateHistoryButtons);
+
+      // =========================================================================
+      // 5. File Download & Export Helpers (.BPMN, .SVG, High-DPI .PNG)
+      // =========================================================================
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      async function saveAsBpmn() {
+        try {
+          const { xml } = await modeler.saveXML({ format: true });
+          const blob = new Blob([xml], { type: 'application/bpmn+xml;charset=utf-8' });
+          triggerDownload(blob, 'diagram.bpmn');
+          showToast('Saved diagram as diagram.bpmn', 'success');
+        } catch (err) {
+          console.error('Error saving BPMN XML:', err);
+          showToast('Could not export .bpmn XML', 'error');
+        }
+      }
+
+      async function exportAsSvg() {
+        try {
+          const { svg } = await modeler.saveSVG();
+          const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+          triggerDownload(blob, 'diagram.svg');
+          showToast('Exported vector image as diagram.svg', 'success');
+        } catch (err) {
+          console.error('Error exporting SVG:', err);
+          showToast('Could not export SVG image', 'error');
+        }
+      }
+
+      async function exportAsPng() {
+        try {
+          const { svg } = await modeler.saveSVG();
+
+          // Parse SVG dimensions cleanly
+          const parser = new DOMParser();
+          const svgDoc = parser.parseFromString(svg, 'image/svg+xml');
+          const svgEl = svgDoc.documentElement;
+
+          let width = parseFloat(svgEl.getAttribute('width'));
+          let height = parseFloat(svgEl.getAttribute('height'));
+
+          if (!width || !height) {
+            const viewBox = (svgEl.getAttribute('viewBox') || '0 0 1200 800').split(/\s+/).map(Number);
+            width = viewBox[2] || 1200;
+            height = viewBox[3] || 800;
+          }
+
+          // Render at 2x scale for crisp Retina/print quality with padding
+          const scale = 2;
+          const padding = 32;
+          const exportWidth = Math.ceil((width + padding * 2) * scale);
+          const exportHeight = Math.ceil((height + padding * 2) * scale);
+
+          // Ensure explicit width/height on SVG for reliable Image decoding
+          svgEl.setAttribute('width', width);
+          svgEl.setAttribute('height', height);
+          const serializedSvg = new XMLSerializer().serializeToString(svgEl);
+
+          const svgBlob = new Blob([serializedSvg], { type: 'image/svg+xml;charset=utf-8' });
+          const svgUrl = URL.createObjectURL(svgBlob);
+
+          const img = new Image();
+          img.onload = function () {
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = exportWidth;
+            exportCanvas.height = exportHeight;
+
+            const ctx = exportCanvas.getContext('2d');
+            // Solid crisp white background
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, exportWidth, exportHeight);
+
+            ctx.scale(scale, scale);
+            ctx.drawImage(img, padding, padding, width, height);
+
+            URL.revokeObjectURL(svgUrl);
+
+            exportCanvas.toBlob(function (pngBlob) {
+              if (!pngBlob) {
+                showToast('Failed to encode PNG image', 'error');
+                return;
+              }
+              triggerDownload(pngBlob, 'diagram.png');
+              showToast('Exported high-DPI image as diagram.png', 'success');
+            }, 'image/png');
+          };
+
+          img.onerror = function () {
+            URL.revokeObjectURL(svgUrl);
+            showToast('Failed to rasterize SVG to PNG', 'error');
+          };
+
+          img.src = svgUrl;
+        } catch (err) {
+          console.error('Error exporting PNG:', err);
+          showToast('Could not export PNG image', 'error');
+        }
+      }
+
+      // =========================================================================
+      // 6. Toolbar & Interactive Event Bindings
+      // =========================================================================
+
+      // New Blank Diagram
+      document.getElementById('btn-new-blank').addEventListener('click', () => {
+        openDiagram(BLANK_BPMN_XML, 'Blank BPMN 2.0 canvas');
+      });
+
+      // Load Reference Sample
+      document.getElementById('btn-load-sample').addEventListener('click', () => {
+        openDiagram(SAMPLE_BPMN_XML, 'Order Fulfillment sample');
+      });
+
+      // Import File Input
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          openDiagram(event.target.result, file.name);
+        };
+        reader.readAsText(file);
+        fileInput.value = '';
+      });
+
+      // Drag & Drop .bpmn / .xml onto Window
+      let dragCounter = 0;
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragCounter++;
+        dropOverlay.classList.remove('hidden');
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          dropOverlay.classList.add('hidden');
+        }
+      });
+
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        dropOverlay.classList.add('hidden');
+
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          openDiagram(event.target.result, file.name);
+        };
+        reader.readAsText(file);
+      });
+
+      // Save / Export Actions
+      document.getElementById('btn-save-bpmn').addEventListener('click', saveAsBpmn);
+      document.getElementById('btn-export-svg').addEventListener('click', exportAsSvg);
+      document.getElementById('btn-export-png').addEventListener('click', exportAsPng);
+
+      // Undo / Redo Actions
+      btnUndo.addEventListener('click', () => {
+        if (commandStack.canUndo()) commandStack.undo();
+      });
+
+      btnRedo.addEventListener('click', () => {
+        if (commandStack.canRedo()) commandStack.redo();
+      });
+
+      // Zoom Controls (Zoom In, Zoom Out, 100% Reset, Fit Viewport)
+      const ZOOM_STEP = 0.15;
+      const MIN_ZOOM = 0.2;
+      const MAX_ZOOM = 4.0;
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        const nextZoom = Math.min(MAX_ZOOM, +(canvas.zoom() + ZOOM_STEP).toFixed(2));
+        canvas.zoom(nextZoom);
+        updateZoomReadout();
+      });
+
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        const nextZoom = Math.max(MIN_ZOOM, +(canvas.zoom() - ZOOM_STEP).toFixed(2));
+        canvas.zoom(nextZoom);
+        updateZoomReadout();
+      });
+
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+        canvas.zoom(1.0);
+        updateZoomReadout();
+      });
+
+      document.getElementById('btn-zoom-fit').addEventListener('click', () => {
+        canvas.zoom('fit-viewport', 'auto');
+        updateZoomReadout();
+      });
+
+      // Help Modal Toggle
+      document.getElementById('btn-help').addEventListener('click', () => {
+        helpModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-close-help').addEventListener('click', () => {
+        helpModal.classList.add('hidden');
+      });
+      document.getElementById('btn-modal-ok').addEventListener('click', () => {
+        helpModal.classList.add('hidden');
+      });
+      helpModal.addEventListener('click', (e) => {
+        if (e.target === helpModal) helpModal.classList.add('hidden');
+      });
+
+      // =========================================================================
+      // 7. Boot Application with Showcase BPMN 2.0 Diagram
+      // =========================================================================
+
+      openDiagram(SAMPLE_BPMN_XML, 'BPMN 2.0 Playground');
+    })();
+  </script>
+</body>
+</html>
