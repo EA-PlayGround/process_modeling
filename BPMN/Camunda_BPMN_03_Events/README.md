@@ -107,7 +107,19 @@ Description of the insurance clerk's recourse process:
    - If the appeal is valid, she closes the case.
    - If the appeal is not valid, she forwards the case to a collection agency. She will also forward to a collection agency if she hasn't received either a payment or an appeal.
 
+My solution: [exercise1_mine.bpmn](./exercise1_mine.bpmn)
 
+![exercise1_mine](img/exercise1_mine.png)
+
+Compare to below answer solution: [exercise1_answer.bpmn](./exercise1_answer.bpmn)
+
+![exercise1_answer](img/exercise1_answer.png)
+
+Some reflections:
+
+- Need to use Exclusive Gateway to join multiple incoming flow.
+- `Close case` is better to be modeled as a task, not put it directly in the End Event
+- `Set due data` is a task, then separate with `Due date reached` as one timer event
 
 ## 3. Boundary Events
 
