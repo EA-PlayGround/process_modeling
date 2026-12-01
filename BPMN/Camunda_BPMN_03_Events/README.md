@@ -9,6 +9,7 @@
     - [2.1 Timer Events](#21-timer-events)
     - [2.2 Conditional Events](#22-conditional-events)
     - [2.3 Message Events](#23-message-events)
+    - [2.4 Exercise Part 1](#24-exercise-part-1)
   - [3. Boundary Events](#3-boundary-events)
   - [4. Event-Based Gateways](#4-event-based-gateways)
   - [5. Wrap Up](#5-wrap-up)
@@ -86,6 +87,27 @@ Example: after a pizza type is chosen, the order is sent to the restaurant (thro
 BPMN file: [message_event.bpmn](./messsage_event.bpmn)
 
 ![message-event](img/message-event.png)
+
+### 2.4 Exercise Part 1
+
+Scenario: you have been asked to help a clerk from an insurance company to model the process for a recourse case.
+
+> [!Note] What is recourse?
+> Insurance policy holders can be forced to pay back the money they have received from an insurance company for various reasons. This procedure is called **recourse**.
+
+Description of the insurance clerk's recourse process:
+
+1. First, the clerk receives a message regarding a potential recourse case. Then, she investigates it.
+   - If she concludes that recourse isn't possible, she closes the case.
+   - If she concludes that recourse is possible, she sends a request for repayment, and sets a due date for the payment.
+2. She waits for the due date to be reached before verifying if the customer has paid. At that point:
+   - If the customer has paid, she processes the payment and closes the case.
+   - if the customer hasn't paid, she checks to see if they sent an appeal. If an appeal was sent, she researches the reason for the appeal.
+3. Finally, she concludes whether the appeal is valid or not:
+   - If the appeal is valid, she closes the case.
+   - If the appeal is not valid, she forwards the case to a collection agency. She will also forward to a collection agency if she hasn't received either a payment or an appeal.
+
+
 
 ## 3. Boundary Events
 
