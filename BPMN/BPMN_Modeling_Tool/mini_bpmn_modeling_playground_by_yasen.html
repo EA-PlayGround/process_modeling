@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mini BPMN Modeling Playground (by Yasen) - v1.1</title>
+  <title>Mini BPMN Modeling Playground (by Yasen) - v1.2</title>
 
   <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -202,6 +202,13 @@
     .bjs-powered-by:hover {
       opacity: 1;
     }
+
+    /* XML Source Code Panel & Editor */
+    #xml-editor {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      tab-size: 2;
+      line-height: 1.55;
+    }
   </style>
 </head>
 <body class="flex flex-col h-screen w-screen select-none">
@@ -223,13 +230,40 @@
           Mini BPMN Modeling Playground (by Yasen)
         </h1>
         <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30 shrink-0">
-          v1.1
+          v1.2
         </span>
       </div>
     </div>
 
     <!-- Center/Right: Action Controls -->
     <div class="flex items-center gap-1.5 overflow-x-auto py-1">
+      <!-- View Mode Switcher: Diagram / Split / XML -->
+      <div class="flex items-center bg-[#232731] border border-[#323746] rounded-lg p-0.5 shrink-0" role="group" aria-label="Workspace view mode">
+        <button id="btn-view-diagram" type="button" title="Visual BPMN Modeler View" class="px-2.5 py-1 rounded-md text-xs font-medium bg-blue-600 text-white shadow-sm transition cursor-pointer flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <path d="M10 6.5h4a2 2 0 012 2V14" />
+          </svg>
+          <span>Diagram</span>
+        </button>
+        <button id="btn-view-split" type="button" title="Side-by-Side Diagram & BPMN XML Source" class="px-2.5 py-1 rounded-md text-xs font-medium text-gray-300 hover:text-white hover:bg-[#2e3340] transition cursor-pointer flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M12 4v16" />
+          </svg>
+          <span>Split</span>
+        </button>
+        <button id="btn-view-xml" type="button" title="Full BPMN 2.0 XML Source View" class="px-2.5 py-1 rounded-md text-xs font-medium text-gray-300 hover:text-white hover:bg-[#2e3340] transition cursor-pointer flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <span>XML</span>
+        </button>
+      </div>
+
+      <div class="h-5 w-px bg-[#2e323e] mx-0.5 shrink-0"></div>
+
       <!-- File Actions -->
       <button id="btn-new" type="button" title="New Starter Diagram" class="px-2.5 py-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 text-xs font-medium flex items-center gap-1.5 border border-[#323746] transition cursor-pointer shrink-0">
         <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -313,9 +347,65 @@
   </header>
 
   <!-- MAIN WORKSPACE -->
-  <main class="relative flex-1 w-full h-full overflow-hidden">
-    <!-- BPMN Canvas Container -->
-    <div id="canvas"></div>
+  <main id="workspace-main" class="relative flex-1 w-full h-full overflow-hidden flex flex-col md:flex-row">
+    <!-- Left / Primary: BPMN Canvas Container -->
+    <div id="canvas-pane" class="relative flex-1 h-full min-w-0 min-h-0">
+      <div id="canvas"></div>
+
+      <!-- Quick Tip Pill at Bottom Left -->
+      <div class="absolute bottom-3 left-4 z-20 hidden sm:flex items-center gap-2 bg-[#181a20]/90 backdrop-blur-md border border-[#2e323e] px-3 py-1.5 rounded-full text-[11px] text-gray-300 shadow-lg pointer-events-none">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Click any element &amp; select <strong class="text-white px-1 py-0.5 bg-[#2a2f3b] rounded">•••</strong> (or press <kbd class="px-1 py-0.5 bg-[#2a2f3b] rounded text-gray-200">A</kbd>) to search &amp; append BPMN elements</span>
+      </div>
+    </div>
+
+    <!-- Right / Secondary: Live BPMN 2.0 XML Source Code Pane -->
+    <section id="xml-pane" class="hidden flex-col bg-[#14161b] border-t md:border-t-0 md:border-l border-[#2b2f3a] h-1/2 md:h-full w-full md:w-[46%] min-w-0 z-20 select-text">
+      <!-- Source Pane Sub-header -->
+      <div class="h-10 bg-[#1a1d24] border-b border-[#2b2f3a] px-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span>
+          <span class="text-xs font-semibold text-gray-200 tracking-wide truncate">BPMN 2.0 XML Source</span>
+          <span id="xml-sync-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+            Synced
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-xml-copy" type="button" title="Copy BPMN XML to clipboard" class="px-2 py-1 rounded-md bg-[#242833] hover:bg-[#313645] text-gray-200 text-[11px] font-medium border border-[#353a4a] transition cursor-pointer flex items-center gap-1">
+            <svg class="w-3 h-3 text-gray-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+            </svg>
+            <span>Copy</span>
+          </button>
+
+          <button id="btn-xml-format" type="button" title="Re-sync & format XML from current diagram" class="px-2 py-1 rounded-md bg-[#242833] hover:bg-[#313645] text-gray-200 text-[11px] font-medium border border-[#353a4a] transition cursor-pointer">
+            Reset / Format
+          </button>
+
+          <button id="btn-xml-apply" type="button" title="Apply edited XML changes back to the diagram canvas" class="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-medium shadow-sm transition cursor-pointer">
+            Apply to Diagram
+          </button>
+        </div>
+      </div>
+
+      <!-- XML Parse Error Banner (if user types invalid XML) -->
+      <div id="xml-error-bar" class="hidden bg-rose-950/90 border-b border-rose-500/40 px-3 py-1.5 text-[11px] text-rose-200 flex items-center justify-between gap-2 shrink-0">
+        <span id="xml-error-text" class="truncate">Invalid BPMN XML</span>
+        <button id="btn-xml-error-dismiss" type="button" class="text-rose-300 hover:text-white font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Editable XML Textarea -->
+      <div class="relative flex-1 w-full h-full overflow-hidden">
+        <textarea
+          id="xml-editor"
+          spellcheck="false"
+          aria-label="BPMN 2.0 XML Source Editor"
+          class="w-full h-full bg-[#121419] text-[#d4d8e2] text-xs p-3.5 resize-none focus:outline-none custom-scrollbar selection:bg-blue-500/35"
+        ></textarea>
+      </div>
+    </section>
 
     <!-- Error Banner if CDN fails to load -->
     <div id="cdn-error-banner" class="hidden absolute inset-0 bg-[#16181d] z-50 flex flex-col items-center justify-center p-6 text-center">
@@ -336,12 +426,6 @@
         <p class="text-base font-semibold text-white">Drop your .bpmn or .xml diagram here</p>
         <p class="text-xs text-blue-300 mt-1">Instant import onto the modeling canvas</p>
       </div>
-    </div>
-
-    <!-- Quick Tip Pill at Bottom Left -->
-    <div class="absolute bottom-3 left-4 z-20 hidden sm:flex items-center gap-2 bg-[#181a20]/90 backdrop-blur-md border border-[#2e323e] px-3 py-1.5 rounded-full text-[11px] text-gray-300 shadow-lg pointer-events-none">
-      <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-      <span>Click any element &amp; select <strong class="text-white px-1 py-0.5 bg-[#2a2f3b] rounded">•••</strong> (or press <kbd class="px-1 py-0.5 bg-[#2a2f3b] rounded text-gray-200">A</kbd>) to search &amp; append BPMN elements</span>
     </div>
 
     <!-- Toast Notification Box -->
@@ -405,541 +489,242 @@
       }
 
       // =========================================================================
-      // 1. COMPLETE BPMN 2.0 CATALOG FOR THE SEARCHABLE "..." POPUP MENU
+      // 1. STARTER BPMN 2.0 XML (Pizza Order Fulfillment Process)
+      // =========================================================================
+      const STARTER_BPMN_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_PizzaOrder"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_PizzaOrder" name="Pizza Order Fulfillment" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_OrderReceived" name="Pizza order&#10;received">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDef_Start" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_ConfirmOrder" name="Confirm order&#10;&amp; check stock">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:property id="Property_ReadMenu" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssoc_1">
+        <bpmn:sourceRef>DataStore_MenuDB</bpmn:sourceRef>
+        <bpmn:targetRef>Property_ReadMenu</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_InStock" name="Ingredients&#10;available?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_BakePizza" name="Prepare &amp;&#10;bake pizza">
+      <bpmn:incoming>Flow_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Task_DeliverPizza" name="Deliver pizza&#10;to customer">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_Delivered" name="Order fulfilled">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDef_End" />
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Task_NotifyCancel" name="Notify customer&#10;of cancellation">
+      <bpmn:incoming>Flow_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_Cancelled" name="Order cancelled">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataStoreReference id="DataStore_MenuDB" name="Kitchen Inventory&#10;&amp; Menu DB" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_OrderReceived" targetRef="Task_ConfirmOrder" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_ConfirmOrder" targetRef="Gateway_InStock" />
+    <bpmn:sequenceFlow id="Flow_Yes" name="Yes" sourceRef="Gateway_InStock" targetRef="Task_BakePizza" />
+    <bpmn:sequenceFlow id="Flow_No" name="No" sourceRef="Gateway_InStock" targetRef="Task_NotifyCancel" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_BakePizza" targetRef="Task_DeliverPizza" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_DeliverPizza" targetRef="EndEvent_Delivered" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_NotifyCancel" targetRef="EndEvent_Cancelled" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_PizzaOrder">
+      <bpmndi:BPMNShape id="Shape_StartEvent" bpmnElement="StartEvent_OrderReceived">
+        <dc:Bounds x="172" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="163" y="205" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Confirm" bpmnElement="Task_ConfirmOrder">
+        <dc:Bounds x="260" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Stock" bpmnElement="Gateway_InStock" isMarkerVisible="true">
+        <dc:Bounds x="415" y="155" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="413" y="118" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Bake" bpmnElement="Task_BakePizza">
+        <dc:Bounds x="520" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Deliver" bpmnElement="Task_DeliverPizza">
+        <dc:Bounds x="675" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Delivered" bpmnElement="EndEvent_Delivered">
+        <dc:Bounds x="832" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="817" y="205" width="67" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Cancel" bpmnElement="Task_NotifyCancel">
+        <dc:Bounds x="520" y="270" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Cancelled" bpmnElement="EndEvent_Cancelled">
+        <dc:Bounds x="682" y="292" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="661" y="335" width="79" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataStore" bpmnElement="DataStore_MenuDB">
+        <dc:Bounds x="285" y="285" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="267" y="342" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="208" y="180" />
+        <di:waypoint x="260" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="360" y="180" />
+        <di:waypoint x="415" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Yes" bpmnElement="Flow_Yes">
+        <di:waypoint x="465" y="180" />
+        <di:waypoint x="520" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="484" y="162" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_No" bpmnElement="Flow_No">
+        <di:waypoint x="440" y="205" />
+        <di:waypoint x="440" y="310" />
+        <di:waypoint x="520" y="310" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="448" y="253" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="620" y="180" />
+        <di:waypoint x="675" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="775" y="180" />
+        <di:waypoint x="832" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="620" y="310" />
+        <di:waypoint x="682" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_1" bpmnElement="DataInputAssoc_1">
+        <di:waypoint x="310" y="285" />
+        <di:waypoint x="310" y="220" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+      // =========================================================================
+      // 2. BPMN 2.0 ELEMENT & EVENT CATALOG FOR "..." SEARCH POPUP
       // =========================================================================
       const BPMN_CATALOG = [
-        // --- TASKS ---
-        {
-          id: 'task-none',
-          label: 'Task',
-          category: 'TASKS',
-          icon: 'bpmn-icon-task',
-          type: 'bpmn:Task',
-          keywords: 'task activity step work default',
-          favourite: true
-        },
-        {
-          id: 'task-user',
-          label: 'User task',
-          category: 'TASKS',
-          icon: 'bpmn-icon-user-task',
-          type: 'bpmn:UserTask',
-          keywords: 'user task human manual form person',
-          favourite: true
-        },
-        {
-          id: 'task-service',
-          label: 'Service task',
-          category: 'TASKS',
-          icon: 'bpmn-icon-service-task',
-          type: 'bpmn:ServiceTask',
-          keywords: 'service task api automated system bot',
-          favourite: true
-        },
-        {
-          id: 'task-send',
-          label: 'Send task',
-          category: 'TASKS',
-          icon: 'bpmn-icon-send-task',
-          type: 'bpmn:SendTask',
-          keywords: 'send task message email notification dispatch',
-          favourite: false
-        },
-        {
-          id: 'task-receive',
-          label: 'Receive task',
-          category: 'TASKS',
-          icon: 'bpmn-icon-receive-task',
-          type: 'bpmn:ReceiveTask',
-          keywords: 'receive task message wait incoming',
-          favourite: false
-        },
-        {
-          id: 'task-manual',
-          label: 'Manual task',
-          category: 'TASKS',
-          icon: 'bpmn-icon-manual-task',
-          type: 'bpmn:ManualTask',
-          keywords: 'manual task offline physical hand',
-          favourite: false
-        },
-        {
-          id: 'task-business-rule',
-          label: 'Business rule task',
-          category: 'TASKS',
-          icon: 'bpmn-icon-business-rule-task',
-          type: 'bpmn:BusinessRuleTask',
-          keywords: 'business rule task dmn decision table policy',
-          favourite: false
-        },
-        {
-          id: 'task-script',
-          label: 'Script task',
-          category: 'TASKS',
-          icon: 'bpmn-icon-script-task',
-          type: 'bpmn:ScriptTask',
-          keywords: 'script task code javascript groovy execution',
-          favourite: false
-        },
+        // Favourites & Common Tasks
+        { id: 'user-task', label: 'User task', group: 'TASKS', favourite: true, icon: 'bpmn-icon-user-task', type: 'bpmn:UserTask', keywords: 'human manual form task activity' },
+        { id: 'service-task', label: 'Service task', group: 'TASKS', favourite: true, icon: 'bpmn-icon-service-task', type: 'bpmn:ServiceTask', keywords: 'api automated system task activity' },
+        { id: 'send-task', label: 'Send task', group: 'TASKS', favourite: false, icon: 'bpmn-icon-send-task', type: 'bpmn:SendTask', keywords: 'message email notification send task' },
+        { id: 'receive-task', label: 'Receive task', group: 'TASKS', favourite: false, icon: 'bpmn-icon-receive-task', type: 'bpmn:ReceiveTask', keywords: 'message wait incoming receive task' },
+        { id: 'manual-task', label: 'Manual task', group: 'TASKS', favourite: false, icon: 'bpmn-icon-manual-task', type: 'bpmn:ManualTask', keywords: 'offline physical manual task' },
+        { id: 'business-rule-task', label: 'Business rule task', group: 'TASKS', favourite: false, icon: 'bpmn-icon-business-rule-task', type: 'bpmn:BusinessRuleTask', keywords: 'dmn decision table rule task' },
+        { id: 'script-task', label: 'Script task', group: 'TASKS', favourite: false, icon: 'bpmn-icon-script-task', type: 'bpmn:ScriptTask', keywords: 'code javascript groovy script task' },
+        { id: 'task', label: 'Task (abstract)', group: 'TASKS', favourite: false, icon: 'bpmn-icon-task', type: 'bpmn:Task', keywords: 'generic blank task activity' },
 
-        // --- GATEWAYS ---
-        {
-          id: 'gateway-exclusive',
-          label: 'Exclusive gateway',
-          category: 'GATEWAYS',
-          icon: 'bpmn-icon-gateway-xor',
-          type: 'bpmn:ExclusiveGateway',
-          keywords: 'exclusive gateway xor decision branch if else split merge',
-          favourite: true
-        },
-        {
-          id: 'gateway-parallel',
-          label: 'Parallel gateway',
-          category: 'GATEWAYS',
-          icon: 'bpmn-icon-gateway-parallel',
-          type: 'bpmn:ParallelGateway',
-          keywords: 'parallel gateway and fork join concurrent simultaneous',
-          favourite: true
-        },
-        {
-          id: 'gateway-inclusive',
-          label: 'Inclusive gateway',
-          category: 'GATEWAYS',
-          icon: 'bpmn-icon-gateway-or',
-          type: 'bpmn:InclusiveGateway',
-          keywords: 'inclusive gateway or multi branch',
-          favourite: false
-        },
-        {
-          id: 'gateway-event-based',
-          label: 'Event-based gateway',
-          category: 'GATEWAYS',
-          icon: 'bpmn-icon-gateway-eventbased',
-          type: 'bpmn:EventBasedGateway',
-          keywords: 'event based gateway race timer message wait',
-          favourite: false
-        },
-        {
-          id: 'gateway-complex',
-          label: 'Complex gateway',
-          category: 'GATEWAYS',
-          icon: 'bpmn-icon-gateway-complex',
-          type: 'bpmn:ComplexGateway',
-          keywords: 'complex gateway custom synchronization',
-          favourite: false
-        },
+        // Sub-Processes & Call Activities
+        { id: 'subprocess-expanded', label: 'Sub-process (expanded)', group: 'SUB-PROCESSES', favourite: false, icon: 'bpmn-icon-subprocess-expanded', type: 'bpmn:SubProcess', options: { isExpanded: true }, keywords: 'embedded subprocess group container' },
+        { id: 'subprocess-collapsed', label: 'Sub-process (collapsed)', group: 'SUB-PROCESSES', favourite: false, icon: 'bpmn-icon-subprocess-collapsed', type: 'bpmn:SubProcess', options: { isExpanded: false }, keywords: 'collapsed subprocess' },
+        { id: 'call-activity', label: 'Call activity', group: 'SUB-PROCESSES', favourite: false, icon: 'bpmn-icon-call-activity', type: 'bpmn:CallActivity', keywords: 'reusable global process call activity' },
+        { id: 'transaction', label: 'Transaction', group: 'SUB-PROCESSES', favourite: false, icon: 'bpmn-icon-transaction', type: 'bpmn:Transaction', options: { isExpanded: true }, keywords: 'acid rollback transaction' },
 
-        // --- EVENTS ---
-        {
-          id: 'event-intermediate-none',
-          label: 'Intermediate throw event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-none',
-          type: 'bpmn:IntermediateThrowEvent',
-          keywords: 'intermediate throw event milestone',
-          favourite: false
-        },
-        {
-          id: 'event-message-catch',
-          label: 'Message intermediate catch event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-message',
-          type: 'bpmn:IntermediateCatchEvent',
-          eventDefinitionType: 'bpmn:MessageEventDefinition',
-          keywords: 'message intermediate catch event receive wait',
-          favourite: false
-        },
-        {
-          id: 'event-message-throw',
-          label: 'Message intermediate throw event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-throw-message',
-          type: 'bpmn:IntermediateThrowEvent',
-          eventDefinitionType: 'bpmn:MessageEventDefinition',
-          keywords: 'message intermediate throw event send notify',
-          favourite: false
-        },
-        {
-          id: 'event-message-boundary',
-          label: 'Message boundary event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-message',
-          type: 'bpmn:BoundaryEvent',
-          eventDefinitionType: 'bpmn:MessageEventDefinition',
-          cancelActivity: true,
-          isBoundary: true,
-          keywords: 'message boundary event interrupting attach',
-          favourite: false
-        },
-        {
-          id: 'event-message-boundary-non-interrupting',
-          label: 'Message boundary event (non-interrupting)',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-non-interrupting-message',
-          type: 'bpmn:BoundaryEvent',
-          eventDefinitionType: 'bpmn:MessageEventDefinition',
-          cancelActivity: false,
-          isBoundary: true,
-          keywords: 'message boundary event non-interrupting attach',
-          favourite: false
-        },
-        {
-          id: 'event-message-end',
-          label: 'Message end event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-end-event-message',
-          type: 'bpmn:EndEvent',
-          eventDefinitionType: 'bpmn:MessageEventDefinition',
-          keywords: 'message end event finish send',
-          favourite: false
-        },
-        {
-          id: 'event-timer-catch',
-          label: 'Timer intermediate catch event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-timer',
-          type: 'bpmn:IntermediateCatchEvent',
-          eventDefinitionType: 'bpmn:TimerEventDefinition',
-          keywords: 'timer intermediate catch event delay wait schedule clock duration',
-          favourite: false
-        },
-        {
-          id: 'event-timer-boundary',
-          label: 'Timer boundary event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-timer',
-          type: 'bpmn:BoundaryEvent',
-          eventDefinitionType: 'bpmn:TimerEventDefinition',
-          cancelActivity: true,
-          isBoundary: true,
-          keywords: 'timer boundary event timeout deadline sla interrupting',
-          favourite: false
-        },
-        {
-          id: 'event-timer-boundary-non-interrupting',
-          label: 'Timer boundary event (non-interrupting)',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-non-interrupting-timer',
-          type: 'bpmn:BoundaryEvent',
-          eventDefinitionType: 'bpmn:TimerEventDefinition',
-          cancelActivity: false,
-          isBoundary: true,
-          keywords: 'timer boundary event non-interrupting reminder escalation',
-          favourite: false
-        },
-        {
-          id: 'event-signal-catch',
-          label: 'Signal intermediate catch event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-signal',
-          type: 'bpmn:IntermediateCatchEvent',
-          eventDefinitionType: 'bpmn:SignalEventDefinition',
-          keywords: 'signal intermediate catch event broadcast pubsub',
-          favourite: false
-        },
-        {
-          id: 'event-signal-throw',
-          label: 'Signal intermediate throw event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-throw-signal',
-          type: 'bpmn:IntermediateThrowEvent',
-          eventDefinitionType: 'bpmn:SignalEventDefinition',
-          keywords: 'signal intermediate throw event broadcast emit',
-          favourite: false
-        },
-        {
-          id: 'event-signal-boundary',
-          label: 'Signal boundary event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-signal',
-          type: 'bpmn:BoundaryEvent',
-          eventDefinitionType: 'bpmn:SignalEventDefinition',
-          cancelActivity: true,
-          isBoundary: true,
-          keywords: 'signal boundary event interrupting',
-          favourite: false
-        },
-        {
-          id: 'event-signal-end',
-          label: 'Signal end event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-end-event-signal',
-          type: 'bpmn:EndEvent',
-          eventDefinitionType: 'bpmn:SignalEventDefinition',
-          keywords: 'signal end event broadcast',
-          favourite: false
-        },
-        {
-          id: 'event-conditional-catch',
-          label: 'Conditional intermediate catch event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-condition',
-          type: 'bpmn:IntermediateCatchEvent',
-          eventDefinitionType: 'bpmn:ConditionalEventDefinition',
-          keywords: 'conditional intermediate catch event rule expression',
-          favourite: false
-        },
-        {
-          id: 'event-conditional-boundary',
-          label: 'Conditional boundary event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-condition',
-          type: 'bpmn:BoundaryEvent',
-          eventDefinitionType: 'bpmn:ConditionalEventDefinition',
-          cancelActivity: true,
-          isBoundary: true,
-          keywords: 'conditional boundary event rule',
-          favourite: false
-        },
-        {
-          id: 'event-error-boundary',
-          label: 'Error boundary event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-error',
-          type: 'bpmn:BoundaryEvent',
-          eventDefinitionType: 'bpmn:ErrorEventDefinition',
-          cancelActivity: true,
-          isBoundary: true,
-          keywords: 'error boundary event exception catch fault',
-          favourite: false
-        },
-        {
-          id: 'event-error-end',
-          label: 'Error end event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-end-event-error',
-          type: 'bpmn:EndEvent',
-          eventDefinitionType: 'bpmn:ErrorEventDefinition',
-          keywords: 'error end event throw fault exception',
-          favourite: false
-        },
-        {
-          id: 'event-escalation-throw',
-          label: 'Escalation intermediate throw event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-throw-escalation',
-          type: 'bpmn:IntermediateThrowEvent',
-          eventDefinitionType: 'bpmn:EscalationEventDefinition',
-          keywords: 'escalation intermediate throw event',
-          favourite: false
-        },
-        {
-          id: 'event-escalation-boundary',
-          label: 'Escalation boundary event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-escalation',
-          type: 'bpmn:BoundaryEvent',
-          eventDefinitionType: 'bpmn:EscalationEventDefinition',
-          cancelActivity: true,
-          isBoundary: true,
-          keywords: 'escalation boundary event',
-          favourite: false
-        },
-        {
-          id: 'event-escalation-end',
-          label: 'Escalation end event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-end-event-escalation',
-          type: 'bpmn:EndEvent',
-          eventDefinitionType: 'bpmn:EscalationEventDefinition',
-          keywords: 'escalation end event',
-          favourite: false
-        },
-        {
-          id: 'event-link-catch',
-          label: 'Link intermediate catch event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-catch-link',
-          type: 'bpmn:IntermediateCatchEvent',
-          eventDefinitionType: 'bpmn:LinkEventDefinition',
-          keywords: 'link intermediate catch event off-page connector',
-          favourite: false
-        },
-        {
-          id: 'event-link-throw',
-          label: 'Link intermediate throw event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-intermediate-event-throw-link',
-          type: 'bpmn:IntermediateThrowEvent',
-          eventDefinitionType: 'bpmn:LinkEventDefinition',
-          keywords: 'link intermediate throw event off-page connector',
-          favourite: false
-        },
-        {
-          id: 'event-end-none',
-          label: 'End event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-end-event-none',
-          type: 'bpmn:EndEvent',
-          keywords: 'end event finish complete stop',
-          favourite: true
-        },
-        {
-          id: 'event-terminate-end',
-          label: 'Terminate end event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-end-event-terminate',
-          type: 'bpmn:EndEvent',
-          eventDefinitionType: 'bpmn:TerminateEventDefinition',
-          keywords: 'terminate end event abort kill stop all',
-          favourite: false
-        },
-        {
-          id: 'event-start-none',
-          label: 'Start event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-start-event-none',
-          type: 'bpmn:StartEvent',
-          keywords: 'start event begin trigger',
-          createOnly: true,
-          favourite: false
-        },
-        {
-          id: 'event-start-message',
-          label: 'Message start event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-start-event-message',
-          type: 'bpmn:StartEvent',
-          eventDefinitionType: 'bpmn:MessageEventDefinition',
-          keywords: 'message start event trigger',
-          createOnly: true,
-          favourite: false
-        },
-        {
-          id: 'event-start-timer',
-          label: 'Timer start event',
-          category: 'EVENTS',
-          icon: 'bpmn-icon-start-event-timer',
-          type: 'bpmn:StartEvent',
-          eventDefinitionType: 'bpmn:TimerEventDefinition',
-          keywords: 'timer start event cron schedule',
-          createOnly: true,
-          favourite: false
-        },
+        // Gateways
+        { id: 'exclusive-gateway', label: 'Exclusive gateway (XOR)', group: 'GATEWAYS', favourite: true, icon: 'bpmn-icon-gateway-xor', type: 'bpmn:ExclusiveGateway', keywords: 'xor decision branch condition if else gateway' },
+        { id: 'parallel-gateway', label: 'Parallel gateway (AND)', group: 'GATEWAYS', favourite: true, icon: 'bpmn-icon-gateway-parallel', type: 'bpmn:ParallelGateway', keywords: 'and split join fork concurrent parallel gateway' },
+        { id: 'inclusive-gateway', label: 'Inclusive gateway (OR)', group: 'GATEWAYS', favourite: false, icon: 'bpmn-icon-gateway-or', type: 'bpmn:InclusiveGateway', keywords: 'or multi branch inclusive gateway' },
+        { id: 'event-based-gateway', label: 'Event-based gateway', group: 'GATEWAYS', favourite: false, icon: 'bpmn-icon-gateway-eventbased', type: 'bpmn:EventBasedGateway', keywords: 'race timer message event gateway' },
+        { id: 'complex-gateway', label: 'Complex gateway', group: 'GATEWAYS', favourite: false, icon: 'bpmn-icon-gateway-complex', type: 'bpmn:ComplexGateway', keywords: 'complex merge split gateway' },
 
-        // --- SUB-PROCESSES & CALLS ---
-        {
-          id: 'subprocess-collapsed',
-          label: 'Sub-process (collapsed)',
-          category: 'SUB-PROCESSES & CALLS',
-          icon: 'bpmn-icon-subprocess-collapsed',
-          type: 'bpmn:SubProcess',
-          isExpanded: false,
-          keywords: 'sub process collapsed compound activity',
-          favourite: false
-        },
-        {
-          id: 'subprocess-expanded',
-          label: 'Sub-process (expanded)',
-          category: 'SUB-PROCESSES & CALLS',
-          icon: 'bpmn-icon-subprocess-expanded',
-          type: 'bpmn:SubProcess',
-          isExpanded: true,
-          keywords: 'sub process expanded container',
-          favourite: false
-        },
-        {
-          id: 'call-activity',
-          label: 'Call activity',
-          category: 'SUB-PROCESSES & CALLS',
-          icon: 'bpmn-icon-call-activity',
-          type: 'bpmn:CallActivity',
-          keywords: 'call activity reusable global process reference',
-          favourite: false
-        },
-        {
-          id: 'transaction',
-          label: 'Transaction',
-          category: 'SUB-PROCESSES & CALLS',
-          icon: 'bpmn-icon-transaction',
-          type: 'bpmn:Transaction',
-          isExpanded: true,
-          keywords: 'transaction acid rollback compensation',
-          favourite: false
-        },
+        // Intermediate & End Events
+        { id: 'end-event', label: 'End event', group: 'EVENTS', favourite: true, icon: 'bpmn-icon-end-event-none', type: 'bpmn:EndEvent', keywords: 'finish complete stop end event' },
+        { id: 'intermediate-throw-event', label: 'Intermediate throw event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-none', type: 'bpmn:IntermediateThrowEvent', keywords: 'milestone none intermediate event' },
+        { id: 'message-intermediate-catch', label: 'Message intermediate catch event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-message', type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', keywords: 'message wait receive catch intermediate' },
+        { id: 'message-intermediate-throw', label: 'Message intermediate throw event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-throw-message', type: 'bpmn:IntermediateThrowEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', keywords: 'message send throw intermediate' },
+        { id: 'message-end-event', label: 'Message end event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-end-event-message', type: 'bpmn:EndEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', keywords: 'message reply send end event' },
+        { id: 'timer-intermediate-catch', label: 'Timer intermediate catch event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-timer', type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:TimerEventDefinition', keywords: 'timer delay wait clock duration schedule' },
+        { id: 'signal-intermediate-catch', label: 'Signal intermediate catch event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-signal', type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:SignalEventDefinition', keywords: 'signal broadcast catch intermediate' },
+        { id: 'signal-intermediate-throw', label: 'Signal intermediate throw event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-throw-signal', type: 'bpmn:IntermediateThrowEvent', eventDefinitionType: 'bpmn:SignalEventDefinition', keywords: 'signal broadcast throw intermediate' },
+        { id: 'signal-end-event', label: 'Signal end event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-end-event-signal', type: 'bpmn:EndEvent', eventDefinitionType: 'bpmn:SignalEventDefinition', keywords: 'signal broadcast end event' },
+        { id: 'conditional-intermediate-catch', label: 'Conditional intermediate catch event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-condition', type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:ConditionalEventDefinition', keywords: 'condition rule expression catch' },
+        { id: 'link-intermediate-catch', label: 'Link intermediate catch event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-link', type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:LinkEventDefinition', keywords: 'link jump connector catch' },
+        { id: 'link-intermediate-throw', label: 'Link intermediate throw event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-throw-link', type: 'bpmn:IntermediateThrowEvent', eventDefinitionType: 'bpmn:LinkEventDefinition', keywords: 'link jump connector throw' },
+        { id: 'error-end-event', label: 'Error end event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-end-event-error', type: 'bpmn:EndEvent', eventDefinitionType: 'bpmn:ErrorEventDefinition', keywords: 'error exception fail end event' },
+        { id: 'escalation-end-event', label: 'Escalation end event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-end-event-escalation', type: 'bpmn:EndEvent', eventDefinitionType: 'bpmn:EscalationEventDefinition', keywords: 'escalation warn end event' },
+        { id: 'terminate-end-event', label: 'Terminate end event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-end-event-terminate', type: 'bpmn:EndEvent', eventDefinitionType: 'bpmn:TerminateEventDefinition', keywords: 'terminate abort kill stop all end event' },
 
-        // --- DATA & ARTIFACTS ---
-        {
-          id: 'data-object',
-          label: 'Data object reference',
-          category: 'DATA & ARTIFACTS',
-          icon: 'bpmn-icon-data-object',
-          type: 'bpmn:DataObjectReference',
-          keywords: 'data object reference document payload artifact',
-          favourite: false
-        },
-        {
-          id: 'data-store',
-          label: 'Data store reference',
-          category: 'DATA & ARTIFACTS',
-          icon: 'bpmn-icon-data-store',
-          type: 'bpmn:DataStoreReference',
-          keywords: 'data store reference database repository persistence',
-          favourite: false
-        },
-        {
-          id: 'text-annotation',
-          label: 'Text annotation',
-          category: 'DATA & ARTIFACTS',
-          icon: 'bpmn-icon-text-annotation',
-          type: 'bpmn:TextAnnotation',
-          keywords: 'text annotation comment note documentation',
-          favourite: false
-        },
-        {
-          id: 'group',
-          label: 'Group',
-          category: 'DATA & ARTIFACTS',
-          icon: 'bpmn-icon-group',
-          type: 'bpmn:Group',
-          keywords: 'group category visual box',
-          createOnly: true,
-          favourite: false
-        },
-        {
-          id: 'participant-pool',
-          label: 'Pool / Participant',
-          category: 'DATA & ARTIFACTS',
-          icon: 'bpmn-icon-participant',
-          type: 'bpmn:Participant',
-          keywords: 'pool participant swimlane collaboration organization',
-          createOnly: true,
-          favourite: false
-        }
+        // Boundary Events (Attachable to Tasks / Sub-Processes)
+        { id: 'timer-boundary', label: 'Timer boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-timer', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:TimerEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'timer timeout sla deadline boundary interrupting' },
+        { id: 'timer-boundary-non-int', label: 'Timer boundary event (non-interrupting)', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-non-interrupting-timer', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:TimerEventDefinition', cancelActivity: false, isBoundary: true, keywords: 'timer reminder non-interrupting boundary' },
+        { id: 'message-boundary', label: 'Message boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-message', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'message cancel update boundary interrupting' },
+        { id: 'message-boundary-non-int', label: 'Message boundary event (non-interrupting)', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-non-interrupting-message', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', cancelActivity: false, isBoundary: true, keywords: 'message non-interrupting boundary' },
+        { id: 'error-boundary', label: 'Error boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-error', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:ErrorEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'error catch exception fault boundary' },
+        { id: 'escalation-boundary', label: 'Escalation boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-escalation', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:EscalationEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'escalation boundary interrupting' },
+        { id: 'signal-boundary', label: 'Signal boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-signal', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:SignalEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'signal boundary interrupting' },
+        { id: 'conditional-boundary', label: 'Conditional boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-condition', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:ConditionalEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'conditional rule boundary' },
+
+        // Start Events (Available when creating new elements from palette)
+        { id: 'start-event', label: 'Start event', group: 'START EVENTS', favourite: false, icon: 'bpmn-icon-start-event-none', type: 'bpmn:StartEvent', createOnly: true, keywords: 'begin start none event' },
+        { id: 'message-start-event', label: 'Message start event', group: 'START EVENTS', favourite: false, icon: 'bpmn-icon-start-event-message', type: 'bpmn:StartEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', createOnly: true, keywords: 'message trigger start event' },
+        { id: 'timer-start-event', label: 'Timer start event', group: 'START EVENTS', favourite: false, icon: 'bpmn-icon-start-event-timer', type: 'bpmn:StartEvent', eventDefinitionType: 'bpmn:TimerEventDefinition', createOnly: true, keywords: 'cron schedule timer start event' },
+        { id: 'signal-start-event', label: 'Signal start event', group: 'START EVENTS', favourite: false, icon: 'bpmn-icon-start-event-signal', type: 'bpmn:StartEvent', eventDefinitionType: 'bpmn:SignalEventDefinition', createOnly: true, keywords: 'signal trigger start event' },
+
+        // Data & Artifacts
+        { id: 'data-object', label: 'Data object reference', group: 'DATA & ARTIFACTS', favourite: false, icon: 'bpmn-icon-data-object', type: 'bpmn:DataObjectReference', keywords: 'document payload file data object' },
+        { id: 'data-store', label: 'Data store reference', group: 'DATA & ARTIFACTS', favourite: false, icon: 'bpmn-icon-data-store', type: 'bpmn:DataStoreReference', keywords: 'database repository storage data store' },
+        { id: 'text-annotation', label: 'Text annotation', group: 'DATA & ARTIFACTS', favourite: false, icon: 'bpmn-icon-text-annotation', type: 'bpmn:TextAnnotation', keywords: 'comment note documentation text annotation' }
       ];
 
       // =========================================================================
-      // 2. CUSTOM BPMN-JS MODULE: "..." APPEND-ANYTHING CONTEXT PAD & PALETTE
+      // 3. CUSTOM BPMN-JS MODULE FOR "..." CONTEXT PAD & PALETTE BUTTON
       // =========================================================================
-      function AppendAnythingProvider(contextPad, palette, translate) {
-        this._translate = translate;
+      function AppendAnythingProvider(contextPad, palette) {
+        this._contextPad = contextPad;
+        this._palette = palette;
+
         contextPad.registerProvider(800, this);
         palette.registerProvider(800, this);
       }
 
-      AppendAnythingProvider.$inject = ['contextPad', 'palette', 'translate'];
+      AppendAnythingProvider.$inject = ['contextPad', 'palette'];
 
       AppendAnythingProvider.prototype.getContextPadEntries = function (element) {
-        const bo = element && element.businessObject;
-        if (!bo) return {};
-
-        if (
-          element.type === 'label' ||
-          bo.$instanceOf('bpmn:SequenceFlow') ||
-          bo.$instanceOf('bpmn:MessageFlow') ||
-          bo.$instanceOf('bpmn:Association') ||
-          bo.$instanceOf('bpmn:DataInputAssociation') ||
-          bo.$instanceOf('bpmn:DataOutputAssociation')
-        ) {
+        const bo = element.businessObject;
+        if (!bo || element.type === 'label') {
           return {};
         }
 
-        const isAppendable =
+        // Allow appending/attaching on flow nodes, tasks, events, gateways, data, and participants
+        const isConnectableSource =
           bo.$instanceOf('bpmn:FlowNode') ||
           bo.$instanceOf('bpmn:DataObjectReference') ||
           bo.$instanceOf('bpmn:DataStoreReference');
 
-        if (!isAppendable) {
+        if (!isConnectableSource) {
           return {};
         }
 
@@ -947,12 +732,12 @@
           'append.append-anything': {
             group: 'model',
             className: 'bpmn-icon-append-anything',
-            title: this._translate('Append anything... (Shortcut: A)'),
+            title: 'Append / Create anything (Shortcut: A)',
             action: {
-              click: function (event, el) {
+              click: function (event, targetElement) {
                 openAppendPopup({
                   mode: 'append',
-                  sourceElement: el,
+                  sourceElement: targetElement,
                   anchorEvent: event
                 });
               }
@@ -964,9 +749,9 @@
       AppendAnythingProvider.prototype.getPaletteEntries = function () {
         return {
           'create.create-anything': {
-            group: 'tools',
+            group: 'model',
             className: 'bpmn-icon-create-anything',
-            title: this._translate('Create anything... (Search all BPMN elements)'),
+            title: 'Create anything (Search BPMN elements)',
             action: {
               click: function (event) {
                 openAppendPopup({
@@ -980,218 +765,202 @@
         };
       };
 
-      const customAppendAnythingModule = {
+      const customAppendModule = {
         __init__: ['appendAnythingProvider'],
         appendAnythingProvider: ['type', AppendAnythingProvider]
       };
 
       // =========================================================================
-      // 3. INITIALIZE BPMN MODELER
+      // 4. INITIALIZE BPMN-JS MODELER INSTANCE
       // =========================================================================
       const modeler = new window.BpmnJS({
         container: '#canvas',
         keyboard: {
-          bindTo: document
+          bindTo: window
         },
-        additionalModules: [
-          customAppendAnythingModule
-        ]
+        additionalModules: [customAppendModule]
       });
 
       // =========================================================================
-      // 4. STARTER BPMN 2.0 DIAGRAM
-      // =========================================================================
-      const STARTER_BPMN_XML = `<?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
-                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
-                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
-                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
-                  id="Definitions_YasenPlayground"
-                  targetNamespace="http://bpmn.io/schema/bpmn">
-  <bpmn:process id="Process_PizzaOrder" isExecutable="false">
-    <bpmn:startEvent id="StartEvent_OrderReceived" name="Pizza order&#10;received">
-      <bpmn:outgoing>Flow_1</bpmn:outgoing>
-      <bpmn:messageEventDefinition id="MessageEventDef_Start" />
-    </bpmn:startEvent>
-    <bpmn:userTask id="Task_CheckOrder" name="Review &amp; Confirm Order">
-      <bpmn:incoming>Flow_1</bpmn:incoming>
-      <bpmn:outgoing>Flow_2</bpmn:outgoing>
-    </bpmn:userTask>
-    <bpmn:exclusiveGateway id="Gateway_InStock" name="Ingredients&#10;available?">
-      <bpmn:incoming>Flow_2</bpmn:incoming>
-      <bpmn:outgoing>Flow_Yes</bpmn:outgoing>
-      <bpmn:outgoing>Flow_No</bpmn:outgoing>
-    </bpmn:exclusiveGateway>
-    <bpmn:serviceTask id="Task_BakePizza" name="Prepare &amp; Bake Pizza">
-      <bpmn:incoming>Flow_Yes</bpmn:incoming>
-      <bpmn:outgoing>Flow_3</bpmn:outgoing>
-      <bpmn:dataOutputAssociation id="DataAssoc_1">
-        <bpmn:targetRef>DataStore_Orders</bpmn:targetRef>
-      </bpmn:dataOutputAssociation>
-    </bpmn:serviceTask>
-    <bpmn:sendTask id="Task_NotifyDelay" name="Send Delay Notice">
-      <bpmn:incoming>Flow_No</bpmn:incoming>
-      <bpmn:outgoing>Flow_4</bpmn:outgoing>
-    </bpmn:sendTask>
-    <bpmn:endEvent id="EndEvent_Delivered" name="Pizza ready&#10;for delivery">
-      <bpmn:incoming>Flow_3</bpmn:incoming>
-    </bpmn:endEvent>
-    <bpmn:endEvent id="EndEvent_Cancelled" name="Order cancelled">
-      <bpmn:incoming>Flow_4</bpmn:incoming>
-      <bpmn:messageEventDefinition id="MessageEventDef_End" />
-    </bpmn:endEvent>
-    <bpmn:dataStoreReference id="DataStore_Orders" name="Order Kitchen DB" />
-    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_OrderReceived" targetRef="Task_CheckOrder" />
-    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_CheckOrder" targetRef="Gateway_InStock" />
-    <bpmn:sequenceFlow id="Flow_Yes" name="Yes" sourceRef="Gateway_InStock" targetRef="Task_BakePizza" />
-    <bpmn:sequenceFlow id="Flow_No" name="No" sourceRef="Gateway_InStock" targetRef="Task_NotifyDelay" />
-    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_BakePizza" targetRef="EndEvent_Delivered" />
-    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_NotifyDelay" targetRef="EndEvent_Cancelled" />
-  </bpmn:process>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
-    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_PizzaOrder">
-      <bpmndi:BPMNShape id="StartEvent_OrderReceived_di" bpmnElement="StartEvent_OrderReceived">
-        <dc:Bounds x="182" y="182" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="172" y="225" width="57" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_CheckOrder_di" bpmnElement="Task_CheckOrder">
-        <dc:Bounds x="275" y="160" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_InStock_di" bpmnElement="Gateway_InStock" isMarkerVisible="true">
-        <dc:Bounds x="435" y="175" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="432" y="138" width="56" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_BakePizza_di" bpmnElement="Task_BakePizza">
-        <dc:Bounds x="550" y="160" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_NotifyDelay_di" bpmnElement="Task_NotifyDelay">
-        <dc:Bounds x="550" y="290" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="EndEvent_Delivered_di" bpmnElement="EndEvent_Delivered">
-        <dc:Bounds x="712" y="182" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="701" y="225" width="59" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="EndEvent_Cancelled_di" bpmnElement="EndEvent_Cancelled">
-        <dc:Bounds x="712" y="312" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="691" y="355" width="79" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="DataStore_Orders_di" bpmnElement="DataStore_Orders">
-        <dc:Bounds x="575" y="55" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="557" y="31" width="86" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
-        <di:waypoint x="218" y="200" />
-        <di:waypoint x="275" y="200" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
-        <di:waypoint x="375" y="200" />
-        <di:waypoint x="435" y="200" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Yes_di" bpmnElement="Flow_Yes">
-        <di:waypoint x="485" y="200" />
-        <di:waypoint x="550" y="200" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="509" y="182" width="18" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_No_di" bpmnElement="Flow_No">
-        <di:waypoint x="460" y="225" />
-        <di:waypoint x="460" y="330" />
-        <di:waypoint x="550" y="330" />
-        <bpmndi:BPMNLabel>
-          <dc:Bounds x="468" y="275" width="15" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
-        <di:waypoint x="650" y="200" />
-        <di:waypoint x="712" y="200" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
-        <di:waypoint x="650" y="330" />
-        <di:waypoint x="712" y="330" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="DataAssoc_1_di" bpmnElement="DataAssoc_1">
-        <di:waypoint x="600" y="160" />
-        <di:waypoint x="600" y="105" />
-      </bpmndi:BPMNEdge>
-    </bpmndi:BPMNPlane>
-  </bpmndi:BPMNDiagram>
-</bpmn:definitions>`;
-
-      // =========================================================================
-      // 5. SEARCHABLE POPUP UI & APPEND/CREATE EXECUTION LOGIC
+      // 5. SEARCHABLE "..." POPUP CONTROLLER
       // =========================================================================
       const popupEl = document.getElementById('append-anything-popup');
       const searchInputEl = document.getElementById('append-search-input');
       const searchClearEl = document.getElementById('append-search-clear');
-      const contextLabelEl = document.getElementById('append-popup-context-label');
       const resultsListEl = document.getElementById('append-results-list');
+      const contextLabelEl = document.getElementById('append-popup-context-label');
 
       let popupState = {
         isOpen: false,
-        mode: 'append',
+        mode: 'append', // 'append' | 'create'
         sourceElement: null,
         filteredItems: [],
-        selectedIndex: 0,
-        lastAnchorEvent: null
+        selectedIndex: 0
       };
 
-      function isElementCompatible(item, sourceElement, mode) {
-        if (mode === 'create') {
-          return !item.isBoundary;
+      function canAttachBoundaryTo(element) {
+        if (!element || !element.businessObject) return false;
+        return element.businessObject.$instanceOf('bpmn:Activity');
+      }
+
+      function canAppendSequenceFrom(element) {
+        if (!element || !element.businessObject) return false;
+        const bo = element.businessObject;
+        if (bo.$instanceOf('bpmn:EndEvent')) return false;
+        return bo.$instanceOf('bpmn:FlowNode');
+      }
+
+      function getAvailableCatalogItems() {
+        const src = popupState.sourceElement;
+        return BPMN_CATALOG.filter(function (item) {
+          if (popupState.mode === 'create') {
+            return !item.isBoundary;
+          }
+          // Append mode
+          if (item.createOnly) return false;
+          if (item.isBoundary) {
+            return canAttachBoundaryTo(src);
+          }
+          if (item.type === 'bpmn:TextAnnotation') {
+            return true;
+          }
+          if (item.type === 'bpmn:DataObjectReference' || item.type === 'bpmn:DataStoreReference') {
+            return src && src.businessObject && src.businessObject.$instanceOf('bpmn:Activity');
+          }
+          return canAppendSequenceFrom(src);
+        });
+      }
+
+      function renderPopupResults() {
+        const query = searchInputEl.value.trim().toLowerCase();
+        searchClearEl.classList.toggle('hidden', query.length === 0);
+
+        const baseItems = getAvailableCatalogItems();
+        let matched = [];
+
+        if (!query) {
+          // Show Favourites first, followed by grouped elements
+          const favs = baseItems.filter(function (i) { return i.favourite; }).map(function (i) {
+            return Object.assign({}, i, { displayGroup: 'FAVOURITES' });
+          });
+          const rest = baseItems.map(function (i) {
+            return Object.assign({}, i, { displayGroup: i.group });
+          });
+          matched = favs.concat(rest);
+        } else {
+          matched = baseItems.filter(function (item) {
+            return (
+              item.label.toLowerCase().indexOf(query) !== -1 ||
+              item.group.toLowerCase().indexOf(query) !== -1 ||
+              item.keywords.toLowerCase().indexOf(query) !== -1
+            );
+          }).map(function (i) {
+            return Object.assign({}, i, { displayGroup: i.group });
+          });
         }
 
-        if (item.createOnly) {
-          return false;
+        popupState.filteredItems = matched;
+        if (popupState.selectedIndex >= matched.length) {
+          popupState.selectedIndex = 0;
         }
 
-        const sourceBo = sourceElement && sourceElement.businessObject;
-        if (!sourceBo) return false;
-
-        if (sourceBo.$instanceOf('bpmn:EndEvent')) {
-          return item.type === 'bpmn:TextAnnotation';
+        if (matched.length === 0) {
+          resultsListEl.innerHTML =
+            '<div class="py-8 px-4 text-center text-xs text-gray-400">' +
+            'No matching BPMN elements found for "<span class="text-gray-200 font-medium">' + escapeHtml(query) + '</span>"' +
+            '</div>';
+          return;
         }
 
-        if (
-          sourceBo.$instanceOf('bpmn:DataObjectReference') ||
-          sourceBo.$instanceOf('bpmn:DataStoreReference')
-        ) {
-          return !item.isBoundary && item.type !== 'bpmn:DataObjectReference' && item.type !== 'bpmn:DataStoreReference';
-        }
+        let html = '';
+        let lastGroup = null;
 
-        if (item.isBoundary) {
-          return sourceBo.$instanceOf('bpmn:Activity');
-        }
+        matched.forEach(function (item, idx) {
+          if (item.displayGroup !== lastGroup) {
+            lastGroup = item.displayGroup;
+            html +=
+              '<div class="px-2.5 pt-2 pb-1 text-[10px] font-bold tracking-wider text-gray-400 uppercase">' +
+              escapeHtml(lastGroup) +
+              '</div>';
+          }
 
-        return true;
+          const isSelected = idx === popupState.selectedIndex;
+          const badgeHtml = item.isBoundary
+            ? '<span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Attach</span>'
+            : '';
+
+          html +=
+            '<button type="button" data-item-index="' + idx + '" ' +
+            'class="w-full text-left px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[13px] transition cursor-pointer ' +
+            (isSelected
+              ? 'bg-[#323746] text-white ring-1 ring-blue-400/60'
+              : 'text-gray-200 hover:bg-[#2a2e3a]') +
+            '">' +
+            '<span class="' + item.icon + ' text-lg text-gray-200 w-5 text-center shrink-0"></span>' +
+            '<span class="truncate">' + escapeHtml(item.label) + '</span>' +
+            badgeHtml +
+            '</button>';
+        });
+
+        resultsListEl.innerHTML = html;
+
+        // Bind click & hover events
+        const buttons = resultsListEl.querySelectorAll('button[data-item-index]');
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.getAttribute('data-item-index'), 10);
+            executeCatalogAction(popupState.filteredItems[idx]);
+          });
+          btn.addEventListener('mouseenter', function () {
+            const idx = parseInt(btn.getAttribute('data-item-index'), 10);
+            popupState.selectedIndex = idx;
+          });
+        });
+
+        // Keep highlighted row scrolled into view
+        const activeBtn = resultsListEl.querySelector('button[data-item-index="' + popupState.selectedIndex + '"]');
+        if (activeBtn) {
+          activeBtn.scrollIntoView({ block: 'nearest' });
+        }
       }
 
       function openAppendPopup(opts) {
         popupState.isOpen = true;
-        popupState.mode = opts.mode;
-        popupState.sourceElement = opts.sourceElement;
+        popupState.mode = opts.mode || 'append';
+        popupState.sourceElement = opts.sourceElement || null;
         popupState.selectedIndex = 0;
-        popupState.lastAnchorEvent = opts.anchorEvent;
 
-        contextLabelEl.textContent = opts.mode === 'append' ? 'BPMN  ›  APPEND ELEMENT' : 'BPMN  ›  CREATE ELEMENT';
+        contextLabelEl.textContent = popupState.mode === 'append' ? 'APPEND / ATTACH BPMN' : 'CREATE BPMN ELEMENT';
         searchInputEl.value = '';
-        searchClearEl.classList.add('hidden');
 
-        renderCatalogResults('');
+        renderPopupResults();
         popupEl.classList.remove('hidden');
 
-        positionPopupSmartly(opts.anchorEvent, opts.sourceElement);
+        // Position near anchor event or selected shape
+        let x = 140;
+        let y = 110;
+
+        if (opts.anchorEvent && typeof opts.anchorEvent.clientX === 'number') {
+          x = opts.anchorEvent.clientX + 16;
+          y = opts.anchorEvent.clientY - 24;
+        } else if (popupState.sourceElement) {
+          const canvas = modeler.get('canvas');
+          const viewbox = canvas.viewbox();
+          const containerRect = document.getElementById('canvas').getBoundingClientRect();
+          const elRight = popupState.sourceElement.x + (popupState.sourceElement.width || 80);
+          const elTop = popupState.sourceElement.y;
+          x = containerRect.left + (elRight - viewbox.x) * viewbox.scale + 48;
+          y = containerRect.top + (elTop - viewbox.y) * viewbox.scale;
+        }
+
+        const popupRect = popupEl.getBoundingClientRect();
+        const maxX = window.innerWidth - popupRect.width - 14;
+        const maxY = window.innerHeight - popupRect.height - 14;
+        x = Math.max(14, Math.min(x, maxX));
+        y = Math.max(64, Math.min(y, maxY));
+
+        popupEl.style.left = x + 'px';
+        popupEl.style.top = y + 'px';
 
         requestAnimationFrame(function () {
           searchInputEl.focus();
@@ -1204,198 +973,11 @@
         popupEl.classList.add('hidden');
       }
 
-      function positionPopupSmartly(anchorEvent, sourceElement) {
-        const margin = 14;
-        const popupWidth = 330;
-        const popupHeight = Math.min(460, window.innerHeight - margin * 2);
-
-        let targetX = 120;
-        let targetY = 100;
-
-        const contextPadNode = document.querySelector('.djs-context-pad.open');
-        if (contextPadNode && popupState.mode === 'append') {
-          const rect = contextPadNode.getBoundingClientRect();
-          targetX = rect.right + 10;
-          targetY = rect.top;
-        } else if (anchorEvent && typeof anchorEvent.clientX === 'number') {
-          targetX = anchorEvent.clientX + 16;
-          targetY = anchorEvent.clientY - 20;
-        } else if (sourceElement) {
-          const gfx = modeler.get('elementRegistry').getGraphics(sourceElement);
-          if (gfx) {
-            const rect = gfx.getBoundingClientRect();
-            targetX = rect.right + 75;
-            targetY = rect.top - 10;
-          }
-        }
-
-        if (targetX + popupWidth > window.innerWidth - margin) {
-          if (contextPadNode) {
-            const rect = contextPadNode.getBoundingClientRect();
-            targetX = Math.max(margin, rect.left - popupWidth - 10);
-          } else {
-            targetX = window.innerWidth - popupWidth - margin;
-          }
-        }
-        targetX = Math.max(margin, targetX);
-
-        if (targetY + popupHeight > window.innerHeight - margin) {
-          targetY = window.innerHeight - popupHeight - margin;
-        }
-        targetY = Math.max(64, targetY);
-
-        popupEl.style.left = Math.round(targetX) + 'px';
-        popupEl.style.top = Math.round(targetY) + 'px';
-      }
-
-      function renderCatalogResults(query) {
-        const trimmed = query.trim().toLowerCase();
-        const tokens = trimmed.split(/\s+/).filter(Boolean);
-
-        const compatibleItems = BPMN_CATALOG.filter(function (item) {
-          return isElementCompatible(item, popupState.sourceElement, popupState.mode);
-        });
-
-        let matched = [];
-        if (tokens.length === 0) {
-          matched = compatibleItems;
-        } else {
-          matched = compatibleItems.filter(function (item) {
-            const haystack = (item.label + ' ' + item.category + ' ' + item.keywords).toLowerCase();
-            return tokens.every(function (tok) {
-              return haystack.includes(tok);
-            });
-          });
-        }
-
-        const displayRows = [];
-        const selectableItems = [];
-
-        if (tokens.length === 0) {
-          const favs = matched.filter(function (i) { return i.favourite; });
-          if (favs.length > 0) {
-            displayRows.push({ type: 'header', title: 'FAVOURITES' });
-            favs.forEach(function (item) {
-              displayRows.push({ type: 'item', item: item, flatIndex: selectableItems.length });
-              selectableItems.push(item);
-            });
-          }
-        }
-
-        const categoryOrder = ['TASKS', 'EVENTS', 'GATEWAYS', 'SUB-PROCESSES & CALLS', 'DATA & ARTIFACTS'];
-        categoryOrder.forEach(function (cat) {
-          const catItems = matched.filter(function (item) {
-            if (tokens.length === 0 && item.favourite) return false;
-            return item.category === cat;
-          });
-
-          if (catItems.length > 0) {
-            displayRows.push({ type: 'header', title: cat });
-            catItems.forEach(function (item) {
-              displayRows.push({ type: 'item', item: item, flatIndex: selectableItems.length });
-              selectableItems.push(item);
-            });
-          }
-        });
-
-        popupState.filteredItems = selectableItems;
-        if (popupState.selectedIndex >= selectableItems.length) {
-          popupState.selectedIndex = 0;
-        }
-
-        resultsListEl.innerHTML = '';
-
-        if (selectableItems.length === 0) {
-          const emptyDiv = document.createElement('div');
-          emptyDiv.className = 'px-4 py-8 text-center text-xs text-gray-400';
-          emptyDiv.innerHTML = 'No BPMN elements matching "<span class="text-white font-medium">' + escapeHtml(query) + '</span>"';
-          resultsListEl.appendChild(emptyDiv);
-          return;
-        }
-
-        displayRows.forEach(function (row) {
-          if (row.type === 'header') {
-            const headerDiv = document.createElement('div');
-            headerDiv.className =
-              'px-2.5 pt-2.5 pb-1 text-[10px] font-semibold tracking-wider text-gray-400 uppercase border-t border-[#2a2e38] first:border-t-0 first:pt-1';
-            headerDiv.textContent = row.title;
-            resultsListEl.appendChild(headerDiv);
-          } else {
-            const item = row.item;
-            const flatIndex = row.flatIndex;
-            const isSelected = flatIndex === popupState.selectedIndex;
-
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.dataset.flatIndex = String(flatIndex);
-            btn.className = [
-              'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[13px] transition cursor-pointer',
-              isSelected
-                ? 'bg-[#353944] text-white ring-1 ring-[#6b7280] font-medium'
-                : 'text-gray-200 hover:bg-[#2a2e37] hover:text-white'
-            ].join(' ');
-
-            const iconSpan = document.createElement('span');
-            iconSpan.className = item.icon + ' text-[20px] leading-none text-gray-200 shrink-0 w-6 text-center';
-
-            const labelSpan = document.createElement('span');
-            labelSpan.className = 'truncate flex-1';
-            labelSpan.textContent = item.label;
-
-            btn.appendChild(iconSpan);
-            btn.appendChild(labelSpan);
-
-            if (item.isBoundary) {
-              const badge = document.createElement('span');
-              badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0';
-              badge.textContent = 'Attach';
-              btn.appendChild(badge);
-            }
-
-            btn.addEventListener('mouseenter', function () {
-              if (popupState.selectedIndex !== flatIndex) {
-                popupState.selectedIndex = flatIndex;
-                updateRowSelectionVisuals();
-              }
-            });
-
-            btn.addEventListener('click', function (e) {
-              e.stopPropagation();
-              executeCatalogItem(item);
-            });
-
-            resultsListEl.appendChild(btn);
-          }
-        });
-      }
-
-      function updateRowSelectionVisuals() {
-        const buttons = resultsListEl.querySelectorAll('button[data-flat-index]');
-        buttons.forEach(function (btn) {
-          const idx = Number(btn.dataset.flatIndex);
-          if (idx === popupState.selectedIndex) {
-            btn.className =
-              'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[13px] transition cursor-pointer bg-[#353944] text-white ring-1 ring-[#6b7280] font-medium';
-            btn.scrollIntoView({ block: 'nearest' });
-          } else {
-            btn.className =
-              'w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-[13px] transition cursor-pointer text-gray-200 hover:bg-[#2a2e37] hover:text-white';
-          }
-        });
-      }
-
-      function buildBpmnShapeFromCatalogItem(item) {
+      function createConfiguredShape(item) {
         const elementFactory = modeler.get('elementFactory');
         const bpmnFactory = modeler.get('bpmnFactory');
 
-        const shapeOptions = {
-          type: item.type
-        };
-
-        if (typeof item.isExpanded === 'boolean') {
-          shapeOptions.isExpanded = item.isExpanded;
-        }
-
+        const shapeOptions = Object.assign({ type: item.type }, item.options || {});
         const shape = elementFactory.createShape(shapeOptions);
         const bo = shape.businessObject;
 
@@ -1412,129 +994,139 @@
         return shape;
       }
 
-      function executeCatalogItem(item) {
+      function executeCatalogAction(item) {
+        if (!item) return;
+
+        const modeling = modeler.get('modeling');
+        const autoPlace = modeler.get('autoPlace');
+        const create = modeler.get('create');
+        const canvas = modeler.get('canvas');
+        const selection = modeler.get('selection');
+
         const mode = popupState.mode;
         const sourceElement = popupState.sourceElement;
-        const anchorEvent = popupState.lastAnchorEvent;
-
         closeAppendPopup();
 
         try {
-          const modeling = modeler.get('modeling');
-          const autoPlace = modeler.get('autoPlace');
-          const create = modeler.get('create');
-          const selection = modeler.get('selection');
+          const newShape = createConfiguredShape(item);
 
-          const newShape = buildBpmnShapeFromCatalogItem(item);
-
-          if (mode === 'append' && sourceElement) {
-            if (item.isBoundary) {
-              const host = sourceElement;
-              const attachPos = {
-                x: host.x + Math.round(host.width * 0.72),
-                y: host.y + host.height
-              };
-
-              const createdBoundary = modeling.createShape(
-                newShape,
-                attachPos,
-                host,
-                { attach: true }
-              );
-
-              selection.select(createdBoundary);
-              showToast('Attached "' + item.label + '"');
-            } else if (item.type === 'bpmn:TextAnnotation') {
-              const annotationPos = {
-                x: sourceElement.x + sourceElement.width + 85,
-                y: Math.max(40, sourceElement.y - 35)
-              };
-
-              const appendedAnnotation = modeling.appendShape(
-                sourceElement,
-                newShape,
-                annotationPos,
-                sourceElement.parent
-              );
-
-              selection.select(appendedAnnotation);
-              showToast('Appended "' + item.label + '"');
-            } else {
-              let appendedShape = null;
-              try {
-                appendedShape = autoPlace.append(sourceElement, newShape);
-              } catch (autoPlaceErr) {
-                const fallbackPos = {
-                  x: sourceElement.x + sourceElement.width + 95,
-                  y: sourceElement.y + Math.round(sourceElement.height / 2)
-                };
-                appendedShape = modeling.appendShape(
-                  sourceElement,
-                  newShape,
-                  fallbackPos,
-                  sourceElement.parent
-                );
-              }
-
-              selection.select(appendedShape);
-              showToast('Appended "' + item.label + '"');
-            }
-          } else {
-            const syntheticEvent = anchorEvent || {
-              clientX: Math.round(window.innerWidth / 2),
-              clientY: Math.round(window.innerHeight / 2)
+          if (mode === 'create' || !sourceElement) {
+            const rootElement = canvas.getRootElement();
+            const viewbox = canvas.viewbox();
+            const centerPos = {
+              x: Math.round(viewbox.x + viewbox.width / 2),
+              y: Math.round(viewbox.y + viewbox.height / 2)
             };
-            create.start(syntheticEvent, newShape);
+
+            if (create && window.event && typeof window.event.clientX === 'number') {
+              create.start(window.event, newShape);
+            } else {
+              const created = modeling.createShape(newShape, centerPos, rootElement);
+              selection.select(created);
+            }
+            return;
+          }
+
+          // Case 1: Attach Boundary Event directly to host Task / Sub-Process
+          if (item.isBoundary && canAttachBoundaryTo(sourceElement)) {
+            const attachPos = {
+              x: Math.round(sourceElement.x + sourceElement.width * 0.35),
+              y: Math.round(sourceElement.y + sourceElement.height)
+            };
+            const attached = modeling.createShape(newShape, attachPos, sourceElement, { attach: true });
+            selection.select(attached);
+            showToast('Attached ' + item.label);
+            return;
+          }
+
+          // Case 2: Text Annotation (connects via Association)
+          if (item.type === 'bpmn:TextAnnotation') {
+            const targetPos = {
+              x: Math.round(sourceElement.x + sourceElement.width + 90),
+              y: Math.round(sourceElement.y - 40)
+            };
+            const appendedNote = modeling.appendShape(sourceElement, newShape, targetPos, sourceElement.parent);
+            selection.select(appendedNote);
+            return;
+          }
+
+          // Case 3: Standard Auto-Place Append with fallback
+          let appendedShape = null;
+          try {
+            appendedShape = autoPlace.append(sourceElement, newShape);
+          } catch (autoErr) {
+            const fallbackPos = {
+              x: Math.round(sourceElement.x + sourceElement.width + 110),
+              y: Math.round(sourceElement.y + sourceElement.height / 2)
+            };
+            appendedShape = modeling.appendShape(sourceElement, newShape, fallbackPos, sourceElement.parent);
+          }
+
+          if (appendedShape) {
+            selection.select(appendedShape);
           }
         } catch (err) {
-          console.error('Error creating/appending BPMN element:', err);
-          showToast('Could not append element to this target', true);
+          console.error('Error appending BPMN element:', err);
+          showToast('Could not append element here', true);
         }
       }
 
-      // Search input events
-      searchInputEl.addEventListener('input', function (e) {
-        const val = e.target.value;
-        if (val.length > 0) {
-          searchClearEl.classList.remove('hidden');
-        } else {
-          searchClearEl.classList.add('hidden');
-        }
+      // Search & Keyboard Navigation inside Popup
+      searchInputEl.addEventListener('input', function () {
         popupState.selectedIndex = 0;
-        renderCatalogResults(val);
+        renderPopupResults();
       });
 
-      searchClearEl.addEventListener('click', function (e) {
-        e.stopPropagation();
+      searchClearEl.addEventListener('click', function () {
         searchInputEl.value = '';
-        searchClearEl.classList.add('hidden');
         popupState.selectedIndex = 0;
-        renderCatalogResults('');
+        renderPopupResults();
         searchInputEl.focus();
       });
 
       searchInputEl.addEventListener('keydown', function (e) {
         const count = popupState.filteredItems.length;
-
         if (e.key === 'ArrowDown') {
           e.preventDefault();
           if (count > 0) {
             popupState.selectedIndex = (popupState.selectedIndex + 1) % count;
-            updateRowSelectionVisuals();
+            renderPopupResults();
           }
         } else if (e.key === 'ArrowUp') {
           e.preventDefault();
           if (count > 0) {
             popupState.selectedIndex = (popupState.selectedIndex - 1 + count) % count;
-            updateRowSelectionVisuals();
+            renderPopupResults();
           }
         } else if (e.key === 'Enter') {
           e.preventDefault();
-          if (count > 0 && popupState.filteredItems[popupState.selectedIndex]) {
-            executeCatalogItem(popupState.filteredItems[popupState.selectedIndex]);
+          if (count > 0) {
+            executeCatalogAction(popupState.filteredItems[popupState.selectedIndex]);
           }
         } else if (e.key === 'Escape') {
           e.preventDefault();
+          closeAppendPopup();
+        }
+      });
+
+      // Global shortcut "A" to open "..." menu when a shape is selected
+      window.addEventListener('keydown', function (e) {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || (document.activeElement && document.activeElement.isContentEditable)) {
+          return;
+        }
+        if ((e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (currentViewMode === 'xml') return;
+          const selected = modeler.get('selection').get();
+          if (selected && selected.length === 1) {
+            e.preventDefault();
+            openAppendPopup({
+              mode: 'append',
+              sourceElement: selected[0],
+              anchorEvent: null
+            });
+          }
+        } else if (e.key === 'Escape' && popupState.isOpen) {
           closeAppendPopup();
         }
       });
@@ -1549,36 +1141,168 @@
         closeAppendPopup();
       });
 
-      // Keyboard shortcut: Press 'A' when an element is selected
-      document.addEventListener('keydown', function (e) {
-        if (popupState.isOpen) return;
-        const activeEl = document.activeElement;
-        const activeTag = activeEl && activeEl.tagName;
-        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || (activeEl && activeEl.isContentEditable)) {
-          return;
+      // =========================================================================
+      // 6. TOOLBAR ACTIONS & VIEW MODE SWITCHER (DIAGRAM / SPLIT / XML)
+      // =========================================================================
+      const canvasPaneEl = document.getElementById('canvas-pane');
+      const xmlPaneEl = document.getElementById('xml-pane');
+      const xmlEditorEl = document.getElementById('xml-editor');
+      const xmlSyncBadgeEl = document.getElementById('xml-sync-badge');
+      const xmlErrorBarEl = document.getElementById('xml-error-bar');
+      const xmlErrorTextEl = document.getElementById('xml-error-text');
+
+      const btnViewDiagram = document.getElementById('btn-view-diagram');
+      const btnViewSplit = document.getElementById('btn-view-split');
+      const btnViewXml = document.getElementById('btn-view-xml');
+
+      let currentViewMode = 'diagram'; // 'diagram' | 'split' | 'xml'
+      let isXmlDirty = false;
+      let xmlSyncTimer = null;
+
+      function setXmlSyncState(state) {
+        if (state === 'synced') {
+          isXmlDirty = false;
+          xmlSyncBadgeEl.textContent = 'Synced';
+          xmlSyncBadgeEl.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+        } else if (state === 'modified') {
+          isXmlDirty = true;
+          xmlSyncBadgeEl.textContent = 'Edited (Unapplied)';
+          xmlSyncBadgeEl.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0';
+        } else if (state === 'error') {
+          xmlSyncBadgeEl.textContent = 'Parse Error';
+          xmlSyncBadgeEl.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0';
         }
-        if ((e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-          const selected = modeler.get('selection').get();
-          if (selected && selected.length === 1) {
-            e.preventDefault();
-            openAppendPopup({
-              mode: 'append',
-              sourceElement: selected[0],
-              anchorEvent: null
-            });
+      }
+
+      async function syncDiagramToXmlEditor(forceOverwrite) {
+        if (currentViewMode === 'diagram' && !forceOverwrite) return;
+        if (isXmlDirty && !forceOverwrite) return;
+
+        try {
+          const result = await modeler.saveXML({ format: true });
+          xmlEditorEl.value = result.xml;
+          xmlErrorBarEl.classList.add('hidden');
+          setXmlSyncState('synced');
+        } catch (err) {
+          console.error('Failed to serialize BPMN XML:', err);
+        }
+      }
+
+      async function applyXmlEditorToDiagram() {
+        const rawXml = xmlEditorEl.value;
+        if (!rawXml || !rawXml.trim()) return;
+
+        try {
+          await modeler.importXML(rawXml);
+          xmlErrorBarEl.classList.add('hidden');
+          setXmlSyncState('synced');
+          if (currentViewMode !== 'xml') {
+            modeler.get('canvas').resized();
           }
+          showToast('Applied XML changes to diagram');
+        } catch (err) {
+          console.error('XML import error:', err);
+          xmlErrorTextEl.textContent = (err && err.message) ? err.message : 'Invalid BPMN 2.0 XML syntax';
+          xmlErrorBarEl.classList.remove('hidden');
+          setXmlSyncState('error');
+          showToast('Invalid BPMN XML — check error bar', true);
+        }
+      }
+
+      function setViewMode(mode) {
+        currentViewMode = mode;
+        closeAppendPopup();
+
+        const activeBtnClass = 'px-2.5 py-1 rounded-md text-xs font-medium bg-blue-600 text-white shadow-sm transition cursor-pointer flex items-center gap-1';
+        const inactiveBtnClass = 'px-2.5 py-1 rounded-md text-xs font-medium text-gray-300 hover:text-white hover:bg-[#2e3340] transition cursor-pointer flex items-center gap-1';
+
+        btnViewDiagram.className = mode === 'diagram' ? activeBtnClass : inactiveBtnClass;
+        btnViewSplit.className = mode === 'split' ? activeBtnClass : inactiveBtnClass;
+        btnViewXml.className = mode === 'xml' ? activeBtnClass : inactiveBtnClass;
+
+        if (mode === 'diagram') {
+          canvasPaneEl.classList.remove('hidden');
+          xmlPaneEl.classList.add('hidden');
+          xmlPaneEl.classList.remove('flex');
+          xmlPaneEl.classList.remove('w-full', 'md:w-full', 'h-full');
+          xmlPaneEl.classList.add('h-1/2', 'md:h-full', 'w-full', 'md:w-[46%]');
+        } else if (mode === 'split') {
+          canvasPaneEl.classList.remove('hidden');
+          xmlPaneEl.classList.remove('hidden', 'md:w-full');
+          xmlPaneEl.classList.add('flex', 'h-1/2', 'md:h-full', 'w-full', 'md:w-[46%]');
+          syncDiagramToXmlEditor(false);
+        } else if (mode === 'xml') {
+          canvasPaneEl.classList.add('hidden');
+          xmlPaneEl.classList.remove('hidden', 'h-1/2', 'md:w-[46%]');
+          xmlPaneEl.classList.add('flex', 'w-full', 'md:w-full', 'h-full');
+          syncDiagramToXmlEditor(false);
+        }
+
+        if (mode !== 'xml') {
+          requestAnimationFrame(function () {
+            modeler.get('canvas').resized();
+          });
+        }
+      }
+
+      btnViewDiagram.addEventListener('click', function () { setViewMode('diagram'); });
+      btnViewSplit.addEventListener('click', function () { setViewMode('split'); });
+      btnViewXml.addEventListener('click', function () { setViewMode('xml'); });
+
+      // Live update XML view whenever the visual diagram changes
+      modeler.on('commandStack.changed', function () {
+        if (currentViewMode === 'diagram') return;
+        clearTimeout(xmlSyncTimer);
+        xmlSyncTimer = setTimeout(function () {
+          syncDiagramToXmlEditor(true);
+        }, 180);
+      });
+
+      // Track manual edits inside XML textarea
+      xmlEditorEl.addEventListener('input', function () {
+        setXmlSyncState('modified');
+      });
+
+      // Support Ctrl+Enter / Cmd+Enter inside XML editor to apply changes
+      xmlEditorEl.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          applyXmlEditorToDiagram();
         }
       });
 
-      // =========================================================================
-      // 6. TOOLBAR ACTIONS
-      // =========================================================================
+      document.getElementById('btn-xml-apply').addEventListener('click', function () {
+        applyXmlEditorToDiagram();
+      });
+
+      document.getElementById('btn-xml-format').addEventListener('click', function () {
+        syncDiagramToXmlEditor(true);
+        showToast('Synced & formatted XML from diagram');
+      });
+
+      document.getElementById('btn-xml-copy').addEventListener('click', function () {
+        xmlEditorEl.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied BPMN XML to clipboard');
+        } catch (err) {
+          showToast('Unable to copy XML', true);
+        }
+        window.getSelection().removeAllRanges();
+      });
+
+      document.getElementById('btn-xml-error-dismiss').addEventListener('click', function () {
+        xmlErrorBarEl.classList.add('hidden');
+      });
+
       async function loadDiagramXml(xml, successMessage) {
         try {
           await modeler.importXML(xml);
           const canvas = modeler.get('canvas');
           canvas.zoom('fit-viewport', 'auto');
           updateZoomDisplay();
+          xmlErrorBarEl.classList.add('hidden');
+          await syncDiagramToXmlEditor(true);
           if (successMessage) {
             showToast(successMessage);
           }

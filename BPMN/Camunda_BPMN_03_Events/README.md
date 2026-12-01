@@ -11,6 +11,8 @@
     - [2.3 Message Events](#23-message-events)
     - [2.4 Exercise Part 1](#24-exercise-part-1)
   - [3. Boundary Events](#3-boundary-events)
+    - [3.1 Interrupting Boundary Event](#31-interrupting-boundary-event)
+    - [3.2 Non-interrupting Boundary Event](#32-non-interrupting-boundary-event)
   - [4. Event-Based Gateways](#4-event-based-gateways)
   - [5. Wrap Up](#5-wrap-up)
 
@@ -123,10 +125,43 @@ Some reflections:
 
 ## 3. Boundary Events
 
+Boundary events are intermediate catch events that are **attached to a task** within a process. You can wait for them while you do something else in the process.
+
+They include **timer** events, **conditional** events, and **message** events, and they can be interrupting or non-interrupting.
+
+### 3.1 Interrupting Boundary Event
+
+When triggered, an interrupting event **cancels the execution of the task it is attached to**.
+
+BPMN file: [inttrupting-boundary-event.bpmn](./inttrupting-boundary-event.bpmn)
+
+![interrupting-boundary-event](img/interrupting-boundary-event.png)
+
+> [!Note]
+> In the official OMG BPMN 2.0 specification, an Interrupting Timer Boundary Event (<bpmn:boundaryEvent cancelActivity="true"> containing a <bpmn:timerEventDefinition>) is rendered as a double solid-line circle with a clock icon attached directly to the border of an activity (attachedToRef="Activity_...").
+
+```xml
+...
+<bpmn:task id="Activity_0kr6azw" name="Find solution to the solution">
+  <bpmn:incoming>Flow_14es6gb</bpmn:incoming>
+  <bpmn:outgoing>Flow_1x17iuo</bpmn:outgoing>
+</bpmn:task>
+<bpmn:sequenceFlow id="Flow_14es6gb" sourceRef="StartEvent_1" targetRef="Activity_0kr6azw" />
+<bpmn:boundaryEvent id="Event_19htri6" name="30 minutes" attachedToRef="Activity_0kr6azw">
+  <bpmn:outgoing>Flow_13aobi5</bpmn:outgoing>
+  <bpmn:timerEventDefinition id="TimerEventDefinition_0p3atdc">
+    <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">30 minutes</bpmn:timeDuration>
+  </bpmn:timerEventDefinition>
+</bpmn:boundaryEvent>
+...
+```
+
+### 3.2 Non-interrupting Boundary Event
+
 ## 4. Event-Based Gateways
 
 ## 5. Wrap Up
 
 ---
 
-Last updated at 2026-11-30
+Last updated at 2026-12-01
