@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_neutral" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_neutral" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="I&#39;m hungry">
+      <bpmn:outgoing>Flow_0ckfsvk</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Activity_1xa4guo" name="Put veggies on grill">
+      <bpmn:incoming>Flow_0ckfsvk</bpmn:incoming>
+      <bpmn:outgoing>Flow_1x45jkk</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_0ckfsvk" sourceRef="StartEvent_1" targetRef="Activity_1xa4guo" />
+    <bpmn:intermediateCatchEvent id="Event_0be7jxv" name="Veggies done">
+      <bpmn:incoming>Flow_1x45jkk</bpmn:incoming>
+      <bpmn:outgoing>Flow_1i2998q</bpmn:outgoing>
+      <bpmn:conditionalEventDefinition id="ConditionalEventDefinition_0w09i4b">
+        <bpmn:condition xsi:type="bpmn:tFormalExpression" />
+      </bpmn:conditionalEventDefinition>
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_1x45jkk" sourceRef="Activity_1xa4guo" targetRef="Event_0be7jxv" />
+    <bpmn:task id="Activity_11yqgel" name="Eat veggies">
+      <bpmn:incoming>Flow_1i2998q</bpmn:incoming>
+      <bpmn:outgoing>Flow_152fqvi</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1i2998q" sourceRef="Event_0be7jxv" targetRef="Activity_11yqgel" />
+    <bpmn:endEvent id="Event_0vrk049" name="Hunger satisfied">
+      <bpmn:incoming>Flow_152fqvi</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_152fqvi" sourceRef="Activity_11yqgel" targetRef="Event_0vrk049" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_neutral">
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="179" y="159" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="171" y="202" width="52" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1xa4guo_di" bpmnElement="Activity_1xa4guo">
+        <dc:Bounds x="270" y="137" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0be7jxv_di" bpmnElement="Event_0be7jxv">
+        <dc:Bounds x="432" y="159" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="417" y="202" width="67" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_11yqgel_di" bpmnElement="Activity_11yqgel">
+        <dc:Bounds x="530" y="137" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0vrk049_di" bpmnElement="Event_0vrk049">
+        <dc:Bounds x="692" y="159" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="670" y="202" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0ckfsvk_di" bpmnElement="Flow_0ckfsvk">
+        <di:waypoint x="215" y="177" />
+        <di:waypoint x="270" y="177" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1x45jkk_di" bpmnElement="Flow_1x45jkk">
+        <di:waypoint x="370" y="177" />
+        <di:waypoint x="432" y="177" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1i2998q_di" bpmnElement="Flow_1i2998q">
+        <di:waypoint x="468" y="177" />
+        <di:waypoint x="530" y="177" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_152fqvi_di" bpmnElement="Flow_152fqvi">
+        <di:waypoint x="630" y="177" />
+        <di:waypoint x="692" y="177" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

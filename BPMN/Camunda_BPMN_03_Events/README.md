@@ -1,0 +1,98 @@
+# BPMN - Events
+
+- [BPMN - Events](#bpmn---events)
+  - [1. Introduction to Events](#1-introduction-to-events)
+    - [1.1 What are BPMN Events?](#11-what-are-bpmn-events)
+    - [1.2 Event Placement](#12-event-placement)
+    - [1.3 Catching Events \& Throwing Events](#13-catching-events--throwing-events)
+  - [2. Event Types](#2-event-types)
+    - [2.1 Timer Events](#21-timer-events)
+    - [2.2 Conditional Events](#22-conditional-events)
+    - [2.3 Message Events](#23-message-events)
+  - [3. Boundary Events](#3-boundary-events)
+  - [4. Event-Based Gateways](#4-event-based-gateways)
+  - [5. Wrap Up](#5-wrap-up)
+
+## 1. Introduction to Events
+
+### 1.1 What are BPMN Events?
+
+**Events** are a type of flow element in BPMN. **They represent something that happens.** You can use events to make a token wait at a certain point, or interrupt a token's progress. Other flow elements include things like tasks and gateways.
+
+Comparing among BPMN Element:
+
+- **Tasks** are things that have to be done during a process.
+- **Gateways** are circumstances that lead to a different process path in the flow.
+- **Events** are things that are supposed to happen.
+
+### 1.2 Event Placement
+
+An event can be a **start event**, **intermediate event**, or an **end event**, depending where it is placed in the process.
+
+- Start Event (Single Thin Circle): a **start event** is the event that causes the process to start. This is where the process instance or subprocess starts when the process or subprocess is activated. A process can have **only one** start event. *Start events are always **catching** events*.
+- Intermediate Event (Double Thin Circles): an **intermediate event** indicates that a state is achieved during the process. These are useful for monitoring how the process is doing, e.g. by tracking milestones or KPIs. *Intermediate events can be **catching or throwing**, depending on their type (except for none intermediate events which have no wait state and are always **throwing** events)*.
+- End Event (Single Thick Circle): an **end event** consumes a token. If the process instance or subprocess has no more active tokens, the process ends. A process or subprocess can have multiple end events. *End events are always **throwing** events*.
+
+> An event can also be placed on a task. This is called a **boundary event**.
+
+### 1.3 Catching Events & Throwing Events
+
+| Name | Definition | Characteristics | Type | Result in |
+| --- | --- | --- | --- | --- |
+| Catching Event | Passive events with a defined trigger. | - Take place when something happened **independent of the process**.<br/>- Influence the course of the process and therefore **must be modeled**. | - Message start event<br/>- Timer start event<br/>- Conditional start event<br/>- Signal start event | - Starting a process<br/>- Continuing a process or process path</br>- Canceling a task or sub-process<br/>- Another process path being used while a task or a sub-process executes |
+| Throwing Event | Active events that are triggered or caused by the process. | - Can mark a **status reached**.<br/>- Can be triggered **during** or **at the end** of a process. | - Message end event<br/>- Escalation end event<br/>- Error end event<br/>- Compensation end event<br/>- Signal end event<br/>- Terminate end event | - None intermediate events have no wait state, so they are always throwing events.<br/>- End events are always throwing events.|
+
+## 2. Event Types
+
+### 2.1 Timer Events
+
+Timer events are events triggered by a defined timer. They include **timer start events** and **intermediate timer catch events**.
+
+- Time Start Events:
+  - A process can have **one or more** timer start events (in addition to other types of start events).
+  - Must have either a **time**, **date**, or **time cycle** definition.
+  - When triggered, a new process instance is created and the corresponding timer start event is activated.
+  - **Example:** The timer star event is used to trigger the process on a regular (monthly) basis. At the end of each month, the salary is paid. (BPMN file: [timer_start_event.bpmn](./timer_start_event.bpmn))
+    ![timer-start-event](img/timer-start-event.png)
+- Intermediate Time Catch Events:
+  - An intermediate time catch event must have a **time duration** definition that defines when it is triggered.
+  - **Example:** The timer reacts to a specific time. In this example, when homework is required, nothing happens until one hour before the due date. Then, the homework is done. (BPMN file: [intermediate_timer_catch_event.bpmn](./intermediate_timer_catch_event.bpmn))
+    ![intermediate-timer-catch-event](img/intermediate-timer-catch-event.png)
+
+### 2.2 Conditional Events
+
+- Triggered if a given condition is evaluates to **true**.
+- Conditions are independent of processes, and anything can be a condition. This is why a conditional event (like the timer event) can only exist as a **catching event**.
+
+Example: after you put the `veggies` on the `grill`,  you need to wait until they are done cooking before you can eat them. Depending on the `veggies`, the `grill`, and many other factors, this might last a few minutes or more. You can't use a timer event, because you don't know the exact required time, so instead you wait for the **condition** (`veggies` done) to be true.
+
+BPMN file: [intermediate_timer_catch_event.bpmn](./intermediate_timer_catch_event.bpmn)
+
+![conditional-event](img/conditional-event.png)
+
+### 2.3 Message Events
+
+Message events are used to **send or receive messages.**
+
+There are two types of message events:
+
+- Message start events
+- Intermediate message throw events and catch events
+  - A message **throw** event sends a message
+  - A message **catch** event relies on the sender, so it requires waiting until the message is received.
+
+Example: after a pizza type is chosen, the order is sent to the restaurant (throw event), then the process waits for the pizza to be received from the restaurant (catch event).
+
+BPMN file: [message_event.bpmn](./messsage_event.bpmn)
+
+![message-event](img/message-event.png)
+
+## 3. Boundary Events
+
+## 4. Event-Based Gateways
+
+## 5. Wrap Up
+
+---
+
+Last updated at 2026-11-30
