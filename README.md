@@ -63,7 +63,7 @@ Key topics include:
 - BPMN execution engines and practical implementation
 - Process modeling patterns and best practices
 
-Eager to model your BPMN diagram? Try my:<br/> [![Mini BPMN Modeling Playground](./BPMN/BPMN_Modeling_Tool/img/bpmn-modeling-playground-image.png)](./BPMN/BPMN_Modeling_Tool/mini_bpmn_modeling_playground_by_yasen-v1.0.html), Version 1.0
+Eager to model your BPMN diagram? Try my:<br/> [![Mini BPMN Modeling Playground](./BPMN/BPMN_Modeling_Tool/img/bpmn-modeling-playground-image.png)](./BPMN/BPMN_Modeling_Tool/mini_bpmn_modeling_playground_by_yasen.html), Version 1.1
 
 ### 2. DMN — Decision Model and Notation
 
