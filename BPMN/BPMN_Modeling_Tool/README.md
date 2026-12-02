@@ -59,9 +59,9 @@ A lightweight, zero-install, single-page web application for designing, inspecti
 ```text
 BPMN/BPMN_Modeling_Tool/
 ├── README.md                                              # Tool documentation & user guide
-├── mini_bpmn_modeling_playground_by_yasen-v1.2.html       # Latest release (Diagram/Split/XML + "..." search)
-├── mini_bpmn_modeling_playground_by_yasen-v1.1.html       # v1.1 release ("..." search + Pizza Order starter)
-└── mini_bpmn_modeling_playground_by_yasen-v1.0.html       # Initial v1.0 release
+├── mini_bpmn_modeling_playground_by_yasen.html            # Latest release (Diagram/Split/XML + "..." search)
+├── archive/mini_bpmn_modeling_playground_by_yasen-v1.1.html       # v1.1 release ("..." search + Pizza Order starter)
+└── archive/mini_bpmn_modeling_playground_by_yasen-v1.0.html       # Initial v1.0 release
 ```
 
 ---
