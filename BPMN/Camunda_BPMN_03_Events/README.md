@@ -13,6 +13,7 @@
   - [3. Boundary Events](#3-boundary-events)
     - [3.1 Interrupting Boundary Event](#31-interrupting-boundary-event)
     - [3.2 Non-interrupting Boundary Event](#32-non-interrupting-boundary-event)
+    - [3.3 Exercise part 2](#33-exercise-part-2)
   - [4. Event-Based Gateways](#4-event-based-gateways)
   - [5. Wrap Up](#5-wrap-up)
 
@@ -156,7 +157,33 @@ BPMN file: [inttrupting-boundary-event.bpmn](./inttrupting-boundary-event.bpmn)
 ...
 ```
 
+1. The process starts when a support ticket is received.
+2. Then, a solution to the problem must be found in under 30 minutes
+3. Once the solution is found, a response is sent to the customer
+4. After the response is sent, the ticket is updated
+5. Then the process ends.
+
+> The **interrupting boundary timer event** handles situations in which a solution cannot be reached in under 30 mins. When that happens, the task is cancelled, the ticket is escalated, the ticket is updated and the process ends.
+
 ### 3.2 Non-interrupting Boundary Event
+
+While an interrupting boundary event cancels a task execution, a non-interrupting event creates a new token that **runs parallel** to the initial token.
+
+BPMN file: [non-inttrupting-boundary-event.bpmn](./non-inttrupting-boundary-event.bpmn)
+
+![non-interrupting-boundary-event](img/non-interrupting-boundary-event.png)
+
+1. The process starts when hunger is noticed
+2. Then, a pizza is ordered
+3. The customer waits for the pizza. If the pizza arrives in under 60 minutes, then the customer eats the pizza and hunger is satisfied.
+
+> The **non-interrupting boundary timer event** handles late deliveries. If more than 60 minutes has passed, the customer calls the restaurant to inquire about the delivery. Calling the restaurant doesn't interrupt waiting for the pizza, and this process can have either one or two possible end events, depending on the pizza delivery time.
+
+### 3.3 Exercise part 2
+
+Scenario: The insurance company has defined some KPIs for the process. In addition to successful repayments, they would also like to close the cases **as fast as possible**. To achieve this, they have adapted the process so that instead of waiting, the clerk will be informed when an incoming payment or appeal arrives.
+
+
 
 ## 4. Event-Based Gateways
 
