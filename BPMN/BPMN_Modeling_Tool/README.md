@@ -15,7 +15,7 @@ A lightweight, zero-install, single-page web application for designing, inspecti
 | :--- | :--- | :--- |
 | **Live Web App (v1.2, latest)** | Instant zero-install browser modeling via GitHub Pages | [**Launch v1.2 Online**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/mini_bpmn_modeling_playground_by_yasen.html) |
 | **Offline Download** | Self-contained HTML file & community ratings on SourceForge | [**Download on SourceForge**](https://sourceforge.net/projects/bpmn-modeling-playground/) |
-| **Previous Releases** | Archived versions for reference (`v1.0`, `v1.1`) | [**Launch v1.1**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/mini_bpmn_modeling_playground_by_yasen-v1.1.html) · [**Launch v1.0**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/mini_bpmn_modeling_playground_by_yasen-v1.0.html) |
+| **Previous Releases** | Archived versions for reference (`v1.0`, `v1.1`) | [**Launch v1.1**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/archive/mini_bpmn_modeling_playground_by_yasen-v1.1.html) · [**Launch v1.0**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/archive/mini_bpmn_modeling_playground_by_yasen-v1.0.html) |
 
 ---
 
