@@ -1,0 +1,2411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini BPMN Modeling Playground (by Yasen) - v2.0</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Official bpmn-js Modeler Stylesheets (unpkg with jsdelivr fallback) -->
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/diagram-js.css';" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-js.css';" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn-embedded.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn-embedded.css';" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- bpmn-js Modeler Bundle with automatic CDN fallback -->
+  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.production.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/bpmn-js@17.11.1/dist/bpmn-modeler.production.min.js';"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      background-color: #16181d;
+      color: #f3f4f6;
+    }
+
+    /* BPMN Canvas styling */
+    #canvas {
+      width: 100%;
+      height: 100%;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Dark theme mode toggle support for canvas */
+    body.dark-canvas #canvas {
+      background-color: #1c1e24;
+      background-image: radial-gradient(#2e323d 1px, transparent 1px);
+    }
+
+    body.dark-canvas .djs-visual > rect,
+    body.dark-canvas .djs-visual > circle,
+    body.dark-canvas .djs-visual > polygon {
+      fill: #252830 !important;
+      stroke: #e2e8f0 !important;
+    }
+
+    body.dark-canvas .djs-visual text,
+    body.dark-canvas .djs-label {
+      fill: #f1f5f9 !important;
+    }
+
+    body.dark-canvas .djs-visual path {
+      stroke: #cbd5e1 !important;
+    }
+
+    /* High-Contrast Inline Double-Click Text Editing on Light & Dark Canvas */
+    .djs-direct-editing-parent {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border: 2px solid #2563eb !important;
+      border-radius: 6px !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25) !important;
+      padding: 2px 4px !important;
+      z-index: 100 !important;
+    }
+
+    .djs-direct-editing-content,
+    .djs-direct-editing-parent [contenteditable="true"] {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      caret-color: #2563eb !important;
+    }
+
+    .djs-direct-editing-content::selection,
+    .djs-direct-editing-parent [contenteditable="true"]::selection {
+      background-color: #bfdbfe !important;
+      color: #0f172a !important;
+    }
+
+    body.dark-canvas .djs-direct-editing-parent {
+      background-color: #1e222b !important;
+      color: #f8fafc !important;
+      border: 2px solid #60a5fa !important;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    body.dark-canvas .djs-direct-editing-content,
+    body.dark-canvas .djs-direct-editing-parent [contenteditable="true"] {
+      background-color: #1e222b !important;
+      color: #f8fafc !important;
+      caret-color: #60a5fa !important;
+    }
+
+    body.dark-canvas .djs-direct-editing-content::selection,
+    body.dark-canvas .djs-direct-editing-parent [contenteditable="true"]::selection {
+      background-color: #2563eb !important;
+      color: #ffffff !important;
+    }
+
+    /* Customize bpmn-js left Palette */
+    .djs-palette {
+      top: 14px !important;
+      left: 14px !important;
+      background: #1f2229 !important;
+      border: 1px solid #323642 !important;
+      border-radius: 12px !important;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45) !important;
+      padding: 4px !important;
+    }
+
+    .djs-palette .entry {
+      color: #e5e7eb !important;
+      border-radius: 8px !important;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .djs-palette .entry:hover {
+      background-color: #323744 !important;
+      color: #60a5fa !important;
+    }
+
+    .djs-palette .separator {
+      border-bottom: 1px solid #323642 !important;
+      margin: 4px 6px !important;
+    }
+
+    .djs-palette-toggle {
+      display: none !important;
+    }
+
+    /* Customize bpmn-js Context Pad to match dark crisp style */
+    .djs-context-pad {
+      background: #181a20 !important;
+      border: 1px solid #2e323d !important;
+      border-radius: 10px !important;
+      padding: 4px !important;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .djs-context-pad .entry {
+      background-color: #23262f !important;
+      color: #f3f4f6 !important;
+      border-radius: 6px !important;
+      margin: 2px !important;
+      box-shadow: none !important;
+      transition: all 0.12s ease;
+    }
+
+    .djs-context-pad .entry:hover {
+      background-color: #353a47 !important;
+      color: #60a5fa !important;
+      transform: scale(1.05);
+    }
+
+    /* Highlighted custom "..." Append/Create Anything button */
+    .djs-context-pad .entry.bpmn-icon-append-anything,
+    .djs-palette .entry.bpmn-icon-create-anything {
+      position: relative;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #f8fafc !important;
+      background-color: #282c37 !important;
+      border: 1px solid #3f4556 !important;
+    }
+
+    .djs-context-pad .entry.bpmn-icon-append-anything:hover,
+    .djs-palette .entry.bpmn-icon-create-anything:hover {
+      background-color: #2563eb !important;
+      border-color: #60a5fa !important;
+      color: #ffffff !important;
+    }
+
+    .djs-context-pad .entry.bpmn-icon-append-anything::before,
+    .djs-palette .entry.bpmn-icon-create-anything::before {
+      content: "•••";
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      line-height: 1;
+    }
+
+    /* Customize built-in bpmn-js wrench popup menu for visual consistency */
+    .djs-popup {
+      background: #1f2229 !important;
+      border: 1px solid #343846 !important;
+      border-radius: 12px !important;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55) !important;
+      color: #f3f4f6 !important;
+    }
+
+    .djs-popup .djs-popup-header {
+      border-bottom: 1px solid #323642 !important;
+      color: #9ca3af !important;
+    }
+
+    .djs-popup .entry {
+      color: #e5e7eb !important;
+      border-radius: 6px !important;
+    }
+
+    .djs-popup .entry:hover,
+    .djs-popup .entry.selected {
+      background-color: #323744 !important;
+      color: #ffffff !important;
+    }
+
+    /* Custom Scrollbar */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #3a3f4d;
+      border-radius: 9999px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #52586b;
+    }
+
+    .bjs-powered-by {
+      opacity: 0.65;
+      transition: opacity 0.2s;
+    }
+    .bjs-powered-by:hover {
+      opacity: 1;
+    }
+
+    /* XML Source Code Panel & Editor */
+    #xml-editor {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      tab-size: 2;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen w-screen select-none">
+
+  <!-- TOP HEADER & TOOLBAR -->
+  <header class="h-14 bg-[#181a20] border-b border-[#2b2f3a] px-3 sm:px-5 flex items-center justify-between gap-2 z-30 shrink-0 shadow-md">
+    <!-- Left: Brand, Title & Active File Indicator -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-inner shrink-0">
+        <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="4" width="6" height="6" rx="1.5" />
+          <circle cx="18" cy="17" r="3" />
+          <path d="M9 7h4a2 2 0 0 1 2 2v5" />
+          <path d="M13 12l2 2 2-2" />
+        </svg>
+      </div>
+      <div class="flex items-center gap-2 min-w-0">
+        <h1 class="text-sm sm:text-base font-semibold tracking-tight text-white truncate">
+          Mini BPMN Modeling Playground (by Yasen)
+        </h1>
+        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30 shrink-0">
+          v2.0
+        </span>
+        <span id="active-file-badge" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 truncate max-w-[200px]" title="Currently opened file">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+          <span id="active-file-name" class="truncate">diagram.bpmn</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Center/Right: Action Controls -->
+    <div class="flex items-center gap-1.5 overflow-x-auto py-1">
+      <!-- View Mode Switcher: Diagram / Split / XML -->
+      <div class="flex items-center bg-[#232731] border border-[#323746] rounded-lg p-0.5 shrink-0" role="group" aria-label="Workspace view mode">
+        <button id="btn-view-diagram" type="button" title="Visual BPMN Modeler View" class="px-2.5 py-1 rounded-md text-xs font-medium bg-blue-600 text-white shadow-sm transition cursor-pointer flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="14" width="7" height="7" rx="1" />
+            <path d="M10 6.5h4a2 2 0 012 2V14" />
+          </svg>
+          <span>Diagram</span>
+        </button>
+        <button id="btn-view-split" type="button" title="Side-by-Side Diagram & BPMN XML Source" class="px-2.5 py-1 rounded-md text-xs font-medium text-gray-300 hover:text-white hover:bg-[#2e3340] transition cursor-pointer flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M12 4v16" />
+          </svg>
+          <span>Split</span>
+        </button>
+        <button id="btn-view-xml" type="button" title="Full BPMN 2.0 XML Source View" class="px-2.5 py-1 rounded-md text-xs font-medium text-gray-300 hover:text-white hover:bg-[#2e3340] transition cursor-pointer flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <span>XML</span>
+        </button>
+      </div>
+
+      <div class="h-5 w-px bg-[#2e323e] mx-0.5 shrink-0"></div>
+
+      <!-- Panel Toggles: Semantic Tree (Left) & Metadata (Right) -->
+      <button id="btn-toggle-tree" type="button" title="Toggle Semantic Model Tree (BPMNElement Ontology)" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/35 text-indigo-200 text-xs font-medium flex items-center gap-1.5 border border-indigo-500/40 transition cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h14" />
+        </svg>
+        <span class="hidden xl:inline">Model Tree</span>
+      </button>
+
+      <button id="btn-toggle-props" type="button" title="Toggle Element Metadata / Properties Panel" class="px-2.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/35 text-indigo-200 text-xs font-medium flex items-center gap-1.5 border border-indigo-500/40 transition cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span class="hidden xl:inline">Metadata</span>
+      </button>
+
+      <div class="h-5 w-px bg-[#2e323e] mx-0.5 shrink-0"></div>
+
+      <!-- File Actions -->
+      <button id="btn-new" type="button" title="Clear Canvas & Start Blank Diagram" class="px-2.5 py-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 text-xs font-medium flex items-center gap-1.5 border border-[#323746] transition cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span class="hidden md:inline">New</span>
+      </button>
+
+      <button id="btn-load-sample" type="button" title="Load Pizza Order Sample Process" class="px-2 py-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-300 text-xs font-medium flex items-center gap-1 border border-[#323746] transition cursor-pointer shrink-0">
+        <span class="hidden lg:inline">Sample</span>
+      </button>
+
+      <button id="btn-open-bpmn" type="button" title="Open .bpmn or .xml file" class="px-2.5 py-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 text-xs font-medium flex items-center gap-1.5 border border-[#323746] transition cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+        </svg>
+        <span class="hidden md:inline">Open .bpmn</span>
+      </button>
+      <input id="file-open-fallback" type="file" accept=".bpmn,.xml" class="hidden" />
+
+      <button id="btn-save-bpmn" type="button" title="Save BPMN 2.0 XML (.bpmn)" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium flex items-center gap-1.5 shadow-sm transition cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>Save .bpmn</span>
+      </button>
+
+      <!-- Image Export -->
+      <div class="h-5 w-px bg-[#2e323e] mx-0.5 shrink-0"></div>
+
+      <button id="btn-export-svg" type="button" title="Export Vector SVG Image" class="px-2.5 py-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 text-xs font-medium flex items-center gap-1 border border-[#323746] transition cursor-pointer shrink-0">
+        <span>SVG</span>
+      </button>
+
+      <button id="btn-export-png" type="button" title="Export High-DPI PNG Image" class="px-2.5 py-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 text-xs font-medium flex items-center gap-1 border border-[#323746] transition cursor-pointer shrink-0">
+        <span>PNG</span>
+      </button>
+
+      <!-- Undo / Redo -->
+      <div class="h-5 w-px bg-[#2e323e] mx-0.5 shrink-0"></div>
+
+      <button id="btn-undo" type="button" title="Undo (Ctrl+Z)" class="p-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 border border-[#323746] transition cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4" />
+        </svg>
+      </button>
+
+      <button id="btn-redo" type="button" title="Redo (Ctrl+Y)" class="p-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 border border-[#323746] transition cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a5 5 0 00-5 5v2m15-7l-4-4m4 4l-4 4" />
+        </svg>
+      </button>
+
+      <!-- Zoom Controls -->
+      <div class="h-5 w-px bg-[#2e323e] mx-0.5 shrink-0"></div>
+
+      <div class="flex items-center bg-[#232731] border border-[#323746] rounded-lg overflow-hidden shrink-0">
+        <button id="btn-zoom-out" type="button" title="Zoom Out (-)" class="px-2 py-1.5 hover:bg-[#2e3340] text-gray-200 text-xs font-bold transition cursor-pointer">
+          −
+        </button>
+        <button id="btn-zoom-reset" type="button" title="Reset Zoom to 100%" class="px-2 py-1.5 hover:bg-[#2e3340] text-gray-300 text-[11px] font-mono border-x border-[#323746] transition cursor-pointer min-w-[46px] text-center">
+          100%
+        </button>
+        <button id="btn-zoom-in" type="button" title="Zoom In (+)" class="px-2 py-1.5 hover:bg-[#2e3340] text-gray-200 text-xs font-bold transition cursor-pointer">
+          +
+        </button>
+      </div>
+
+      <button id="btn-zoom-fit" type="button" title="Fit Diagram to Screen" class="p-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 border border-[#323746] transition cursor-pointer shrink-0">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+      </button>
+
+      <!-- Canvas Theme Toggle (Light / Dark Grid) -->
+      <button id="btn-theme-toggle" type="button" title="Toggle Dark/Light Canvas Theme" class="p-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 border border-[#323746] transition cursor-pointer shrink-0">
+        <svg id="icon-moon" class="w-3.5 h-3.5 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+        <svg id="icon-sun" class="w-3.5 h-3.5 text-amber-300 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="workspace-main" class="relative flex-1 w-full h-full overflow-hidden flex flex-col md:flex-row">
+    <!-- Far Left: Semantic Model Tree Panel (Essential EAS / Protege BPMNElement Ontology View) -->
+    <aside id="semantic-tree-pane" class="flex flex-col bg-[#16181f] border-b md:border-b-0 md:border-r border-[#2b2f3a] w-full md:w-[270px] h-52 md:h-full shrink-0 z-20 select-none">
+      <!-- Tree Panel Header -->
+      <div class="h-10 bg-[#1a1d24] border-b border-[#2b2f3a] px-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-indigo-400 shrink-0"></span>
+          <span class="text-xs font-semibold text-gray-200 tracking-wide truncate" title="Semantic Class Hierarchy rooted at BPMNElement (owl:Thing)">
+            Semantic Model Tree
+          </span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <span id="tree-total-count" class="text-[10px] px-1.5 py-0.5 rounded bg-[#242834] text-indigo-300 font-mono border border-[#323746]">
+            0
+          </span>
+          <button id="btn-close-tree" type="button" title="Collapse Model Tree" class="p-1 rounded hover:bg-[#2a2f3d] text-gray-400 hover:text-white cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Tree Filter Input -->
+      <div class="p-2 border-b border-[#262a34] bg-[#181a21] shrink-0">
+        <input
+          id="tree-filter-input"
+          type="text"
+          placeholder="Filter BPMNElement instances..."
+          class="w-full bg-[#222630] text-xs text-gray-100 placeholder-gray-400 px-2.5 py-1.5 rounded-lg border border-[#323746] focus:outline-none focus:border-indigo-400 transition"
+        />
+      </div>
+
+      <!-- Ontological Tree Container -->
+      <div id="semantic-tree-content" class="flex-1 overflow-y-auto custom-scrollbar p-2 space-y-1 text-xs">
+        <!-- Populated dynamically from active BPMN model -->
+      </div>
+    </aside>
+
+    <!-- Center: BPMN Canvas Container -->
+    <div id="canvas-pane" class="relative flex-1 h-full min-w-0 min-h-0">
+      <div id="canvas"></div>
+
+      <!-- Quick Tip Pill at Bottom Left -->
+      <div class="absolute bottom-3 left-4 z-20 hidden sm:flex items-center gap-2 bg-[#181a20]/90 backdrop-blur-md border border-[#2e323e] px-3 py-1.5 rounded-full text-[11px] text-gray-300 shadow-lg pointer-events-none">
+        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Click any element &amp; select <strong class="text-white px-1 py-0.5 bg-[#2a2f3b] rounded">•••</strong> (or press <kbd class="px-1 py-0.5 bg-[#2a2f3b] rounded text-gray-200">A</kbd>) to search &amp; append BPMN elements</span>
+      </div>
+    </div>
+
+    <!-- Center-Right: Live BPMN 2.0 XML Source Code Pane (Shown in Split / XML Mode) -->
+    <section id="xml-pane" class="hidden flex-col bg-[#14161b] border-t md:border-t-0 md:border-l border-[#2b2f3a] h-1/2 md:h-full w-full md:w-[38%] min-w-0 z-20 select-text">
+      <!-- Source Pane Sub-header -->
+      <div class="h-10 bg-[#1a1d24] border-b border-[#2b2f3a] px-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span>
+          <span class="text-xs font-semibold text-gray-200 tracking-wide truncate">BPMN 2.0 XML Source</span>
+          <span id="xml-sync-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+            Synced
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-xml-copy" type="button" title="Copy BPMN XML to clipboard" class="px-2 py-1 rounded-md bg-[#242833] hover:bg-[#313645] text-gray-200 text-[11px] font-medium border border-[#353a4a] transition cursor-pointer flex items-center gap-1">
+            <svg class="w-3 h-3 text-gray-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+            </svg>
+            <span>Copy</span>
+          </button>
+
+          <button id="btn-xml-format" type="button" title="Re-sync & format XML from current diagram" class="px-2 py-1 rounded-md bg-[#242833] hover:bg-[#313645] text-gray-200 text-[11px] font-medium border border-[#353a4a] transition cursor-pointer">
+            Reset / Format
+          </button>
+
+          <button id="btn-xml-apply" type="button" title="Apply edited XML changes back to the diagram canvas" class="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-medium shadow-sm transition cursor-pointer">
+            Apply to Diagram
+          </button>
+        </div>
+      </div>
+
+      <!-- XML Parse Error Banner (if user types invalid XML) -->
+      <div id="xml-error-bar" class="hidden bg-rose-950/90 border-b border-rose-500/40 px-3 py-1.5 text-[11px] text-rose-200 flex items-center justify-between gap-2 shrink-0">
+        <span id="xml-error-text" class="truncate">Invalid BPMN XML</span>
+        <button id="btn-xml-error-dismiss" type="button" class="text-rose-300 hover:text-white font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Editable XML Textarea -->
+      <div class="relative flex-1 w-full h-full overflow-hidden">
+        <textarea
+          id="xml-editor"
+          spellcheck="false"
+          aria-label="BPMN 2.0 XML Source Editor"
+          class="w-full h-full bg-[#121419] text-[#d4d8e2] text-xs p-3.5 resize-none focus:outline-none custom-scrollbar selection:bg-blue-500/35"
+        ></textarea>
+      </div>
+    </section>
+
+    <!-- Far Right: Element Metadata / Properties Panel (VS Code BPMN Modeler Style) -->
+    <aside id="properties-pane" class="flex flex-col bg-[#16181f] border-t md:border-t-0 md:border-l border-[#2b2f3a] w-full md:w-[290px] h-64 md:h-full shrink-0 z-20 select-text">
+      <!-- Properties Header -->
+      <div class="h-10 bg-[#1a1d24] border-b border-[#2b2f3a] px-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span class="text-xs font-semibold text-gray-200 tracking-wide truncate">Element Metadata</span>
+        </div>
+        <button id="btn-close-props" type="button" title="Close Metadata Panel" class="p-1 rounded hover:bg-[#2a2f3d] text-gray-400 hover:text-white cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <!-- Selected Element Header Summary -->
+      <div class="px-3.5 py-2.5 bg-[#191c24] border-b border-[#282c37] shrink-0">
+        <div class="flex items-center gap-2">
+          <span id="prop-element-icon" class="bpmn-icon-task text-lg text-blue-400 shrink-0"></span>
+          <div class="min-w-0 flex-1">
+            <div id="prop-element-rdf-class" class="text-[10px] font-mono uppercase tracking-wider text-indigo-300 truncate">
+              bpmn:Process
+            </div>
+            <div id="prop-element-title" class="text-xs font-semibold text-white truncate">
+              Process_PizzaOrder
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Properties Form Fields -->
+      <div id="properties-form" class="flex-1 overflow-y-auto custom-scrollbar p-3.5 space-y-3.5 text-xs">
+        <!-- General Section -->
+        <div class="space-y-2.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">General Attributes</div>
+
+          <div>
+            <label for="prop-input-id" class="block text-[11px] font-medium text-gray-300 mb-1">Element ID</label>
+            <input
+              id="prop-input-id"
+              type="text"
+              spellcheck="false"
+              class="w-full bg-[#212530] text-gray-100 font-mono text-xs px-2.5 py-1.5 rounded-lg border border-[#343948] focus:outline-none focus:border-blue-400 transition"
+            />
+            <p id="prop-id-error" class="hidden text-[10px] text-rose-400 mt-1">ID must be unique and valid XML NCName.</p>
+          </div>
+
+          <div>
+            <label for="prop-input-name" class="block text-[11px] font-medium text-gray-300 mb-1">Name / Label</label>
+            <textarea
+              id="prop-input-name"
+              rows="2"
+              placeholder="Enter element label..."
+              class="w-full bg-[#212530] text-gray-100 text-xs px-2.5 py-1.5 rounded-lg border border-[#343948] focus:outline-none focus:border-blue-400 transition resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Contextual Type-Specific Properties -->
+        <div id="prop-section-process" class="hidden pt-2 border-t border-[#282c37] space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Process Execution</div>
+          <label class="flex items-center gap-2 cursor-pointer text-gray-200">
+            <input id="prop-input-executable" type="checkbox" class="rounded bg-[#212530] border-[#343948] text-blue-500 focus:ring-blue-500" />
+            <span>Is Executable (<code class="text-[11px] text-blue-300">isExecutable</code>)</span>
+          </label>
+        </div>
+
+        <div id="prop-section-flow" class="hidden pt-2 border-t border-[#282c37] space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Sequence Flow Condition</div>
+          <div>
+            <label for="prop-input-condition" class="block text-[11px] font-medium text-gray-300 mb-1">Condition Expression</label>
+            <input
+              id="prop-input-condition"
+              type="text"
+              placeholder="e.g. ${approved == true}"
+              class="w-full bg-[#212530] text-gray-100 font-mono text-xs px-2.5 py-1.5 rounded-lg border border-[#343948] focus:outline-none focus:border-blue-400 transition"
+            />
+          </div>
+        </div>
+
+        <div id="prop-section-boundary" class="hidden pt-2 border-t border-[#282c37] space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Boundary Event Behavior</div>
+          <label class="flex items-center gap-2 cursor-pointer text-gray-200">
+            <input id="prop-input-cancel-activity" type="checkbox" class="rounded bg-[#212530] border-[#343948] text-amber-500 focus:ring-amber-500" />
+            <span>Interrupting (<code class="text-[11px] text-amber-300">cancelActivity</code>)</span>
+          </label>
+        </div>
+
+        <div id="prop-section-eventdef" class="hidden pt-2 border-t border-[#282c37] space-y-1.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Event Trigger Definition</div>
+          <div id="prop-eventdef-value" class="px-2.5 py-1.5 rounded-lg bg-[#1d2029] border border-[#2f3443] font-mono text-[11px] text-amber-300">
+            None
+          </div>
+        </div>
+
+        <!-- Documentation Section (Standard BPMN 2.0 <bpmn:documentation>) -->
+        <div class="pt-2 border-t border-[#282c37] space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400">Documentation &amp; Notes</div>
+          <div>
+            <label for="prop-input-documentation" class="block text-[11px] font-medium text-gray-300 mb-1">
+              BPMN Documentation (<code class="text-[10px] text-gray-400">&lt;bpmn:documentation&gt;</code>)
+            </label>
+            <textarea
+              id="prop-input-documentation"
+              rows="4"
+              placeholder="Describe business rules, SLA, or semantic annotations..."
+              class="w-full bg-[#212530] text-gray-100 text-xs px-2.5 py-1.5 rounded-lg border border-[#343948] focus:outline-none focus:border-blue-400 transition resize-y"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Ontology Class Mapping Badge (Essential EAS Alignment) -->
+        <div class="pt-2 border-t border-[#282c37]">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">RDF / Ontology Lineage</div>
+          <div id="prop-ontology-path" class="px-2.5 py-2 rounded-lg bg-[#1c1f28] border border-[#2d3240] font-mono text-[10px] text-indigo-300 leading-relaxed break-words">
+            BPMNElement → Activity → Task
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Error Banner if CDN fails to load -->
+    <div id="cdn-error-banner" class="hidden absolute inset-0 bg-[#16181d] z-50 flex flex-col items-center justify-center p-6 text-center">
+      <div class="max-w-md bg-[#1e2129] border border-rose-500/40 rounded-2xl p-6 shadow-2xl">
+        <h2 class="text-base font-semibold text-rose-400">Unable to load BPMN Engine</h2>
+        <p class="text-xs text-gray-300 mt-2 leading-relaxed">
+          The <code class="text-blue-300">bpmn-js</code> library could not be fetched from the CDN. Please check your internet connection or firewall/ad-blocker settings and reload the page.
+        </p>
+        <button type="button" onclick="window.location.reload()" class="mt-4 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium cursor-pointer">
+          Reload Page
+        </button>
+      </div>
+    </div>
+
+    <!-- Drag & Drop Overlay -->
+    <div id="drop-overlay" class="hidden absolute inset-0 bg-blue-950/75 backdrop-blur-sm border-2 border-dashed border-blue-400 z-50 flex flex-col items-center justify-center pointer-events-none">
+      <div class="bg-[#181a20] px-6 py-4 rounded-2xl border border-blue-500/40 shadow-2xl text-center">
+        <p class="text-base font-semibold text-white">Drop your .bpmn or .xml diagram here</p>
+        <p class="text-xs text-blue-300 mt-1">Instant import onto the modeling canvas</p>
+      </div>
+    </div>
+
+    <!-- Overwrite Confirmation Modal Dialog (v2.0) -->
+    <div id="overwrite-modal" class="hidden fixed inset-0 bg-black/65 backdrop-blur-xs z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="overwrite-modal-title">
+      <div class="bg-[#1e2129] border border-[#363c4d] rounded-2xl max-w-md w-full p-5 shadow-2xl text-gray-100 space-y-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0 mt-0.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 id="overwrite-modal-title" class="text-sm font-semibold text-white">Overwrite existing file?</h3>
+            <p class="text-xs text-gray-300 mt-1.5 leading-relaxed">
+              You are about to overwrite <strong id="overwrite-filename-label" class="text-amber-300 font-mono break-all">diagram.bpmn</strong> at its opened location with your updated BPMN 2.0 model.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#2d3240]">
+          <button id="btn-overwrite-cancel" type="button" class="px-3 py-1.5 rounded-lg bg-[#272b36] hover:bg-[#323746] text-gray-200 text-xs font-medium border border-[#383e4f] transition cursor-pointer">
+            Cancel
+          </button>
+          <button id="btn-overwrite-save-as" type="button" class="px-3 py-1.5 rounded-lg bg-[#272b36] hover:bg-[#323746] text-blue-300 text-xs font-medium border border-blue-500/30 transition cursor-pointer">
+            Download Copy Instead
+          </button>
+          <button id="btn-overwrite-confirm" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+            Overwrite File
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification Box -->
+    <div id="toast-box" class="hidden fixed bottom-5 right-5 z-50 bg-[#1e2129] border border-[#363b49] text-gray-100 px-4 py-2.5 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2 transition-all">
+      <span id="toast-dot" class="w-2 h-2 rounded-full bg-blue-400"></span>
+      <span id="toast-message">Action completed</span>
+    </div>
+
+    <!-- SEARCHABLE "APPEND / CREATE ANYTHING" POPUP MENU -->
+    <div id="append-anything-popup"
+         class="hidden fixed z-50 w-[330px] max-w-[92vw] bg-[#1e2025] border border-[#343844] rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.75)] text-[#e5e7eb] overflow-hidden flex flex-col"
+         role="dialog"
+         aria-label="Search and append BPMN element">
+
+      <!-- Top Search Bar -->
+      <div class="p-2.5 border-b border-[#2e323c] bg-[#191b20]">
+        <div class="relative flex items-center">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="append-search-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search elements & events..."
+            class="w-full bg-[#24272f] text-sm text-white placeholder-gray-400 pl-9 pr-8 py-2 rounded-lg border border-[#3b404e] focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400 transition"
+          />
+          <button
+            id="append-search-clear"
+            type="button"
+            title="Clear search"
+            class="hidden absolute right-2.5 text-gray-400 hover:text-white text-sm leading-none p-1 cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Breadcrumb / Context Mode Header -->
+      <div class="px-3.5 py-2 border-b border-[#2c303a] flex items-center justify-between text-[11px] font-semibold tracking-wider text-gray-400 uppercase bg-[#1c1e23]">
+        <span id="append-popup-context-label">BPMN</span>
+        <span class="text-gray-500 text-[10px] font-normal normal-case">↑↓ navigate · Enter select</span>
+      </div>
+
+      <!-- Scrollable Results List -->
+      <div id="append-results-list" class="max-h-[360px] overflow-y-auto custom-scrollbar py-1.5 px-1.5 space-y-1">
+        <!-- Dynamically populated by JavaScript -->
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Verify BpmnJS loaded properly
+      if (typeof window.BpmnJS === 'undefined') {
+        document.getElementById('cdn-error-banner').classList.remove('hidden');
+        return;
+      }
+
+      // =========================================================================
+      // 1. BLANK & STARTER BPMN 2.0 XML TEMPLATES
+      // =========================================================================
+      const EMPTY_BPMN_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_NewProcess"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_1" name="New Business Process" isExecutable="false" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_1" />
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+      const STARTER_BPMN_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+                  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+                  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+                  id="Definitions_PizzaOrder"
+                  targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_PizzaOrder" name="Pizza Order Fulfillment" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_OrderReceived" name="Pizza order&#10;received">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDef_Start" />
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_ConfirmOrder" name="Confirm order&#10;&amp; check stock">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+      <bpmn:property id="Property_ReadMenu" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssoc_1">
+        <bpmn:sourceRef>DataStore_MenuDB</bpmn:sourceRef>
+        <bpmn:targetRef>Property_ReadMenu</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_InStock" name="Ingredients&#10;available?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Yes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_No</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_BakePizza" name="Prepare &amp;&#10;bake pizza">
+      <bpmn:incoming>Flow_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sendTask id="Task_DeliverPizza" name="Deliver pizza&#10;to customer">
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_Delivered" name="Order fulfilled">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:messageEventDefinition id="MessageEventDef_End" />
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Task_NotifyCancel" name="Notify customer&#10;of cancellation">
+      <bpmn:incoming>Flow_No</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:endEvent id="EndEvent_Cancelled" name="Order cancelled">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:dataStoreReference id="DataStore_MenuDB" name="Kitchen Inventory&#10;&amp; Menu DB" />
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_OrderReceived" targetRef="Task_ConfirmOrder" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_ConfirmOrder" targetRef="Gateway_InStock" />
+    <bpmn:sequenceFlow id="Flow_Yes" name="Yes" sourceRef="Gateway_InStock" targetRef="Task_BakePizza" />
+    <bpmn:sequenceFlow id="Flow_No" name="No" sourceRef="Gateway_InStock" targetRef="Task_NotifyCancel" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_BakePizza" targetRef="Task_DeliverPizza" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_DeliverPizza" targetRef="EndEvent_Delivered" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Task_NotifyCancel" targetRef="EndEvent_Cancelled" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_PizzaOrder">
+      <bpmndi:BPMNShape id="Shape_StartEvent" bpmnElement="StartEvent_OrderReceived">
+        <dc:Bounds x="172" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="163" y="205" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Confirm" bpmnElement="Task_ConfirmOrder">
+        <dc:Bounds x="260" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Gateway_Stock" bpmnElement="Gateway_InStock" isMarkerVisible="true">
+        <dc:Bounds x="415" y="155" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="413" y="118" width="55" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Bake" bpmnElement="Task_BakePizza">
+        <dc:Bounds x="520" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Deliver" bpmnElement="Task_DeliverPizza">
+        <dc:Bounds x="675" y="140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Delivered" bpmnElement="EndEvent_Delivered">
+        <dc:Bounds x="832" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="817" y="205" width="67" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_Task_Cancel" bpmnElement="Task_NotifyCancel">
+        <dc:Bounds x="520" y="270" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_End_Cancelled" bpmnElement="EndEvent_Cancelled">
+        <dc:Bounds x="682" y="292" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="661" y="335" width="79" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_DataStore" bpmnElement="DataStore_MenuDB">
+        <dc:Bounds x="285" y="285" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="267" y="342" width="86" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_Flow_1" bpmnElement="Flow_1">
+        <di:waypoint x="208" y="180" />
+        <di:waypoint x="260" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_2" bpmnElement="Flow_2">
+        <di:waypoint x="360" y="180" />
+        <di:waypoint x="415" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_Yes" bpmnElement="Flow_Yes">
+        <di:waypoint x="465" y="180" />
+        <di:waypoint x="520" y="180" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="484" y="162" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_No" bpmnElement="Flow_No">
+        <di:waypoint x="440" y="205" />
+        <di:waypoint x="440" y="310" />
+        <di:waypoint x="520" y="310" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="448" y="253" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_3" bpmnElement="Flow_3">
+        <di:waypoint x="620" y="180" />
+        <di:waypoint x="675" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_4" bpmnElement="Flow_4">
+        <di:waypoint x="775" y="180" />
+        <di:waypoint x="832" y="180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_Flow_5" bpmnElement="Flow_5">
+        <di:waypoint x="620" y="310" />
+        <di:waypoint x="682" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_DataAssoc_1" bpmnElement="DataInputAssoc_1">
+        <di:waypoint x="310" y="285" />
+        <di:waypoint x="310" y="220" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+
+      // =========================================================================
+      // 2. BPMN 2.0 ELEMENT & EVENT CATALOG FOR "..." SEARCH POPUP
+      // =========================================================================
+      const BPMN_CATALOG = [
+        // Favourites & Common Tasks
+        { id: 'user-task', label: 'User task', group: 'TASKS', favourite: true, icon: 'bpmn-icon-user-task', type: 'bpmn:UserTask', keywords: 'human manual form task activity' },
+        { id: 'service-task', label: 'Service task', group: 'TASKS', favourite: true, icon: 'bpmn-icon-service-task', type: 'bpmn:ServiceTask', keywords: 'api automated system task activity' },
+        { id: 'send-task', label: 'Send task', group: 'TASKS', favourite: false, icon: 'bpmn-icon-send-task', type: 'bpmn:SendTask', keywords: 'message email notification send task' },
+        { id: 'receive-task', label: 'Receive task', group: 'TASKS', favourite: false, icon: 'bpmn-icon-receive-task', type: 'bpmn:ReceiveTask', keywords: 'message wait incoming receive task' },
+        { id: 'manual-task', label: 'Manual task', group: 'TASKS', favourite: false, icon: 'bpmn-icon-manual-task', type: 'bpmn:ManualTask', keywords: 'offline physical manual task' },
+        { id: 'business-rule-task', label: 'Business rule task', group: 'TASKS', favourite: false, icon: 'bpmn-icon-business-rule-task', type: 'bpmn:BusinessRuleTask', keywords: 'dmn decision table rule task' },
+        { id: 'script-task', label: 'Script task', group: 'TASKS', favourite: false, icon: 'bpmn-icon-script-task', type: 'bpmn:ScriptTask', keywords: 'code javascript groovy script task' },
+        { id: 'task', label: 'Task (abstract)', group: 'TASKS', favourite: false, icon: 'bpmn-icon-task', type: 'bpmn:Task', keywords: 'generic blank task activity' },
+
+        // Sub-Processes & Call Activities
+        { id: 'subprocess-expanded', label: 'Sub-process (expanded)', group: 'SUB-PROCESSES', favourite: false, icon: 'bpmn-icon-subprocess-expanded', type: 'bpmn:SubProcess', options: { isExpanded: true }, keywords: 'embedded subprocess group container' },
+        { id: 'subprocess-collapsed', label: 'Sub-process (collapsed)', group: 'SUB-PROCESSES', favourite: false, icon: 'bpmn-icon-subprocess-collapsed', type: 'bpmn:SubProcess', options: { isExpanded: false }, keywords: 'collapsed subprocess' },
+        { id: 'call-activity', label: 'Call activity', group: 'SUB-PROCESSES', favourite: false, icon: 'bpmn-icon-call-activity', type: 'bpmn:CallActivity', keywords: 'reusable global process call activity' },
+        { id: 'transaction', label: 'Transaction', group: 'SUB-PROCESSES', favourite: false, icon: 'bpmn-icon-transaction', type: 'bpmn:Transaction', options: { isExpanded: true }, keywords: 'acid rollback transaction' },
+
+        // Gateways
+        { id: 'exclusive-gateway', label: 'Exclusive gateway (XOR)', group: 'GATEWAYS', favourite: true, icon: 'bpmn-icon-gateway-xor', type: 'bpmn:ExclusiveGateway', keywords: 'xor decision branch condition if else gateway' },
+        { id: 'parallel-gateway', label: 'Parallel gateway (AND)', group: 'GATEWAYS', favourite: true, icon: 'bpmn-icon-gateway-parallel', type: 'bpmn:ParallelGateway', keywords: 'and split join fork concurrent parallel gateway' },
+        { id: 'inclusive-gateway', label: 'Inclusive gateway (OR)', group: 'GATEWAYS', favourite: false, icon: 'bpmn-icon-gateway-or', type: 'bpmn:InclusiveGateway', keywords: 'or multi branch inclusive gateway' },
+        { id: 'event-based-gateway', label: 'Event-based gateway', group: 'GATEWAYS', favourite: false, icon: 'bpmn-icon-gateway-eventbased', type: 'bpmn:EventBasedGateway', keywords: 'race timer message event gateway' },
+        { id: 'complex-gateway', label: 'Complex gateway', group: 'GATEWAYS', favourite: false, icon: 'bpmn-icon-gateway-complex', type: 'bpmn:ComplexGateway', keywords: 'complex merge split gateway' },
+
+        // Intermediate & End Events
+        { id: 'end-event', label: 'End event', group: 'EVENTS', favourite: true, icon: 'bpmn-icon-end-event-none', type: 'bpmn:EndEvent', keywords: 'finish complete stop end event' },
+        { id: 'intermediate-throw-event', label: 'Intermediate throw event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-none', type: 'bpmn:IntermediateThrowEvent', keywords: 'milestone none intermediate event' },
+        { id: 'message-intermediate-catch', label: 'Message intermediate catch event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-message', type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', keywords: 'message wait receive catch intermediate' },
+        { id: 'message-intermediate-throw', label: 'Message intermediate throw event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-throw-message', type: 'bpmn:IntermediateThrowEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', keywords: 'message send throw intermediate' },
+        { id: 'message-end-event', label: 'Message end event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-end-event-message', type: 'bpmn:EndEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', keywords: 'message reply send end event' },
+        { id: 'timer-intermediate-catch', label: 'Timer intermediate catch event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-timer', type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:TimerEventDefinition', keywords: 'timer delay wait clock duration schedule' },
+        { id: 'signal-intermediate-catch', label: 'Signal intermediate catch event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-signal', type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:SignalEventDefinition', keywords: 'signal broadcast catch intermediate' },
+        { id: 'signal-intermediate-throw', label: 'Signal intermediate throw event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-throw-signal', type: 'bpmn:IntermediateThrowEvent', eventDefinitionType: 'bpmn:SignalEventDefinition', keywords: 'signal broadcast throw intermediate' },
+        { id: 'signal-end-event', label: 'Signal end event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-end-event-signal', type: 'bpmn:EndEvent', eventDefinitionType: 'bpmn:SignalEventDefinition', keywords: 'signal broadcast end event' },
+        { id: 'conditional-intermediate-catch', label: 'Conditional intermediate catch event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-condition', type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:ConditionalEventDefinition', keywords: 'condition rule expression catch' },
+        { id: 'link-intermediate-catch', label: 'Link intermediate catch event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-link', type: 'bpmn:IntermediateCatchEvent', eventDefinitionType: 'bpmn:LinkEventDefinition', keywords: 'link jump connector catch' },
+        { id: 'link-intermediate-throw', label: 'Link intermediate throw event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-throw-link', type: 'bpmn:IntermediateThrowEvent', eventDefinitionType: 'bpmn:LinkEventDefinition', keywords: 'link jump connector throw' },
+        { id: 'error-end-event', label: 'Error end event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-end-event-error', type: 'bpmn:EndEvent', eventDefinitionType: 'bpmn:ErrorEventDefinition', keywords: 'error exception fail end event' },
+        { id: 'escalation-end-event', label: 'Escalation end event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-end-event-escalation', type: 'bpmn:EndEvent', eventDefinitionType: 'bpmn:EscalationEventDefinition', keywords: 'escalation warn end event' },
+        { id: 'terminate-end-event', label: 'Terminate end event', group: 'EVENTS', favourite: false, icon: 'bpmn-icon-end-event-terminate', type: 'bpmn:EndEvent', eventDefinitionType: 'bpmn:TerminateEventDefinition', keywords: 'terminate abort kill stop all end event' },
+
+        // Boundary Events (Attachable to Tasks / Sub-Processes)
+        { id: 'timer-boundary', label: 'Timer boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-timer', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:TimerEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'timer timeout sla deadline boundary interrupting' },
+        { id: 'timer-boundary-non-int', label: 'Timer boundary event (non-interrupting)', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-non-interrupting-timer', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:TimerEventDefinition', cancelActivity: false, isBoundary: true, keywords: 'timer reminder non-interrupting boundary' },
+        { id: 'message-boundary', label: 'Message boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-message', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'message cancel update boundary interrupting' },
+        { id: 'message-boundary-non-int', label: 'Message boundary event (non-interrupting)', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-non-interrupting-message', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', cancelActivity: false, isBoundary: true, keywords: 'message non-interrupting boundary' },
+        { id: 'error-boundary', label: 'Error boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-error', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:ErrorEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'error catch exception fault boundary' },
+        { id: 'escalation-boundary', label: 'Escalation boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-escalation', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:EscalationEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'escalation boundary interrupting' },
+        { id: 'signal-boundary', label: 'Signal boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-signal', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:SignalEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'signal boundary interrupting' },
+        { id: 'conditional-boundary', label: 'Conditional boundary event', group: 'BOUNDARY EVENTS', favourite: false, icon: 'bpmn-icon-intermediate-event-catch-condition', type: 'bpmn:BoundaryEvent', eventDefinitionType: 'bpmn:ConditionalEventDefinition', cancelActivity: true, isBoundary: true, keywords: 'conditional rule boundary' },
+
+        // Start Events (Available when creating new elements from palette)
+        { id: 'start-event', label: 'Start event', group: 'START EVENTS', favourite: false, icon: 'bpmn-icon-start-event-none', type: 'bpmn:StartEvent', createOnly: true, keywords: 'begin start none event' },
+        { id: 'message-start-event', label: 'Message start event', group: 'START EVENTS', favourite: false, icon: 'bpmn-icon-start-event-message', type: 'bpmn:StartEvent', eventDefinitionType: 'bpmn:MessageEventDefinition', createOnly: true, keywords: 'message trigger start event' },
+        { id: 'timer-start-event', label: 'Timer start event', group: 'START EVENTS', favourite: false, icon: 'bpmn-icon-start-event-timer', type: 'bpmn:StartEvent', eventDefinitionType: 'bpmn:TimerEventDefinition', createOnly: true, keywords: 'cron schedule timer start event' },
+        { id: 'signal-start-event', label: 'Signal start event', group: 'START EVENTS', favourite: false, icon: 'bpmn-icon-start-event-signal', type: 'bpmn:StartEvent', eventDefinitionType: 'bpmn:SignalEventDefinition', createOnly: true, keywords: 'signal trigger start event' },
+
+        // Data & Artifacts
+        { id: 'data-object', label: 'Data object reference', group: 'DATA & ARTIFACTS', favourite: false, icon: 'bpmn-icon-data-object', type: 'bpmn:DataObjectReference', keywords: 'document payload file data object' },
+        { id: 'data-store', label: 'Data store reference', group: 'DATA & ARTIFACTS', favourite: false, icon: 'bpmn-icon-data-store', type: 'bpmn:DataStoreReference', keywords: 'database repository storage data store' },
+        { id: 'text-annotation', label: 'Text annotation', group: 'DATA & ARTIFACTS', favourite: false, icon: 'bpmn-icon-text-annotation', type: 'bpmn:TextAnnotation', keywords: 'comment note documentation text annotation' }
+      ];
+
+      // =========================================================================
+      // 3. CUSTOM BPMN-JS MODULE FOR "..." CONTEXT PAD & PALETTE BUTTON
+      // =========================================================================
+      function AppendAnythingProvider(contextPad, palette) {
+        this._contextPad = contextPad;
+        this._palette = palette;
+
+        contextPad.registerProvider(800, this);
+        palette.registerProvider(800, this);
+      }
+
+      AppendAnythingProvider.$inject = ['contextPad', 'palette'];
+
+      AppendAnythingProvider.prototype.getContextPadEntries = function (element) {
+        const bo = element.businessObject;
+        if (!bo || element.type === 'label') {
+          return {};
+        }
+
+        const isConnectableSource =
+          bo.$instanceOf('bpmn:FlowNode') ||
+          bo.$instanceOf('bpmn:DataObjectReference') ||
+          bo.$instanceOf('bpmn:DataStoreReference');
+
+        if (!isConnectableSource) {
+          return {};
+        }
+
+        return {
+          'append.append-anything': {
+            group: 'model',
+            className: 'bpmn-icon-append-anything',
+            title: 'Append / Create anything (Shortcut: A)',
+            action: {
+              click: function (event, targetElement) {
+                openAppendPopup({
+                  mode: 'append',
+                  sourceElement: targetElement,
+                  anchorEvent: event
+                });
+              }
+            }
+          }
+        };
+      };
+
+      AppendAnythingProvider.prototype.getPaletteEntries = function () {
+        return {
+          'create.create-anything': {
+            group: 'model',
+            className: 'bpmn-icon-create-anything',
+            title: 'Create anything (Search BPMN elements)',
+            action: {
+              click: function (event) {
+                openAppendPopup({
+                  mode: 'create',
+                  sourceElement: null,
+                  anchorEvent: event
+                });
+              }
+            }
+          }
+        };
+      };
+
+      const customAppendModule = {
+        __init__: ['appendAnythingProvider'],
+        appendAnythingProvider: ['type', AppendAnythingProvider]
+      };
+
+      // =========================================================================
+      // 4. INITIALIZE BPMN-JS MODELER INSTANCE
+      // =========================================================================
+      const modeler = new window.BpmnJS({
+        container: '#canvas',
+        keyboard: {
+          bindTo: window
+        },
+        additionalModules: [customAppendModule]
+      });
+
+      // =========================================================================
+      // 5. SEARCHABLE "..." POPUP CONTROLLER
+      // =========================================================================
+      const popupEl = document.getElementById('append-anything-popup');
+      const searchInputEl = document.getElementById('append-search-input');
+      const searchClearEl = document.getElementById('append-search-clear');
+      const resultsListEl = document.getElementById('append-results-list');
+      const contextLabelEl = document.getElementById('append-popup-context-label');
+
+      let popupState = {
+        isOpen: false,
+        mode: 'append',
+        sourceElement: null,
+        filteredItems: [],
+        selectedIndex: 0
+      };
+
+      function canAttachBoundaryTo(element) {
+        if (!element || !element.businessObject) return false;
+        return element.businessObject.$instanceOf('bpmn:Activity');
+      }
+
+      function canAppendSequenceFrom(element) {
+        if (!element || !element.businessObject) return false;
+        const bo = element.businessObject;
+        if (bo.$instanceOf('bpmn:EndEvent')) return false;
+        return bo.$instanceOf('bpmn:FlowNode');
+      }
+
+      function getAvailableCatalogItems() {
+        const src = popupState.sourceElement;
+        return BPMN_CATALOG.filter(function (item) {
+          if (popupState.mode === 'create') {
+            return !item.isBoundary;
+          }
+          if (item.createOnly) return false;
+          if (item.isBoundary) {
+            return canAttachBoundaryTo(src);
+          }
+          if (item.type === 'bpmn:TextAnnotation') {
+            return true;
+          }
+          if (item.type === 'bpmn:DataObjectReference' || item.type === 'bpmn:DataStoreReference') {
+            return src && src.businessObject && src.businessObject.$instanceOf('bpmn:Activity');
+          }
+          return canAppendSequenceFrom(src);
+        });
+      }
+
+      function renderPopupResults() {
+        const query = searchInputEl.value.trim().toLowerCase();
+        searchClearEl.classList.toggle('hidden', query.length === 0);
+
+        const baseItems = getAvailableCatalogItems();
+        let matched = [];
+
+        if (!query) {
+          const favs = baseItems.filter(function (i) { return i.favourite; }).map(function (i) {
+            return Object.assign({}, i, { displayGroup: 'FAVOURITES' });
+          });
+          const rest = baseItems.map(function (i) {
+            return Object.assign({}, i, { displayGroup: i.group });
+          });
+          matched = favs.concat(rest);
+        } else {
+          matched = baseItems.filter(function (item) {
+            return (
+              item.label.toLowerCase().indexOf(query) !== -1 ||
+              item.group.toLowerCase().indexOf(query) !== -1 ||
+              item.keywords.toLowerCase().indexOf(query) !== -1
+            );
+          }).map(function (i) {
+            return Object.assign({}, i, { displayGroup: i.group });
+          });
+        }
+
+        popupState.filteredItems = matched;
+        if (popupState.selectedIndex >= matched.length) {
+          popupState.selectedIndex = 0;
+        }
+
+        if (matched.length === 0) {
+          resultsListEl.innerHTML =
+            '<div class="py-8 px-4 text-center text-xs text-gray-400">' +
+            'No matching BPMN elements found for "<span class="text-gray-200 font-medium">' + escapeHtml(query) + '</span>"' +
+            '</div>';
+          return;
+        }
+
+        let html = '';
+        let lastGroup = null;
+
+        matched.forEach(function (item, idx) {
+          if (item.displayGroup !== lastGroup) {
+            lastGroup = item.displayGroup;
+            html +=
+              '<div class="px-2.5 pt-2 pb-1 text-[10px] font-bold tracking-wider text-gray-400 uppercase">' +
+              escapeHtml(lastGroup) +
+              '</div>';
+          }
+
+          const isSelected = idx === popupState.selectedIndex;
+          const badgeHtml = item.isBoundary
+            ? '<span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0">Attach</span>'
+            : '';
+
+          html +=
+            '<button type="button" data-item-index="' + idx + '" ' +
+            'class="w-full text-left px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-[13px] transition cursor-pointer ' +
+            (isSelected
+              ? 'bg-[#323746] text-white ring-1 ring-blue-400/60'
+              : 'text-gray-200 hover:bg-[#2a2e3a]') +
+            '">' +
+            '<span class="' + item.icon + ' text-lg text-gray-200 w-5 text-center shrink-0"></span>' +
+            '<span class="truncate">' + escapeHtml(item.label) + '</span>' +
+            badgeHtml +
+            '</button>';
+        });
+
+        resultsListEl.innerHTML = html;
+
+        const buttons = resultsListEl.querySelectorAll('button[data-item-index]');
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const idx = parseInt(btn.getAttribute('data-item-index'), 10);
+            executeCatalogAction(popupState.filteredItems[idx]);
+          });
+          btn.addEventListener('mouseenter', function () {
+            const idx = parseInt(btn.getAttribute('data-item-index'), 10);
+            popupState.selectedIndex = idx;
+          });
+        });
+
+        const activeBtn = resultsListEl.querySelector('button[data-item-index="' + popupState.selectedIndex + '"]');
+        if (activeBtn) {
+          activeBtn.scrollIntoView({ block: 'nearest' });
+        }
+      }
+
+      function openAppendPopup(opts) {
+        popupState.isOpen = true;
+        popupState.mode = opts.mode || 'append';
+        popupState.sourceElement = opts.sourceElement || null;
+        popupState.selectedIndex = 0;
+
+        contextLabelEl.textContent = popupState.mode === 'append' ? 'APPEND / ATTACH BPMN' : 'CREATE BPMN ELEMENT';
+        searchInputEl.value = '';
+
+        renderPopupResults();
+        popupEl.classList.remove('hidden');
+
+        let x = 320;
+        let y = 110;
+
+        if (opts.anchorEvent && typeof opts.anchorEvent.clientX === 'number') {
+          x = opts.anchorEvent.clientX + 16;
+          y = opts.anchorEvent.clientY - 24;
+        } else if (popupState.sourceElement) {
+          const canvas = modeler.get('canvas');
+          const viewbox = canvas.viewbox();
+          const containerRect = document.getElementById('canvas').getBoundingClientRect();
+          const elRight = popupState.sourceElement.x + (popupState.sourceElement.width || 80);
+          const elTop = popupState.sourceElement.y;
+          x = containerRect.left + (elRight - viewbox.x) * viewbox.scale + 48;
+          y = containerRect.top + (elTop - viewbox.y) * viewbox.scale;
+        }
+
+        const popupRect = popupEl.getBoundingClientRect();
+        const maxX = window.innerWidth - popupRect.width - 14;
+        const maxY = window.innerHeight - popupRect.height - 14;
+        x = Math.max(14, Math.min(x, maxX));
+        y = Math.max(64, Math.min(y, maxY));
+
+        popupEl.style.left = x + 'px';
+        popupEl.style.top = y + 'px';
+
+        requestAnimationFrame(function () {
+          searchInputEl.focus();
+        });
+      }
+
+      function closeAppendPopup() {
+        if (!popupState.isOpen) return;
+        popupState.isOpen = false;
+        popupEl.classList.add('hidden');
+      }
+
+      function createConfiguredShape(item) {
+        const elementFactory = modeler.get('elementFactory');
+        const bpmnFactory = modeler.get('bpmnFactory');
+
+        const shapeOptions = Object.assign({ type: item.type }, item.options || {});
+        const shape = elementFactory.createShape(shapeOptions);
+        const bo = shape.businessObject;
+
+        if (item.eventDefinitionType) {
+          const eventDef = bpmnFactory.create(item.eventDefinitionType);
+          eventDef.$parent = bo;
+          bo.eventDefinitions = [eventDef];
+        }
+
+        if (item.isBoundary && typeof item.cancelActivity === 'boolean') {
+          bo.cancelActivity = item.cancelActivity;
+        }
+
+        return shape;
+      }
+
+      function executeCatalogAction(item) {
+        if (!item) return;
+
+        const modeling = modeler.get('modeling');
+        const autoPlace = modeler.get('autoPlace');
+        const create = modeler.get('create');
+        const canvas = modeler.get('canvas');
+        const selection = modeler.get('selection');
+
+        const mode = popupState.mode;
+        const sourceElement = popupState.sourceElement;
+        closeAppendPopup();
+
+        try {
+          const newShape = createConfiguredShape(item);
+
+          if (mode === 'create' || !sourceElement) {
+            const rootElement = canvas.getRootElement();
+            const viewbox = canvas.viewbox();
+            const centerPos = {
+              x: Math.round(viewbox.x + viewbox.width / 2),
+              y: Math.round(viewbox.y + viewbox.height / 2)
+            };
+
+            if (create && window.event && typeof window.event.clientX === 'number') {
+              create.start(window.event, newShape);
+            } else {
+              const created = modeling.createShape(newShape, centerPos, rootElement);
+              selection.select(created);
+            }
+            return;
+          }
+
+          if (item.isBoundary && canAttachBoundaryTo(sourceElement)) {
+            const attachPos = {
+              x: Math.round(sourceElement.x + sourceElement.width * 0.35),
+              y: Math.round(sourceElement.y + sourceElement.height)
+            };
+            const attached = modeling.createShape(newShape, attachPos, sourceElement, { attach: true });
+            selection.select(attached);
+            showToast('Attached ' + item.label);
+            return;
+          }
+
+          if (item.type === 'bpmn:TextAnnotation') {
+            const targetPos = {
+              x: Math.round(sourceElement.x + sourceElement.width + 90),
+              y: Math.round(sourceElement.y - 40)
+            };
+            const appendedNote = modeling.appendShape(sourceElement, newShape, targetPos, sourceElement.parent);
+            selection.select(appendedNote);
+            return;
+          }
+
+          let appendedShape = null;
+          try {
+            appendedShape = autoPlace.append(sourceElement, newShape);
+          } catch (autoErr) {
+            const fallbackPos = {
+              x: Math.round(sourceElement.x + sourceElement.width + 110),
+              y: Math.round(sourceElement.y + sourceElement.height / 2)
+            };
+            appendedShape = modeling.appendShape(sourceElement, newShape, fallbackPos, sourceElement.parent);
+          }
+
+          if (appendedShape) {
+            selection.select(appendedShape);
+          }
+        } catch (err) {
+          console.error('Error appending BPMN element:', err);
+          showToast('Could not append element here', true);
+        }
+      }
+
+      searchInputEl.addEventListener('input', function () {
+        popupState.selectedIndex = 0;
+        renderPopupResults();
+      });
+
+      searchClearEl.addEventListener('click', function () {
+        searchInputEl.value = '';
+        popupState.selectedIndex = 0;
+        renderPopupResults();
+        searchInputEl.focus();
+      });
+
+      searchInputEl.addEventListener('keydown', function (e) {
+        const count = popupState.filteredItems.length;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (count > 0) {
+            popupState.selectedIndex = (popupState.selectedIndex + 1) % count;
+            renderPopupResults();
+          }
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (count > 0) {
+            popupState.selectedIndex = (popupState.selectedIndex - 1 + count) % count;
+            renderPopupResults();
+          }
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (count > 0) {
+            executeCatalogAction(popupState.filteredItems[popupState.selectedIndex]);
+          }
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeAppendPopup();
+        }
+      });
+
+      window.addEventListener('keydown', function (e) {
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || (document.activeElement && document.activeElement.isContentEditable)) {
+          return;
+        }
+        const directEditing = modeler.get('directEditing', false);
+        if (directEditing && directEditing.isActive()) {
+          return;
+        }
+        if ((e.key === 'a' || e.key === 'A') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          if (currentViewMode === 'xml') return;
+          const selected = modeler.get('selection').get();
+          if (selected && selected.length === 1) {
+            e.preventDefault();
+            openAppendPopup({
+              mode: 'append',
+              sourceElement: selected[0],
+              anchorEvent: null
+            });
+          }
+        } else if (e.key === 'Escape' && popupState.isOpen) {
+          closeAppendPopup();
+        }
+      });
+
+      document.addEventListener('mousedown', function (e) {
+        if (!popupState.isOpen) return;
+        if (popupEl.contains(e.target)) return;
+        if (e.target.closest('.bpmn-icon-append-anything') || e.target.closest('.bpmn-icon-create-anything')) {
+          return;
+        }
+        closeAppendPopup();
+      });
+
+      // =========================================================================
+      // 6. VIEW MODE SWITCHER (DIAGRAM / SPLIT / XML)
+      // =========================================================================
+      const canvasPaneEl = document.getElementById('canvas-pane');
+      const xmlPaneEl = document.getElementById('xml-pane');
+      const xmlEditorEl = document.getElementById('xml-editor');
+      const xmlSyncBadgeEl = document.getElementById('xml-sync-badge');
+      const xmlErrorBarEl = document.getElementById('xml-error-bar');
+      const xmlErrorTextEl = document.getElementById('xml-error-text');
+
+      const btnViewDiagram = document.getElementById('btn-view-diagram');
+      const btnViewSplit = document.getElementById('btn-view-split');
+      const btnViewXml = document.getElementById('btn-view-xml');
+
+      let currentViewMode = 'diagram';
+      let isXmlDirty = false;
+      let xmlSyncTimer = null;
+
+      function setXmlSyncState(state) {
+        if (state === 'synced') {
+          isXmlDirty = false;
+          xmlSyncBadgeEl.textContent = 'Synced';
+          xmlSyncBadgeEl.className = 'text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0';
+        } else if (state === 'modified') {
+          isXmlDirty = true;
+          xmlSyncBadgeEl.textContent = 'Edited (Unapplied)';
+          xmlSyncBadgeEl.className = 'text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0';
+        } else if (state === 'error') {
+          xmlSyncBadgeEl.textContent = 'Parse Error';
+          xmlSyncBadgeEl.className = 'text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 shrink-0';
+        }
+      }
+
+      async function syncDiagramToXmlEditor(forceOverwrite) {
+        if (currentViewMode === 'diagram' && !forceOverwrite) return;
+        if (isXmlDirty && !forceOverwrite) return;
+
+        try {
+          const result = await modeler.saveXML({ format: true });
+          xmlEditorEl.value = result.xml;
+          xmlErrorBarEl.classList.add('hidden');
+          setXmlSyncState('synced');
+        } catch (err) {
+          console.error('Failed to serialize BPMN XML:', err);
+        }
+      }
+
+      async function applyXmlEditorToDiagram() {
+        const rawXml = xmlEditorEl.value;
+        if (!rawXml || !rawXml.trim()) return;
+
+        try {
+          await modeler.importXML(rawXml);
+          xmlErrorBarEl.classList.add('hidden');
+          setXmlSyncState('synced');
+          refreshSemanticTree();
+          bindPropertiesToElement(modeler.get('canvas').getRootElement());
+          if (currentViewMode !== 'xml') {
+            modeler.get('canvas').resized();
+          }
+          showToast('Applied XML changes to diagram');
+        } catch (err) {
+          console.error('XML import error:', err);
+          xmlErrorTextEl.textContent = (err && err.message) ? err.message : 'Invalid BPMN 2.0 XML syntax';
+          xmlErrorBarEl.classList.remove('hidden');
+          setXmlSyncState('error');
+          showToast('Invalid BPMN XML — check error bar', true);
+        }
+      }
+
+      function setViewMode(mode) {
+        currentViewMode = mode;
+        closeAppendPopup();
+
+        const activeBtnClass = 'px-2.5 py-1 rounded-md text-xs font-medium bg-blue-600 text-white shadow-sm transition cursor-pointer flex items-center gap-1';
+        const inactiveBtnClass = 'px-2.5 py-1 rounded-md text-xs font-medium text-gray-300 hover:text-white hover:bg-[#2e3340] transition cursor-pointer flex items-center gap-1';
+
+        btnViewDiagram.className = mode === 'diagram' ? activeBtnClass : inactiveBtnClass;
+        btnViewSplit.className = mode === 'split' ? activeBtnClass : inactiveBtnClass;
+        btnViewXml.className = mode === 'xml' ? activeBtnClass : inactiveBtnClass;
+
+        if (mode === 'diagram') {
+          canvasPaneEl.classList.remove('hidden');
+          xmlPaneEl.classList.add('hidden');
+          xmlPaneEl.classList.remove('flex', 'w-full', 'md:w-full', 'h-full');
+          xmlPaneEl.classList.add('h-1/2', 'md:h-full', 'w-full', 'md:w-[38%]');
+        } else if (mode === 'split') {
+          canvasPaneEl.classList.remove('hidden');
+          xmlPaneEl.classList.remove('hidden', 'md:w-full');
+          xmlPaneEl.classList.add('flex', 'h-1/2', 'md:h-full', 'w-full', 'md:w-[38%]');
+          syncDiagramToXmlEditor(false);
+        } else if (mode === 'xml') {
+          canvasPaneEl.classList.add('hidden');
+          xmlPaneEl.classList.remove('hidden', 'h-1/2', 'md:w-[38%]');
+          xmlPaneEl.classList.add('flex', 'w-full', 'md:w-full', 'h-full');
+          syncDiagramToXmlEditor(false);
+        }
+
+        if (mode !== 'xml') {
+          requestAnimationFrame(function () {
+            modeler.get('canvas').resized();
+          });
+        }
+      }
+
+      btnViewDiagram.addEventListener('click', function () { setViewMode('diagram'); });
+      btnViewSplit.addEventListener('click', function () { setViewMode('split'); });
+      btnViewXml.addEventListener('click', function () { setViewMode('xml'); });
+
+      modeler.on('commandStack.changed', function () {
+        if (currentViewMode !== 'diagram') {
+          clearTimeout(xmlSyncTimer);
+          xmlSyncTimer = setTimeout(function () {
+            syncDiagramToXmlEditor(true);
+          }, 180);
+        }
+        refreshSemanticTree();
+        if (activePropElement && !isBindingProps) {
+          bindPropertiesToElement(activePropElement);
+        }
+      });
+
+      xmlEditorEl.addEventListener('input', function () {
+        setXmlSyncState('modified');
+      });
+
+      xmlEditorEl.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          applyXmlEditorToDiagram();
+        }
+      });
+
+      document.getElementById('btn-xml-apply').addEventListener('click', function () {
+        applyXmlEditorToDiagram();
+      });
+
+      document.getElementById('btn-xml-format').addEventListener('click', function () {
+        syncDiagramToXmlEditor(true);
+        showToast('Synced & formatted XML from diagram');
+      });
+
+      document.getElementById('btn-xml-copy').addEventListener('click', function () {
+        xmlEditorEl.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied BPMN XML to clipboard');
+        } catch (err) {
+          showToast('Unable to copy XML', true);
+        }
+        window.getSelection().removeAllRanges();
+      });
+
+      document.getElementById('btn-xml-error-dismiss').addEventListener('click', function () {
+        xmlErrorBarEl.classList.add('hidden');
+      });
+
+      async function loadDiagramXml(xml, successMessage) {
+        try {
+          await modeler.importXML(xml);
+          const canvas = modeler.get('canvas');
+          const elementRegistry = modeler.get('elementRegistry');
+          if (elementRegistry.getAll().length > 1) {
+            canvas.zoom('fit-viewport', 'auto');
+          } else {
+            canvas.zoom(1.0);
+          }
+          updateZoomDisplay();
+          xmlErrorBarEl.classList.add('hidden');
+          await syncDiagramToXmlEditor(true);
+          refreshSemanticTree();
+          bindPropertiesToElement(canvas.getRootElement());
+          if (successMessage) {
+            showToast(successMessage);
+          }
+        } catch (err) {
+          console.error('Failed to import BPMN XML:', err);
+          showToast('Invalid BPMN XML file', true);
+        }
+      }
+
+      // =========================================================================
+      // 7. SEMANTIC MODEL TREE PANEL (Essential EAS / Protege BPMNElement Root)
+      // =========================================================================
+      const semanticTreePaneEl = document.getElementById('semantic-tree-pane');
+      const semanticTreeContentEl = document.getElementById('semantic-tree-content');
+      const treeTotalCountEl = document.getElementById('tree-total-count');
+      const treeFilterInputEl = document.getElementById('tree-filter-input');
+      const btnToggleTree = document.getElementById('btn-toggle-tree');
+
+      let collapsedTreeGroups = {};
+
+      function classifyBpmnOntology(bo) {
+        if (!bo) {
+          return { category: 'Other', subClass: 'BPMNElement', lineage: 'BPMNElement', icon: 'bpmn-icon-task' };
+        }
+        const rawType = (bo.$type || '').replace('bpmn:', '');
+
+        if (bo.$instanceOf('bpmn:Event')) {
+          let kind = 'Event';
+          let icon = 'bpmn-icon-intermediate-event-none';
+          if (bo.$instanceOf('bpmn:StartEvent')) { kind = 'StartEvent'; icon = 'bpmn-icon-start-event-none'; }
+          else if (bo.$instanceOf('bpmn:EndEvent')) { kind = 'EndEvent'; icon = 'bpmn-icon-end-event-none'; }
+          else if (bo.$instanceOf('bpmn:BoundaryEvent')) { kind = 'BoundaryEvent'; icon = 'bpmn-icon-intermediate-event-catch-timer'; }
+          else if (bo.$instanceOf('bpmn:IntermediateCatchEvent')) { kind = 'IntermediateCatchEvent'; icon = 'bpmn-icon-intermediate-event-catch-message'; }
+          else if (bo.$instanceOf('bpmn:IntermediateThrowEvent')) { kind = 'IntermediateThrowEvent'; icon = 'bpmn-icon-intermediate-event-throw-message'; }
+
+          return {
+            category: 'Event',
+            subClass: rawType || kind,
+            lineage: 'BPMNElement → FlowElement → FlowNode → Event → ' + (rawType || kind),
+            icon: icon
+          };
+        }
+
+        if (bo.$instanceOf('bpmn:Activity')) {
+          let icon = 'bpmn-icon-task';
+          if (bo.$instanceOf('bpmn:UserTask')) icon = 'bpmn-icon-user-task';
+          else if (bo.$instanceOf('bpmn:ServiceTask')) icon = 'bpmn-icon-service-task';
+          else if (bo.$instanceOf('bpmn:SendTask')) icon = 'bpmn-icon-send-task';
+          else if (bo.$instanceOf('bpmn:ReceiveTask')) icon = 'bpmn-icon-receive-task';
+          else if (bo.$instanceOf('bpmn:ManualTask')) icon = 'bpmn-icon-manual-task';
+          else if (bo.$instanceOf('bpmn:BusinessRuleTask')) icon = 'bpmn-icon-business-rule-task';
+          else if (bo.$instanceOf('bpmn:ScriptTask')) icon = 'bpmn-icon-script-task';
+          else if (bo.$instanceOf('bpmn:SubProcess')) icon = 'bpmn-icon-subprocess-expanded';
+          else if (bo.$instanceOf('bpmn:CallActivity')) icon = 'bpmn-icon-call-activity';
+
+          const mid = bo.$instanceOf('bpmn:Task') ? 'Task → ' : '';
+          return {
+            category: 'Activity',
+            subClass: rawType || 'Activity',
+            lineage: 'BPMNElement → FlowElement → FlowNode → Activity → ' + mid + (rawType || 'Activity'),
+            icon: icon
+          };
+        }
+
+        if (bo.$instanceOf('bpmn:Gateway')) {
+          let icon = 'bpmn-icon-gateway-xor';
+          if (bo.$instanceOf('bpmn:ParallelGateway')) icon = 'bpmn-icon-gateway-parallel';
+          else if (bo.$instanceOf('bpmn:InclusiveGateway')) icon = 'bpmn-icon-gateway-or';
+          else if (bo.$instanceOf('bpmn:EventBasedGateway')) icon = 'bpmn-icon-gateway-eventbased';
+          else if (bo.$instanceOf('bpmn:ComplexGateway')) icon = 'bpmn-icon-gateway-complex';
+
+          return {
+            category: 'Gateway',
+            subClass: rawType || 'Gateway',
+            lineage: 'BPMNElement → FlowElement → FlowNode → Gateway → ' + (rawType || 'Gateway'),
+            icon: icon
+          };
+        }
+
+        if (bo.$instanceOf('bpmn:Participant') || bo.$instanceOf('bpmn:Lane')) {
+          return {
+            category: 'Swimlane',
+            subClass: rawType,
+            lineage: 'BPMNElement → BaseElement → Swimlane → ' + rawType,
+            icon: bo.$instanceOf('bpmn:Participant') ? 'bpmn-icon-participant' : 'bpmn-icon-lane'
+          };
+        }
+
+        if (
+          bo.$instanceOf('bpmn:DataObjectReference') ||
+          bo.$instanceOf('bpmn:DataStoreReference') ||
+          bo.$instanceOf('bpmn:TextAnnotation') ||
+          bo.$instanceOf('bpmn:Group')
+        ) {
+          let icon = 'bpmn-icon-data-object';
+          if (bo.$instanceOf('bpmn:DataStoreReference')) icon = 'bpmn-icon-data-store';
+          else if (bo.$instanceOf('bpmn:TextAnnotation')) icon = 'bpmn-icon-text-annotation';
+          else if (bo.$instanceOf('bpmn:Group')) icon = 'bpmn-icon-group';
+
+          return {
+            category: 'Artifact & Data',
+            subClass: rawType,
+            lineage: 'BPMNElement → BaseElement → Artifact → ' + rawType,
+            icon: icon
+          };
+        }
+
+        if (
+          bo.$instanceOf('bpmn:SequenceFlow') ||
+          bo.$instanceOf('bpmn:MessageFlow') ||
+          bo.$instanceOf('bpmn:Association') ||
+          bo.$instanceOf('bpmn:DataInputAssociation') ||
+          bo.$instanceOf('bpmn:DataOutputAssociation')
+        ) {
+          return {
+            category: 'ConnectingObject',
+            subClass: rawType,
+            lineage: 'BPMNElement → BaseElement → ConnectingObject → ' + rawType,
+            icon: 'bpmn-icon-connection-multi'
+          };
+        }
+
+        return {
+          category: 'Container',
+          subClass: rawType || 'Process',
+          lineage: 'BPMNElement → BaseElement → ' + (rawType || 'Process'),
+          icon: 'bpmn-icon-subprocess-collapsed'
+        };
+      }
+
+      function refreshSemanticTree() {
+        const elementRegistry = modeler.get('elementRegistry');
+        const selection = modeler.get('selection');
+        const selectedEls = selection.get();
+        const activeId = selectedEls && selectedEls.length === 1 ? selectedEls[0].id : null;
+        const filterText = (treeFilterInputEl.value || '').trim().toLowerCase();
+
+        const allElements = elementRegistry.getAll().filter(function (el) {
+          if (!el || !el.businessObject) return false;
+          if (el.type === 'label') return false;
+          if (el.businessObject.$instanceOf('bpmn:Process') || el.businessObject.$instanceOf('bpmn:Collaboration')) {
+            return false;
+          }
+          return true;
+        });
+
+        treeTotalCountEl.textContent = String(allElements.length);
+
+        const groupOrder = ['Event', 'Activity', 'Gateway', 'Swimlane', 'Artifact & Data', 'ConnectingObject'];
+        const grouped = {};
+        groupOrder.forEach(function (g) { grouped[g] = []; });
+
+        allElements.forEach(function (el) {
+          const bo = el.businessObject;
+          const onto = classifyBpmnOntology(bo);
+          const displayName = (bo.name || '').replace(/\s+/g, ' ').trim();
+          const searchable = (displayName + ' ' + el.id + ' ' + onto.subClass + ' ' + onto.category).toLowerCase();
+          if (filterText && searchable.indexOf(filterText) === -1) {
+            return;
+          }
+          if (!grouped[onto.category]) grouped[onto.category] = [];
+          grouped[onto.category].push({
+            element: el,
+            id: el.id,
+            name: displayName,
+            subClass: onto.subClass,
+            icon: onto.icon
+          });
+        });
+
+        const rootElement = modeler.get('canvas').getRootElement();
+        const rootName = (rootElement && rootElement.businessObject && (rootElement.businessObject.name || rootElement.id)) || 'Process_1';
+
+        let html =
+          '<div class="px-2 py-1.5 rounded-lg bg-[#1d212b] border border-[#2f3545] flex items-center justify-between gap-1.5">' +
+          '  <div class="flex items-center gap-1.5 min-w-0">' +
+          '    <span class="text-indigo-400 font-bold">◈</span>' +
+          '    <span class="font-mono font-semibold text-[11px] text-indigo-200 truncate" title="Root Ontology Class: BPMNElement (owl:Thing)">BPMNElement</span>' +
+          '  </div>' +
+          '  <span class="text-[10px] text-gray-400 truncate max-w-[100px]" title="' + escapeHtml(rootName) + '">' + escapeHtml(rootName) + '</span>' +
+          '</div>';
+
+        let renderedAny = false;
+
+        groupOrder.forEach(function (catName) {
+          const items = grouped[catName] || [];
+          if (items.length === 0) return;
+          renderedAny = true;
+
+          const isCollapsed = !!collapsedTreeGroups[catName];
+          html +=
+            '<div class="pl-2 border-l border-[#2c313f] ml-2 space-y-0.5">' +
+            '  <button type="button" data-tree-group="' + escapeHtml(catName) + '" class="w-full flex items-center justify-between px-1.5 py-1 rounded hover:bg-[#232834] text-left text-[11px] font-semibold text-gray-300 cursor-pointer">' +
+            '    <span class="flex items-center gap-1.5 truncate">' +
+            '      <span class="text-[9px] text-gray-400">' + (isCollapsed ? '▶' : '▼') + '</span>' +
+            '      <span>' + escapeHtml(catName) + '</span>' +
+            '    </span>' +
+            '    <span class="text-[10px] font-mono px-1.5 rounded bg-[#222632] text-gray-400">' + items.length + '</span>' +
+            '  </button>';
+
+          if (!isCollapsed) {
+            html += '<div class="pl-2.5 space-y-0.5">';
+            items.forEach(function (item) {
+              const isSelected = item.id === activeId;
+              const labelText = item.name || ('[' + item.subClass + ']');
+              html +=
+                '<button type="button" data-tree-el-id="' + escapeHtml(item.id) + '" ' +
+                'class="w-full px-2 py-1.5 rounded-md flex items-center gap-2 text-left transition cursor-pointer ' +
+                (isSelected
+                  ? 'bg-blue-600/25 text-white border border-blue-500/50'
+                  : 'text-gray-300 hover:bg-[#232834] border border-transparent') +
+                '" title="' + escapeHtml(item.subClass + ' (' + item.id + ')') + '">' +
+                '  <span class="' + item.icon + ' text-sm text-indigo-300 shrink-0"></span>' +
+                '  <div class="min-w-0 flex-1">' +
+                '    <div class="text-[11px] font-medium truncate">' + escapeHtml(labelText) + '</div>' +
+                '    <div class="text-[9px] font-mono text-gray-400 truncate">' + escapeHtml(item.subClass) + ' · ' + escapeHtml(item.id) + '</div>' +
+                '  </div>' +
+                '</button>';
+            });
+            html += '</div>';
+          }
+
+          html += '</div>';
+        });
+
+        if (!renderedAny) {
+          html +=
+            '<div class="py-6 px-3 text-center text-[11px] text-gray-400">' +
+            (allElements.length === 0
+              ? 'Canvas is empty. Add elements from the palette or press <span class="text-gray-200 font-semibold">•••</span>.'
+              : 'No BPMNElement instances match filter.') +
+            '</div>';
+        }
+
+        semanticTreeContentEl.innerHTML = html;
+
+        semanticTreeContentEl.querySelectorAll('button[data-tree-group]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const grp = btn.getAttribute('data-tree-group');
+            collapsedTreeGroups[grp] = !collapsedTreeGroups[grp];
+            refreshSemanticTree();
+          });
+        });
+
+        semanticTreeContentEl.querySelectorAll('button[data-tree-el-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const targetId = btn.getAttribute('data-tree-el-id');
+            const targetEl = elementRegistry.get(targetId);
+            if (!targetEl) return;
+
+            if (currentViewMode === 'xml') {
+              setViewMode('split');
+            }
+            selection.select(targetEl);
+            bindPropertiesToElement(targetEl);
+
+            if (typeof targetEl.x === 'number' && typeof targetEl.y === 'number') {
+              const canvas = modeler.get('canvas');
+              const vb = canvas.viewbox();
+              const cx = targetEl.x + (targetEl.width || 0) / 2;
+              const cy = targetEl.y + (targetEl.height || 0) / 2;
+              if (cx < vb.x || cx > vb.x + vb.width || cy < vb.y || cy > vb.y + vb.height) {
+                canvas.viewbox({
+                  x: cx - vb.width / 2,
+                  y: cy - vb.height / 2,
+                  width: vb.width,
+                  height: vb.height
+                });
+              }
+            }
+          });
+        });
+      }
+
+      treeFilterInputEl.addEventListener('input', function () {
+        refreshSemanticTree();
+      });
+
+      function setTreePanelVisible(visible) {
+        if (visible) {
+          semanticTreePaneEl.classList.remove('hidden');
+          semanticTreePaneEl.classList.add('flex');
+          btnToggleTree.className = 'px-2.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/35 text-indigo-200 text-xs font-medium flex items-center gap-1.5 border border-indigo-500/40 transition cursor-pointer shrink-0';
+        } else {
+          semanticTreePaneEl.classList.add('hidden');
+          semanticTreePaneEl.classList.remove('flex');
+          btnToggleTree.className = 'px-2.5 py-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 text-xs font-medium flex items-center gap-1.5 border border-[#323746] transition cursor-pointer shrink-0';
+        }
+        requestAnimationFrame(function () {
+          modeler.get('canvas').resized();
+        });
+      }
+
+      btnToggleTree.addEventListener('click', function () {
+        const isHidden = semanticTreePaneEl.classList.contains('hidden');
+        setTreePanelVisible(isHidden);
+      });
+
+      document.getElementById('btn-close-tree').addEventListener('click', function () {
+        setTreePanelVisible(false);
+      });
+
+      // =========================================================================
+      // 8. RIGHT METADATA / PROPERTIES PANEL CONTROLLER (VS Code Style)
+      // =========================================================================
+      const propertiesPaneEl = document.getElementById('properties-pane');
+      const btnToggleProps = document.getElementById('btn-toggle-props');
+      const propElementIconEl = document.getElementById('prop-element-icon');
+      const propElementRdfClassEl = document.getElementById('prop-element-rdf-class');
+      const propElementTitleEl = document.getElementById('prop-element-title');
+      const propOntologyPathEl = document.getElementById('prop-ontology-path');
+
+      const propInputIdEl = document.getElementById('prop-input-id');
+      const propIdErrorEl = document.getElementById('prop-id-error');
+      const propInputNameEl = document.getElementById('prop-input-name');
+      const propInputDocEl = document.getElementById('prop-input-documentation');
+
+      const propSectionProcessEl = document.getElementById('prop-section-process');
+      const propInputExecutableEl = document.getElementById('prop-input-executable');
+
+      const propSectionFlowEl = document.getElementById('prop-section-flow');
+      const propInputConditionEl = document.getElementById('prop-input-condition');
+
+      const propSectionBoundaryEl = document.getElementById('prop-section-boundary');
+      const propInputCancelActivityEl = document.getElementById('prop-input-cancel-activity');
+
+      const propSectionEventDefEl = document.getElementById('prop-section-eventdef');
+      const propEventDefValueEl = document.getElementById('prop-eventdef-value');
+
+      let activePropElement = null;
+      let isBindingProps = false;
+
+      function bindPropertiesToElement(element) {
+        const target = element || modeler.get('canvas').getRootElement();
+        if (!target || !target.businessObject) return;
+
+        activePropElement = target;
+        isBindingProps = true;
+
+        const bo = target.businessObject;
+        const onto = classifyBpmnOntology(bo);
+
+        propElementIconEl.className = onto.icon + ' text-lg text-blue-400 shrink-0';
+        propElementRdfClassEl.textContent = bo.$type || 'bpmn:Element';
+        propElementTitleEl.textContent = (bo.name || '').replace(/\s+/g, ' ').trim() || bo.id;
+        propOntologyPathEl.textContent = onto.lineage;
+
+        propInputIdEl.value = bo.id || '';
+        propIdErrorEl.classList.add('hidden');
+        propInputNameEl.value = bo.name || '';
+
+        const docs = bo.documentation || [];
+        propInputDocEl.value = docs.length > 0 ? (docs[0].text || '') : '';
+
+        if (bo.$instanceOf('bpmn:Process')) {
+          propSectionProcessEl.classList.remove('hidden');
+          propInputExecutableEl.checked = !!bo.isExecutable;
+        } else {
+          propSectionProcessEl.classList.add('hidden');
+        }
+
+        if (bo.$instanceOf('bpmn:SequenceFlow')) {
+          propSectionFlowEl.classList.remove('hidden');
+          propInputConditionEl.value = (bo.conditionExpression && bo.conditionExpression.body) || '';
+        } else {
+          propSectionFlowEl.classList.add('hidden');
+        }
+
+        if (bo.$instanceOf('bpmn:BoundaryEvent')) {
+          propSectionBoundaryEl.classList.remove('hidden');
+          propInputCancelActivityEl.checked = bo.cancelActivity !== false;
+        } else {
+          propSectionBoundaryEl.classList.add('hidden');
+        }
+
+        if (bo.eventDefinitions && bo.eventDefinitions.length > 0) {
+          propSectionEventDefEl.classList.remove('hidden');
+          propEventDefValueEl.textContent = bo.eventDefinitions.map(function (d) { return d.$type; }).join(', ');
+        } else {
+          propSectionEventDefEl.classList.add('hidden');
+        }
+
+        isBindingProps = false;
+      }
+
+      propInputIdEl.addEventListener('change', function () {
+        if (isBindingProps || !activePropElement || !activePropElement.businessObject) return;
+        const newId = propInputIdEl.value.trim();
+        const oldId = activePropElement.businessObject.id;
+        if (!newId || newId === oldId) return;
+
+        const ncNameRegex = /^[A-Za-z_][\w.-]*$/;
+        const existing = modeler.get('elementRegistry').get(newId);
+        if (!ncNameRegex.test(newId) || existing) {
+          propIdErrorEl.classList.remove('hidden');
+          return;
+        }
+
+        propIdErrorEl.classList.add('hidden');
+        modeler.get('modeling').updateProperties(activePropElement, { id: newId });
+        propElementTitleEl.textContent = (activePropElement.businessObject.name || '').replace(/\s+/g, ' ').trim() || newId;
+        refreshSemanticTree();
+      });
+
+      propInputNameEl.addEventListener('input', function () {
+        if (isBindingProps || !activePropElement || !activePropElement.businessObject) return;
+        const newName = propInputNameEl.value;
+        modeler.get('modeling').updateProperties(activePropElement, { name: newName });
+        propElementTitleEl.textContent = newName.replace(/\s+/g, ' ').trim() || activePropElement.businessObject.id;
+      });
+
+      propInputDocEl.addEventListener('input', function () {
+        if (isBindingProps || !activePropElement || !activePropElement.businessObject) return;
+        const text = propInputDocEl.value;
+        const bpmnFactory = modeler.get('bpmnFactory');
+        const modeling = modeler.get('modeling');
+
+        if (!text.trim()) {
+          modeling.updateProperties(activePropElement, { documentation: [] });
+        } else {
+          const docObj = bpmnFactory.create('bpmn:Documentation', { text: text });
+          docObj.$parent = activePropElement.businessObject;
+          modeling.updateProperties(activePropElement, { documentation: [docObj] });
+        }
+      });
+
+      propInputExecutableEl.addEventListener('change', function () {
+        if (isBindingProps || !activePropElement) return;
+        modeler.get('modeling').updateProperties(activePropElement, { isExecutable: propInputExecutableEl.checked });
+      });
+
+      propInputConditionEl.addEventListener('change', function () {
+        if (isBindingProps || !activePropElement || !activePropElement.businessObject) return;
+        const exprText = propInputConditionEl.value.trim();
+        const bpmnFactory = modeler.get('bpmnFactory');
+        const modeling = modeler.get('modeling');
+
+        if (!exprText) {
+          modeling.updateProperties(activePropElement, { conditionExpression: undefined });
+        } else {
+          const formalExpr = bpmnFactory.create('bpmn:FormalExpression', { body: exprText });
+          formalExpr.$parent = activePropElement.businessObject;
+          modeling.updateProperties(activePropElement, { conditionExpression: formalExpr });
+        }
+      });
+
+      propInputCancelActivityEl.addEventListener('change', function () {
+        if (isBindingProps || !activePropElement) return;
+        modeler.get('modeling').updateProperties(activePropElement, { cancelActivity: propInputCancelActivityEl.checked });
+      });
+
+      function setPropertiesPanelVisible(visible) {
+        if (visible) {
+          propertiesPaneEl.classList.remove('hidden');
+          propertiesPaneEl.classList.add('flex');
+          btnToggleProps.className = 'px-2.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/35 text-indigo-200 text-xs font-medium flex items-center gap-1.5 border border-indigo-500/40 transition cursor-pointer shrink-0';
+        } else {
+          propertiesPaneEl.classList.add('hidden');
+          propertiesPaneEl.classList.remove('flex');
+          btnToggleProps.className = 'px-2.5 py-1.5 rounded-lg bg-[#232731] hover:bg-[#2e3340] text-gray-200 text-xs font-medium flex items-center gap-1.5 border border-[#323746] transition cursor-pointer shrink-0';
+        }
+        requestAnimationFrame(function () {
+          modeler.get('canvas').resized();
+        });
+      }
+
+      btnToggleProps.addEventListener('click', function () {
+        const isHidden = propertiesPaneEl.classList.contains('hidden');
+        setPropertiesPanelVisible(isHidden);
+      });
+
+      document.getElementById('btn-close-props').addEventListener('click', function () {
+        setPropertiesPanelVisible(false);
+      });
+
+      modeler.on('selection.changed', function (e) {
+        const selected = e.newSelection || [];
+        const target = selected.length === 1 ? selected[0] : modeler.get('canvas').getRootElement();
+        bindPropertiesToElement(target);
+        refreshSemanticTree();
+      });
+
+      // =========================================================================
+      // 9. FILE STATE & OVERWRITE DIALOG CONTROLLER (v2.0)
+      // =========================================================================
+      let currentFileHandle = null;
+      let currentOpenedFileName = null;
+
+      const activeFileBadgeEl = document.getElementById('active-file-badge');
+      const activeFileNameEl = document.getElementById('active-file-name');
+      const fileOpenFallbackEl = document.getElementById('file-open-fallback');
+
+      const overwriteModalEl = document.getElementById('overwrite-modal');
+      const overwriteFilenameLabelEl = document.getElementById('overwrite-filename-label');
+
+      function setActiveOpenedFile(fileName, fileHandle) {
+        currentOpenedFileName = fileName || null;
+        currentFileHandle = fileHandle || null;
+
+        if (currentOpenedFileName) {
+          activeFileNameEl.textContent = currentOpenedFileName;
+          activeFileBadgeEl.classList.remove('hidden');
+          activeFileBadgeEl.classList.add('inline-flex');
+        } else {
+          activeFileBadgeEl.classList.add('hidden');
+          activeFileBadgeEl.classList.remove('inline-flex');
+        }
+      }
+
+      document.getElementById('btn-new').addEventListener('click', function () {
+        closeAppendPopup();
+        setActiveOpenedFile(null, null);
+        loadDiagramXml(EMPTY_BPMN_XML, 'Cleared canvas — ready to model');
+      });
+
+      document.getElementById('btn-load-sample').addEventListener('click', function () {
+        closeAppendPopup();
+        setActiveOpenedFile(null, null);
+        loadDiagramXml(STARTER_BPMN_XML, 'Loaded Pizza Order sample diagram');
+      });
+
+      document.getElementById('btn-open-bpmn').addEventListener('click', async function () {
+        if (typeof window.showOpenFilePicker === 'function') {
+          try {
+            const handles = await window.showOpenFilePicker({
+              multiple: false,
+              types: [
+                {
+                  description: 'BPMN 2.0 XML Diagrams',
+                  accept: {
+                    'application/xml': ['.bpmn', '.xml'],
+                    'text/xml': ['.bpmn', '.xml']
+                  }
+                }
+              ]
+            });
+            if (handles && handles[0]) {
+              const fileHandle = handles[0];
+              const file = await fileHandle.getFile();
+              const text = await file.text();
+              setActiveOpenedFile(file.name, fileHandle);
+              await loadDiagramXml(text, 'Opened "' + file.name + '"');
+            }
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            console.warn('File System Access API fallback to input:', err);
+          }
+        }
+        fileOpenFallbackEl.click();
+      });
+
+      fileOpenFallbackEl.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        readBpmnFileFallback(file);
+        e.target.value = '';
+      });
+
+      function readBpmnFileFallback(file) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          setActiveOpenedFile(file.name, null);
+          loadDiagramXml(ev.target.result, 'Opened "' + file.name + '"');
+        };
+        reader.readAsText(file);
+      }
+
+      // Drag and Drop .bpmn onto Canvas
+      const dropOverlay = document.getElementById('drop-overlay');
+      window.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dropOverlay.classList.remove('hidden');
+      });
+      window.addEventListener('dragleave', function (e) {
+        if (e.relatedTarget === null) {
+          dropOverlay.classList.add('hidden');
+        }
+      });
+      window.addEventListener('drop', async function (e) {
+        e.preventDefault();
+        dropOverlay.classList.add('hidden');
+
+        if (e.dataTransfer && e.dataTransfer.items && e.dataTransfer.items.length > 0) {
+          const item = e.dataTransfer.items[0];
+          if (typeof item.getAsFileSystemHandle === 'function') {
+            try {
+              const handle = await item.getAsFileSystemHandle();
+              if (handle && handle.kind === 'file') {
+                const file = await handle.getFile();
+                const text = await file.text();
+                setActiveOpenedFile(file.name, handle);
+                await loadDiagramXml(text, 'Opened "' + file.name + '"');
+                return;
+              }
+            } catch (err) {
+              console.warn('Drop file handle fallback:', err);
+            }
+          }
+        }
+
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) {
+          readBpmnFileFallback(file);
+        }
+      });
+
+      // Save .bpmn with Overwrite Alert Dialog if an existing file was opened
+      document.getElementById('btn-save-bpmn').addEventListener('click', async function () {
+        if (currentOpenedFileName) {
+          overwriteFilenameLabelEl.textContent = currentOpenedFileName;
+          overwriteModalEl.classList.remove('hidden');
+          return;
+        }
+
+        try {
+          const result = await modeler.saveXML({ format: true });
+          triggerDownload(result.xml, 'diagram.bpmn', 'application/xml;charset=utf-8');
+          showToast('Saved diagram.bpmn');
+        } catch (err) {
+          console.error('Save BPMN failed:', err);
+          showToast('Failed to export BPMN XML', true);
+        }
+      });
+
+      document.getElementById('btn-overwrite-cancel').addEventListener('click', function () {
+        overwriteModalEl.classList.add('hidden');
+      });
+
+      document.getElementById('btn-overwrite-save-as').addEventListener('click', async function () {
+        overwriteModalEl.classList.add('hidden');
+        try {
+          const result = await modeler.saveXML({ format: true });
+          const copyName = (currentOpenedFileName || 'diagram.bpmn').replace(/(\.[^.]+)?$/, '_copy$1');
+          triggerDownload(result.xml, copyName, 'application/xml;charset=utf-8');
+          showToast('Saved copy "' + copyName + '"');
+        } catch (err) {
+          console.error('Save copy failed:', err);
+          showToast('Failed to save copy', true);
+        }
+      });
+
+      document.getElementById('btn-overwrite-confirm').addEventListener('click', async function () {
+        overwriteModalEl.classList.add('hidden');
+        try {
+          const result = await modeler.saveXML({ format: true });
+
+          if (currentFileHandle && typeof currentFileHandle.createWritable === 'function') {
+            const writable = await currentFileHandle.createWritable();
+            await writable.write(result.xml);
+            await writable.close();
+            showToast('Overwrote "' + currentOpenedFileName + '"');
+            return;
+          }
+
+          triggerDownload(result.xml, currentOpenedFileName || 'diagram.bpmn', 'application/xml;charset=utf-8');
+          showToast('Saved "' + (currentOpenedFileName || 'diagram.bpmn') + '"');
+        } catch (err) {
+          console.error('Overwrite save failed:', err);
+          if (err && err.name === 'AbortError') return;
+          try {
+            const fallbackResult = await modeler.saveXML({ format: true });
+            triggerDownload(fallbackResult.xml, currentOpenedFileName || 'diagram.bpmn', 'application/xml;charset=utf-8');
+            showToast('Downloaded "' + (currentOpenedFileName || 'diagram.bpmn') + '"');
+          } catch (innerErr) {
+            showToast('Failed to save BPMN file', true);
+          }
+        }
+      });
+
+      // =========================================================================
+      // 10. IMAGE EXPORTS, UNDO/REDO, ZOOM & THEME TOGGLE
+      // =========================================================================
+      document.getElementById('btn-export-svg').addEventListener('click', async function () {
+        try {
+          const result = await modeler.saveSVG();
+          triggerDownload(result.svg, 'diagram.svg', 'image/svg+xml;charset=utf-8');
+          showToast('Exported diagram.svg');
+        } catch (err) {
+          console.error('Export SVG failed:', err);
+          showToast('Failed to export SVG', true);
+        }
+      });
+
+      document.getElementById('btn-export-png').addEventListener('click', async function () {
+        try {
+          const result = await modeler.saveSVG();
+          const svgBlob = new Blob([result.svg], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+
+          const img = new Image();
+          img.onload = function () {
+            const scale = 2;
+            const padding = 24;
+            const width = (img.width || 800) + padding * 2;
+            const height = (img.height || 600) + padding * 2;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width * scale;
+            canvas.height = height * scale;
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, padding, padding);
+
+            URL.revokeObjectURL(url);
+
+            canvas.toBlob(function (blob) {
+              if (!blob) return;
+              const pngUrl = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = pngUrl;
+              a.download = 'diagram.png';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(pngUrl); }, 1000);
+              showToast('Exported diagram.png');
+            }, 'image/png');
+          };
+          img.src = url;
+        } catch (err) {
+          console.error('Export PNG failed:', err);
+          showToast('Failed to export PNG', true);
+        }
+      });
+
+      document.getElementById('btn-undo').addEventListener('click', function () {
+        modeler.get('commandStack').undo();
+      });
+
+      document.getElementById('btn-redo').addEventListener('click', function () {
+        modeler.get('commandStack').redo();
+      });
+
+      const zoomResetBtn = document.getElementById('btn-zoom-reset');
+
+      function updateZoomDisplay() {
+        const currentZoom = modeler.get('canvas').zoom();
+        zoomResetBtn.textContent = Math.round(currentZoom * 100) + '%';
+      }
+
+      document.getElementById('btn-zoom-in').addEventListener('click', function () {
+        const canvas = modeler.get('canvas');
+        canvas.zoom(Math.min(4, canvas.zoom() + 0.15));
+        updateZoomDisplay();
+      });
+
+      document.getElementById('btn-zoom-out').addEventListener('click', function () {
+        const canvas = modeler.get('canvas');
+        canvas.zoom(Math.max(0.2, canvas.zoom() - 0.15));
+        updateZoomDisplay();
+      });
+
+      zoomResetBtn.addEventListener('click', function () {
+        const canvas = modeler.get('canvas');
+        canvas.zoom(1.0);
+        updateZoomDisplay();
+      });
+
+      document.getElementById('btn-zoom-fit').addEventListener('click', function () {
+        const canvas = modeler.get('canvas');
+        canvas.zoom('fit-viewport', 'auto');
+        updateZoomDisplay();
+      });
+
+      modeler.on('canvas.viewbox.changed', function () {
+        updateZoomDisplay();
+      });
+
+      const themeToggleBtn = document.getElementById('btn-theme-toggle');
+      const iconMoon = document.getElementById('icon-moon');
+      const iconSun = document.getElementById('icon-sun');
+
+      themeToggleBtn.addEventListener('click', function () {
+        const isDark = document.body.classList.toggle('dark-canvas');
+        if (isDark) {
+          iconMoon.classList.add('hidden');
+          iconSun.classList.remove('hidden');
+          showToast('Switched to Dark Canvas');
+        } else {
+          iconSun.classList.add('hidden');
+          iconMoon.classList.remove('hidden');
+          showToast('Switched to Light Canvas');
+        }
+      });
+
+      // =========================================================================
+      // 11. HELPERS
+      // =========================================================================
+      function triggerDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      let toastTimer = null;
+      function showToast(message, isError) {
+        const box = document.getElementById('toast-box');
+        const msgEl = document.getElementById('toast-message');
+        const dotEl = document.getElementById('toast-dot');
+
+        msgEl.textContent = message;
+        dotEl.className = 'w-2 h-2 rounded-full ' + (isError ? 'bg-rose-400' : 'bg-emerald-400');
+        box.classList.remove('hidden');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          box.classList.add('hidden');
+        }, 2400);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Boot initial starter diagram immediately
+      loadDiagramXml(STARTER_BPMN_XML);
+    })();
+  </script>
+</body>
+</html>

@@ -15,6 +15,7 @@
     - [3.2 Non-interrupting Boundary Event](#32-non-interrupting-boundary-event)
     - [3.3 Exercise part 2](#33-exercise-part-2)
   - [4. Event-Based Gateways](#4-event-based-gateways)
+    - [4.1 Exercise part 3](#41-exercise-part-3)
   - [5. Wrap Up](#5-wrap-up)
 
 ## 1. Introduction to Events
@@ -169,7 +170,7 @@ BPMN file: [inttrupting-boundary-event.bpmn](./inttrupting-boundary-event.bpmn)
 
 While an interrupting boundary event cancels a task execution, a non-interrupting event creates a new token that **runs parallel** to the initial token.
 
-BPMN file: [non-inttrupting-boundary-event.bpmn](./non-inttrupting-boundary-event.bpmn)
+BPMN file: [non-interrupting-boundary-event.bpmn](./non-interrupting-boundary-event.bpmn)
 
 ![non-interrupting-boundary-event](img/non-interrupting-boundary-event.png)
 
@@ -183,12 +184,20 @@ BPMN file: [non-inttrupting-boundary-event.bpmn](./non-inttrupting-boundary-even
 
 Scenario: The insurance company has defined some KPIs for the process. In addition to successful repayments, they would also like to close the cases **as fast as possible**. To achieve this, they have adapted the process so that instead of waiting, the clerk will be informed when an incoming payment or appeal arrives.
 
+BPMN file: [event-gateway.bpmn](./event-gateway.bpmn)
 
+![exercise2-answer](img/exercise2_answer.png)
 
 ## 4. Event-Based Gateways
+
+Similar to the exclusive data-based (XOR) gateway, the event-based gateway offers a different way to design process paths. This gateway does not rout based on data, but rather by **which event takes place next.**
+
+![event-gateway](img/event-gateway.png)
+
+### 4.1 Exercise part 3
 
 ## 5. Wrap Up
 
 ---
 
-Last updated at 2026-12-01
+Last updated at 2026-12-02

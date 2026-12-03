@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_PizzaOrder" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_PizzaOrder" name="Pizza Order Fulfillment" isExecutable="false">
+    <bpmn:startEvent id="Event_189jnv0" name="Hunger noticed">
+      <bpmn:outgoing>Flow_1etuc0h</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Activity_08tpxt1" name="Choose pizza">
+      <bpmn:incoming>Flow_1etuc0h</bpmn:incoming>
+      <bpmn:outgoing>Flow_1c0k37d</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1etuc0h" sourceRef="Event_189jnv0" targetRef="Activity_08tpxt1" />
+    <bpmn:task id="Activity_1wnkydg" name="Order pizza">
+      <bpmn:incoming>Flow_1c0k37d</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ckselg</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1c0k37d" sourceRef="Activity_08tpxt1" targetRef="Activity_1wnkydg" />
+    <bpmn:eventBasedGateway id="Gateway_0mlzurj">
+      <bpmn:incoming>Flow_0ckselg</bpmn:incoming>
+      <bpmn:incoming>Flow_1r4uioo</bpmn:incoming>
+      <bpmn:outgoing>Flow_0n4gm8t</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1wp12bi</bpmn:outgoing>
+    </bpmn:eventBasedGateway>
+    <bpmn:sequenceFlow id="Flow_0ckselg" sourceRef="Activity_1wnkydg" targetRef="Gateway_0mlzurj" />
+    <bpmn:intermediateCatchEvent id="Event_1uzaaw7" name="Pizza arrived">
+      <bpmn:incoming>Flow_0n4gm8t</bpmn:incoming>
+      <bpmn:outgoing>Flow_0zse8io</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0xq0mtk" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_0n4gm8t" sourceRef="Gateway_0mlzurj" targetRef="Event_1uzaaw7" />
+    <bpmn:intermediateCatchEvent id="Event_0v02o55" name="60 minutes">
+      <bpmn:incoming>Flow_1wp12bi</bpmn:incoming>
+      <bpmn:outgoing>Flow_0vd85tv</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_00quk75" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_1wp12bi" sourceRef="Gateway_0mlzurj" targetRef="Event_0v02o55" />
+    <bpmn:task id="Activity_0tf63fm" name="Eat pizza">
+      <bpmn:incoming>Flow_0zse8io</bpmn:incoming>
+      <bpmn:outgoing>Flow_0m9xi2u</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_0zse8io" sourceRef="Event_1uzaaw7" targetRef="Activity_0tf63fm" />
+    <bpmn:task id="Activity_0w6thwm" name="Call restaurant to ask about delivery">
+      <bpmn:incoming>Flow_0vd85tv</bpmn:incoming>
+      <bpmn:outgoing>Flow_1r4uioo</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_0vd85tv" sourceRef="Event_0v02o55" targetRef="Activity_0w6thwm" />
+    <bpmn:sequenceFlow id="Flow_1r4uioo" sourceRef="Activity_0w6thwm" targetRef="Gateway_0mlzurj" />
+    <bpmn:endEvent id="Event_0av0bpx" name="Hunger satisfied">
+      <bpmn:incoming>Flow_0m9xi2u</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0m9xi2u" sourceRef="Activity_0tf63fm" targetRef="Event_0av0bpx" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_PizzaOrder">
+      <bpmndi:BPMNShape id="Event_189jnv0_di" bpmnElement="Event_189jnv0">
+        <dc:Bounds x="-548" y="-38" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-567" y="5" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_08tpxt1_di" bpmnElement="Activity_08tpxt1">
+        <dc:Bounds x="-460" y="-60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1wnkydg_di" bpmnElement="Activity_1wnkydg">
+        <dc:Bounds x="-300" y="-60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0mlzurj_di" bpmnElement="Gateway_0mlzurj">
+        <dc:Bounds x="-135" y="-45" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1uzaaw7_di" bpmnElement="Event_1uzaaw7">
+        <dc:Bounds x="-18" y="-38" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-32" y="5" width="64" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0v02o55_di" bpmnElement="Event_0v02o55">
+        <dc:Bounds x="-18" y="72" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-28" y="53" width="55" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0tf63fm_di" bpmnElement="Activity_0tf63fm">
+        <dc:Bounds x="90" y="-60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0w6thwm_di" bpmnElement="Activity_0w6thwm">
+        <dc:Bounds x="90" y="50" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0av0bpx_di" bpmnElement="Event_0av0bpx">
+        <dc:Bounds x="262" y="-38" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="240" y="5" width="80" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1etuc0h_di" bpmnElement="Flow_1etuc0h">
+        <di:waypoint x="-512" y="-20" />
+        <di:waypoint x="-460" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1c0k37d_di" bpmnElement="Flow_1c0k37d">
+        <di:waypoint x="-360" y="-20" />
+        <di:waypoint x="-300" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ckselg_di" bpmnElement="Flow_0ckselg">
+        <di:waypoint x="-200" y="-20" />
+        <di:waypoint x="-135" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0n4gm8t_di" bpmnElement="Flow_0n4gm8t">
+        <di:waypoint x="-85" y="-20" />
+        <di:waypoint x="-18" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1wp12bi_di" bpmnElement="Flow_1wp12bi">
+        <di:waypoint x="-110" y="5" />
+        <di:waypoint x="-110" y="90" />
+        <di:waypoint x="-18" y="90" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0zse8io_di" bpmnElement="Flow_0zse8io">
+        <di:waypoint x="18" y="-20" />
+        <di:waypoint x="90" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0vd85tv_di" bpmnElement="Flow_0vd85tv">
+        <di:waypoint x="18" y="90" />
+        <di:waypoint x="90" y="90" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1r4uioo_di" bpmnElement="Flow_1r4uioo">
+        <di:waypoint x="90" y="110" />
+        <di:waypoint x="-120" y="110" />
+        <di:waypoint x="-120" y="-5" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0m9xi2u_di" bpmnElement="Flow_0m9xi2u">
+        <di:waypoint x="190" y="-20" />
+        <di:waypoint x="262" y="-20" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
