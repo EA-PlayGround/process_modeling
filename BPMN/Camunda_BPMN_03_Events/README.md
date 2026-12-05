@@ -196,8 +196,21 @@ Similar to the exclusive data-based (XOR) gateway, the event-based gateway offer
 
 ### 4.1 Exercise part 3
 
+Scenario: The insurance company is really happy with the process you modeled so far and doesn't have any new business requirements, but you decide to take an extra step to optimize the existing process by using an event-based gateway. Using the event-based gateway, it's possible to use a timer event again, which is a better practice than using the "Wait for due date" task.
+
+Now, update the BPMN process you previously create to use an **event-based gateway** in place of the "Waiting for due date" task.
+
+BPMN file: [exercise3_mine](./exercise3_mine.bpmn)
+
+![exercise3_mine](img/exercise3_mine.png)
+
 ## 5. Wrap Up
+
+- Events are used to model the things that are supposed to happen during a process.
+- Events can be **catching** (you wait for them) or **throwing** (they are triggered).
+- Events can be attached to tasks. These are **boundary** events, and can be **interrupting** or **non-interrupting**.
+- The **event-based gateway** is a good solution if you want to react to the first event that happens in a process.
 
 ---
 
-Last updated at 2026-12-02
+Last updated at 2026-12-03

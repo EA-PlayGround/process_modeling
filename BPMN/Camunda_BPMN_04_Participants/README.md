@@ -1,0 +1,104 @@
+# BPMN - Participants
+
+Course URL: https://academy.camunda.com/path/bpmn-lp/bpmn-participants
+
+- [BPMN - Participants](#bpmn---participants)
+  - [1. Introduction to Participants](#1-introduction-to-participants)
+    - [1.1 Pool](#11-pool)
+    - [1.2 Lanes](#12-lanes)
+  - [2. What is a Pool?](#2-what-is-a-pool)
+  - [3. What are Lanes?](#3-what-are-lanes)
+  - [4. Strategic vs. Operational Process Models](#4-strategic-vs-operational-process-models)
+  - [5. Exercises](#5-exercises)
+  - [6. Wrap Up](#6-wrap-up)
+
+## 1. Introduction to Participants
+
+A participant is the entity that controls a single process, or the tasks within a process.
+
+A participant can be
+
+- a person
+- an organization
+- a department
+- a role
+
+In a BPMN diagram, participants are represented as **pools** and **lanes** (also knows as **swimlanes**). These provide a visual representation of who owns which tasks in a process, and clarifies how both strategic (high-level) and operational (executable) models are completed.
+
+### 1.1 Pool
+
+A pool shows who or what controls the **overall process**.
+
+This pool is named "Roommates: Prepare a Shared Meal", which indicates who owns it (roommates) and what the process is for (prepare a shared meal).
+
+BPMN file: [pool.bpmn](./pool.bpmn)
+
+![pool](img/pool.png)
+
+> [!note]
+> These two inclusive gateways get warning: Element type <bpmn:InclusiveGateway> is discouraged (no-inclusive-gateway)
+> It could be changing to exclusive gateways.
+
+### 1.2 Lanes
+
+Lane show who or what is responsible for the **individual tasks** within the process.
+
+Within above pool.bpmn diagram, Avery, Maria, and Emilia are responsible for completing the tasks needed to prepare the shared meal, they're together forming three lanes inside the umbrella pool.
+
+## 2. What is a Pool?
+
+A pool represents the participant who controls a single process. It **controls the process flow** and **assign the tasks** within the process, similar to how a conductor assigns pieces of a musical score to musicians in an orchestra.
+
+For this reason, the assignment of tasks within a process is also referred to as **orchestration**.
+
+## 3. What are Lanes?
+
+While a pool behaves like a conductor for the entire process, lanes are like the various musicians in an orchestra, who are **each responsible for a different part** of the composition.
+
+Each lane defines **who or what is responsible** for completing each of the tasks in the process. Each flow object (event, activity, and gateway) can only belong to a single lane.
+
+BPMN file: [lane.bpmn](./lane.bpmn)
+
+![lane](img/lane.png)
+
+> Warning: Sequence flow connects <Activity_05n5p1y> to <Activity_099dcbk> at a different height; an outgoing flow's target should sit at the same height as its source (@miragon/rules/flow-target-alignment)
+
+Best practice for naming lanes, below are examples:
+
+- Organization roles / positions: Business Analyst, Team Assistant, Approver
+- General roles: Employee, Customer, User
+- Departments: Sales, Accounting, Technical Support
+- Applications: ERP System, CRM System, HR Portal
+
+Drawbacks to using lanes:
+
+1. **Decreased readability**: adding multiple lanes to a pool makes the process harder to read, which conflicts with best practices for easy readability.
+2. **Increased maintenance**: lanes make it more difficult to change process models down the line, which increases the maintenance burden for the process.
+
+Alternatives to lanes:
+
+- Include the role in the task name: instead of visually separating responsibilities with lanes, you can explicitly note the responsible role or participant within each task label. This allows readers to identify ownership without additional diagram complexity.
+  - BPMN file: [lane-1.bpmn](./lane-1.bpmn)
+    ![lane-1](img/lane-1.png)
+- Create separate pools for each user to use collaboration diagrams: this alternative is to model each participant as a separate pool and connect them using **collaboration diagrams**. This clarifies boundaries between distinct processes or organizations, especially when communication between processes is important. In these diagrams, message flow indicate interactions between pools.
+  - BPMN file: [lane-2.bpmn](./lane-2.bpmn)
+    ![lane-2](img/lane-2.png)
+
+> [!Tip]
+> Using separate pools with **collaboration diagram** can be referred to [BPMN 06 Messages and Collaboration](../Camunda_BPMN_06_Messages-and-Collaboration/) course.
+
+Recommendation of using lanes only in:
+
+:white_check_mark: **Strategic process models**, which focus on responsibilities and their borders, or
+
+:white_check_mark: **Operational process models**, which focus on human workflow.
+
+## 4. Strategic vs. Operational Process Models
+
+## 5. Exercises
+
+## 6. Wrap Up
+
+---
+
+Last updated at 2026-12-05
