@@ -13,9 +13,9 @@ A lightweight, zero-install, single-page web application for designing, inspecti
 
 | Channel | Description | Link |
 | :--- | :--- | :--- |
-| **Live Web App (v2.0, latest)** | Instant zero-install browser modeling via GitHub Pages | [**Launch v2.0 Online**](https://sourceforge.net/projects/bpmn-modeling-playground/files/BPMN-modeling-playground-2.0/mini_bpmn_modeling_playground_v2_0.html/download) |
+| **Live Web App (v3.0, latest)** | Add enterprise ontology structure | [**Launch v3.0 Online**](https://sourceforge.net/projects/bpmn-modeling-playground/files/BPMN-modeling-playground-3.0/Enterprise_Process_Ontology_Studio_v3_0.html/download) |
 | **Offline Download** | Self-contained HTML file & community ratings on SourceForge | [**Download on SourceForge**](https://sourceforge.net/projects/bpmn-modeling-playground/) |
-| **Previous Releases** | Archived versions for reference (`v1.2`, `v1.1`, `v1.0`) | - [**Launch v1.2**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/mini_bpmn_modeling_playground_by_yasen.html)<br/>- [**Launch v1.1**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/archive/mini_bpmn_modeling_playground_by_yasen-v1.1.html)<br/>- [**Launch v1.0**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/archive/mini_bpmn_modeling_playground_by_yasen-v1.0.html) |
+| **Previous Releases** | Archived versions for reference (`v2.0`,`v1.2`, `v1.1`, `v1.0`) | - [**Launch v2.0**](https://sourceforge.net/projects/bpmn-modeling-playground/files/BPMN-modeling-playground-2.0/mini_bpmn_modeling_playground_v2_0.html/download)<br/>- [**Launch v1.2**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/mini_bpmn_modeling_playground_by_yasen-v1.2.html)<br/>- [**Launch v1.1**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/archive/mini_bpmn_modeling_playground_by_yasen-v1.1.html)<br/>- [**Launch v1.0**](https://ea-playground.github.io/process_modeling/BPMN/BPMN_Modeling_Tool/archive/mini_bpmn_modeling_playground_by_yasen-v1.0.html) |
 
 ---
 
@@ -88,4 +88,4 @@ You are warmly welcome to **use, share, star, and contribute**:
 
 ---
 
-Last updated at 2026-12-04
+Last updated at 2026-12-06

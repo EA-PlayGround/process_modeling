@@ -10,6 +10,7 @@ Course URL: https://academy.camunda.com/path/bpmn-lp/bpmn-participants
   - [3. What are Lanes?](#3-what-are-lanes)
   - [4. Strategic vs. Operational Process Models](#4-strategic-vs-operational-process-models)
     - [4.1 Strategic Process Models](#41-strategic-process-models)
+    - [4.2 Operational Process Models](#42-operational-process-models)
   - [5. Exercises](#5-exercises)
   - [6. Wrap Up](#6-wrap-up)
 
@@ -108,6 +109,25 @@ Strategic process models are an **abstract overview of a process** and are **not
 Sample BPMN file: [strategic-process-model.bpmn](./strategic-process-model.bpmn)
 
 ![strategic-process-model](img/strategic-process-model.png)
+
+> [!tip] Recommendation: only use lanes in strategic process models.
+
+Best practices for strategic models: 
+
+1. Keep it **compact**: It should fit on a single sheet of paper, or a standard screen size. Keeping all the information on one page prevents the need to scroll, which makes comprehension easier.
+2. Only use a single pool: This avoids the visual clutter that would be needed to show communication between multiple pools.
+3. Use only **undefined tasks**: There's no need to define the tasks, because they aren't meant to be executed. Keeping tasks undefined helps to keep the process less cluttered, and makes it easier for people with less familiarity with BPMN to understand the process.
+4. Only show the **happy path**: Don't include any exceptions that could happen during the process execution.
+5. **Avoid including detail**: There's no need to include details about how a strategic process works. It's meant to be relatively straightforward, so that anyone can read the process and understand what it entails.
+
+### 4.2 Operational Process Models
+
+Operational process models **coordinate the details** between human workflow and technical workflow, and **are meant to be executable**. They:
+
+- Are a low-level, detailed, "worm's eye view" of a process.
+- Are logically concrete.
+- Can be detailed and complex.
+- Often use collaboration diagrams instead of lanes.
 
 ## 5. Exercises
 
