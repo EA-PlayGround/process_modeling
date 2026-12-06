@@ -9,6 +9,7 @@ Course URL: https://academy.camunda.com/path/bpmn-lp/bpmn-participants
   - [2. What is a Pool?](#2-what-is-a-pool)
   - [3. What are Lanes?](#3-what-are-lanes)
   - [4. Strategic vs. Operational Process Models](#4-strategic-vs-operational-process-models)
+    - [4.1 Strategic Process Models](#41-strategic-process-models)
   - [5. Exercises](#5-exercises)
   - [6. Wrap Up](#6-wrap-up)
 
@@ -95,10 +96,23 @@ Recommendation of using lanes only in:
 
 ## 4. Strategic vs. Operational Process Models
 
+### 4.1 Strategic Process Models
+
+Strategic process models are an **abstract overview of a process** and are **not meant to be executable**. They
+
+- Provide a high-level, "bird's eye view" of a process, focused on process responsibilities and their borders
+- Are meant to be quickly and easily understood by everyone
+- Avoid complicated events or structures
+- Are compact, easy to read, and mostly made up of undefined tasks
+
+Sample BPMN file: [strategic-process-model.bpmn](./strategic-process-model.bpmn)
+
+![strategic-process-model](img/strategic-process-model.png)
+
 ## 5. Exercises
 
 ## 6. Wrap Up
 
 ---
 
-Last updated at 2026-12-05
+Last updated at 2026-12-06
