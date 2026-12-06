@@ -1,0 +1,232 @@
+@prefix : <http://example.org/bpmn-ontology#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/bpmn-ontology> rdf:type owl:Ontology ;
+    rdfs:label "BPMN Element Classification Ontology"@en ;
+    rdfs:comment "Two-level classification of core BPMN elements for instantiating actual BPMN model elements in Protege."@en .
+
+#################################################################
+#    Root Class
+#################################################################
+
+:BPMNElement rdf:type owl:Class ;
+    rdfs:label "BPMN Element"@en ;
+    rdfs:comment "Top-level class for elements appearing in a BPMN model."@en .
+
+#################################################################
+#    Level 1 Classes (Core BPMN Element Categories)
+#################################################################
+
+:FlowNode rdf:type owl:Class ;
+    rdfs:subClassOf :BPMNElement ;
+    rdfs:label "Flow Node"@en ;
+    rdfs:comment "Level 1: Elements connected by sequence flows in a process (Activities, Events, Gateways)."@en .
+
+:Activity rdf:type owl:Class ;
+    rdfs:subClassOf :FlowNode ;
+    rdfs:label "Activity"@en ;
+    rdfs:comment "Level 1: Work performed within a business process."@en .
+
+:Event rdf:type owl:Class ;
+    rdfs:subClassOf :FlowNode ;
+    rdfs:label "Event"@en ;
+    rdfs:comment "Level 1: Something that happens during the course of a process."@en .
+
+:Gateway rdf:type owl:Class ;
+    rdfs:subClassOf :FlowNode ;
+    rdfs:label "Gateway"@en ;
+    rdfs:comment "Level 1: Controls divergence and convergence of sequence flows."@en .
+
+:DataElement rdf:type owl:Class ;
+    rdfs:subClassOf :BPMNElement ;
+    rdfs:label "Data Element"@en ;
+    rdfs:comment "Level 1: Data items and stores used or produced during execution."@en .
+
+:ConnectingObject rdf:type owl:Class ;
+    rdfs:subClassOf :BPMNElement ;
+    rdfs:label "Connecting Object"@en ;
+    rdfs:comment "Level 1: Connectors linking flow nodes, pools, and data/artifacts."@en .
+
+:Swimlane rdf:type owl:Class ;
+    rdfs:subClassOf :BPMNElement ;
+    rdfs:label "Swimlane"@en ;
+    rdfs:comment "Level 1: Mechanisms for partitioning and organizing participants and activities."@en .
+
+#################################################################
+#    Level 2 Classes (Concrete BPMN Sub-Types)
+#################################################################
+
+# --- Sub-types of Activity ---
+:Task rdf:type owl:Class ;
+    rdfs:subClassOf :Activity ;
+    rdfs:label "Task"@en .
+
+:UserTask rdf:type owl:Class ;
+    rdfs:subClassOf :Task ;
+    rdfs:label "User Task"@en .
+
+:ServiceTask rdf:type owl:Class ;
+    rdfs:subClassOf :Task ;
+    rdfs:label "Service Task"@en .
+
+:ManualTask rdf:type owl:Class ;
+    rdfs:subClassOf :Task ;
+    rdfs:label "Manual Task"@en .
+
+:ScriptTask rdf:type owl:Class ;
+    rdfs:subClassOf :Task ;
+    rdfs:label "Script Task"@en .
+
+:SubProcess rdf:type owl:Class ;
+    rdfs:subClassOf :Activity ;
+    rdfs:label "Sub-Process"@en .
+
+:CallActivity rdf:type owl:Class ;
+    rdfs:subClassOf :Activity ;
+    rdfs:label "Call Activity"@en .
+
+# --- Sub-types of Event ---
+:StartEvent rdf:type owl:Class ;
+    rdfs:subClassOf :Event ;
+    rdfs:label "Start Event"@en .
+
+:IntermediateCatchEvent rdf:type owl:Class ;
+    rdfs:subClassOf :Event ;
+    rdfs:label "Intermediate Catch Event"@en .
+
+:IntermediateThrowEvent rdf:type owl:Class ;
+    rdfs:subClassOf :Event ;
+    rdfs:label "Intermediate Throw Event"@en .
+
+:BoundaryEvent rdf:type owl:Class ;
+    rdfs:subClassOf :Event ;
+    rdfs:label "Boundary Event"@en .
+
+:EndEvent rdf:type owl:Class ;
+    rdfs:subClassOf :Event ;
+    rdfs:label "End Event"@en .
+
+# --- Sub-types of Gateway ---
+:ExclusiveGateway rdf:type owl:Class ;
+    rdfs:subClassOf :Gateway ;
+    rdfs:label "Exclusive Gateway"@en .
+
+:ParallelGateway rdf:type owl:Class ;
+    rdfs:subClassOf :Gateway ;
+    rdfs:label "Parallel Gateway"@en .
+
+:InclusiveGateway rdf:type owl:Class ;
+    rdfs:subClassOf :Gateway ;
+    rdfs:label "Inclusive Gateway"@en .
+
+:EventBasedGateway rdf:type owl:Class ;
+    rdfs:subClassOf :Gateway ;
+    rdfs:label "Event-Based Gateway"@en .
+
+# --- Sub-types of DataElement ---
+:DataObject rdf:type owl:Class ;
+    rdfs:subClassOf :DataElement ;
+    rdfs:label "Data Object"@en .
+
+:DataStore rdf:type owl:Class ;
+    rdfs:subClassOf :DataElement ;
+    rdfs:label "Data Store"@en .
+
+:DataInput rdf:type owl:Class ;
+    rdfs:subClassOf :DataElement ;
+    rdfs:label "Data Input"@en .
+
+:DataOutput rdf:type owl:Class ;
+    rdfs:subClassOf :DataElement ;
+    rdfs:label "Data Output"@en .
+
+# --- Sub-types of ConnectingObject ---
+:SequenceFlow rdf:type owl:Class ;
+    rdfs:subClassOf :ConnectingObject ;
+    rdfs:label "Sequence Flow"@en .
+
+:MessageFlow rdf:type owl:Class ;
+    rdfs:subClassOf :ConnectingObject ;
+    rdfs:label "Message Flow"@en .
+
+:Association rdf:type owl:Class ;
+    rdfs:subClassOf :ConnectingObject ;
+    rdfs:label "Association"@en .
+
+:DataAssociation rdf:type owl:Class ;
+    rdfs:subClassOf :ConnectingObject ;
+    rdfs:label "Data Association"@en .
+
+# --- Sub-types of Swimlane ---
+:Pool rdf:type owl:Class ;
+    rdfs:subClassOf :Swimlane ;
+    rdfs:label "Pool"@en .
+
+:Lane rdf:type owl:Class ;
+    rdfs:subClassOf :Swimlane ;
+    rdfs:label "Lane"@en .
+
+#################################################################
+#    Object & Data Properties (For Modeling Actual Diagrams)
+#################################################################
+
+:hasNextFlowNode rdf:type owl:ObjectProperty ;
+    rdfs:domain :FlowNode ;
+    rdfs:range :FlowNode ;
+    rdfs:label "has next flow node"@en .
+
+:flowsInto rdf:type owl:ObjectProperty ;
+    rdfs:domain :ConnectingObject ;
+    rdfs:range :BPMNElement ;
+    rdfs:label "flows into"@en .
+
+:flowsFrom rdf:type owl:ObjectProperty ;
+    rdfs:domain :ConnectingObject ;
+    rdfs:range :BPMNElement ;
+    rdfs:label "flows from"@en .
+
+:locatedInSwimlane rdf:type owl:ObjectProperty ;
+    rdfs:domain :FlowNode ;
+    rdfs:range :Swimlane ;
+    rdfs:label "located in swimlane"@en .
+
+:usesDataElement rdf:type owl:ObjectProperty ;
+    rdfs:domain :Activity ;
+    rdfs:range :DataElement ;
+    rdfs:label "uses data element"@en .
+
+:bpmnId rdf:type owl:DatatypeProperty ;
+    rdfs:domain :BPMNElement ;
+    rdfs:range xsd:string ;
+    rdfs:label "BPMN element ID"@en .
+
+:bpmnName rdf:type owl:DatatypeProperty ;
+    rdfs:domain :BPMNElement ;
+    rdfs:range xsd:string ;
+    rdfs:label "BPMN element name"@en .
+
+#################################################################
+#    Sample Individuals (Example Model Elements)
+#################################################################
+
+:OrderReceived_Start rdf:type :StartEvent ;
+    :bpmnId "Event_Start_01" ;
+    :bpmnName "Order Received" ;
+    :hasNextFlowNode :ValidateOrder_Task .
+
+:ValidateOrder_Task rdf:type :ServiceTask ;
+    :bpmnId "Task_Validate_01" ;
+    :bpmnName "Validate Order" ;
+    :usesDataElement :OrderData_Obj ;
+    :hasNextFlowNode :OrderApproved_Gateway .
+
+:OrderApproved_Gateway rdf:type :ExclusiveGateway ;
+    :bpmnId "Gateway_Approved_01" ;
+    :bpmnName "Order Valid?" .
+
+:OrderData_Obj rdf:type :DataObject ;
+    :bpmnId "DataObj_Order_01" ;
+    :bpmnName "Customer Order" .
