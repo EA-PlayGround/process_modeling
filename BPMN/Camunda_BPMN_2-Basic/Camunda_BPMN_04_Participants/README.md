@@ -12,6 +12,8 @@ Course URL: https://academy.camunda.com/path/bpmn-lp/bpmn-participants
     - [4.1 Strategic Process Models](#41-strategic-process-models)
     - [4.2 Operational Process Models](#42-operational-process-models)
   - [5. Exercises](#5-exercises)
+    - [5.1 Exercise 1](#51-exercise-1)
+    - [5.2 Exercise 2](#52-exercise-2)
   - [6. Wrap Up](#6-wrap-up)
 
 ## 1. Introduction to Participants
@@ -129,9 +131,53 @@ Operational process models **coordinate the details** between human workflow and
 - Can be detailed and complex.
 - Often use collaboration diagrams instead of lanes.
 
+Sample BPMN file: [operational-process-model.bpmn](./operational-process-model.bpmn)
+
+![operational-process-model](img/operational-process-model.png)
+
+> [!Note]
+> For label `Invoice clarifi-cation requested`, there's hyphen added in word "clarification", if not, you will get warning message says: "Label is too narrow, so bpmn-js breaks the word 'clarification'; widen it to at least 61px (@miragon/rules/label-placement)."
+> 
+> ![label-warning](img/label-warning.png)
+>
+> However, there's no setting can be adjusted inside VS Code, so adding "-" will prevent this message.
+
 ## 5. Exercises
 
+### 5.1 Exercise 1
+
+- Input file: [Exercise 1 - Add pool and lanes.bpmn](./Exercise%201%20-%20Add%20pool%20and%20lanes.bpmn)
+- Mine practice: [Exercise 1 - Add pool and lanes - mine.bpmn](./Exercise%201%20-%20Add%20pool%20and%20lanes%20-%20mine.bpmn)
+- Solution file: [Exercise 1 - Add pool and lanes - solution.bpmn](./Exercise%201%20-%20Add%20pool%20and%20lanes%20-%20Solution.bpmn)
+
+### 5.2 Exercise 2
+
+Requirements:
+
+1. The company receives an invoice in the mail. 
+2. The team assistant receives the invoice and scans it.
+3. The approver receives the invoice and reviews it, then decides whether it is approved or not.
+   - If approved: the manager settles the invoice.
+   - If not approved: the team assistant clarifies the case with the invoicing party.
+     - If clarification is successful: The approver gets the corrected invoice and rechecks.
+     - If clarification is not successful: the team assistant cancels the process of the invoice.
+
+My solution's BPMN file: [Exercise_2-mine](./Exercise_2-mine.bpmn)
+
+![Exercise_2-mine](img/Exercise_2-mine.png)
+
+Solution BPMN file: [Exercise 2 - Strategic process model - Solution](./Exercise%202%20-%20Strategic%20process%20model%20-%20Solution.bpmn)
+
+Reflections: I treat "Approver" = "Manager", so only have two lanes.
+
 ## 6. Wrap Up
+
+- A **BPMN participant** is an entity (person, team, organization, or system) that controls or is responsible for a process or part of a process.
+- **Pools** and **lanes** are the BPMN elements used to define and visualize participants and their responsibilities in a diagram.
+- A **pool** equals one process and acts as the orchestration boundary (sequence flows cannot cross pool boundaries).
+- **Lanes** inside a pool clarify responsibility for tasks but can make diagrams more complex; they’re most useful in strategic, high-level overviews or processes focused on human workflow
+- A **strategic process model** is high level, logically abstract, and is not meant to be executed.
+- An **operational process model** is low level, logically concrete, and focuses on automation.
 
 ---
 
