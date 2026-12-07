@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise Process Ontology Studio v4.0</title>
+  <title>Enterprise Process Ontology Studio v4.1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -173,7 +173,7 @@
           <path d="M8.3 10.8L15.7 7.2M8.3 13.2L15.7 16.8" />
         </svg>
       </div>
-      <span class="font-semibold text-sm tracking-tight truncate">Enterprise Process Ontology Studio v4.0</span>
+      <span class="font-semibold text-sm tracking-tight truncate">Enterprise Process Ontology Studio v4.1</span>
       <span id="project-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs studio-subtle border truncate max-w-[230px]">
         <span id="dirty-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
         <span id="project-title-label" class="truncate">Global_Enterprise_Process_Architecture</span>
@@ -237,7 +237,8 @@
 
   <div id="export-menu-popover" class="dropdown-menu hidden">
     <div class="dropdown-section-label">Project Level</div>
-    <button type="button" class="dropdown-item" data-export-action="owl"><span>Export OWL (.rdf)</span></button>
+    <button type="button" class="dropdown-item" data-export-action="owl"><span>Export OWL (.rdf)</span><span class="text-[10px] text-slate-400">RDF/XML</span></button>
+    <button type="button" class="dropdown-item" data-export-action="ttl"><span>Export Turtle (.ttl)</span><span class="text-[10px] text-slate-400">TTL</span></button>
     <button type="button" class="dropdown-item" data-export-action="inspect-rdf"><span>Inspect RDF</span></button>
     <div class="dropdown-divider"></div>
     <div class="dropdown-section-label">Diagram Level</div>
@@ -363,7 +364,7 @@
         </div>
 
         <div id="no-element-selected-msg" class="p-3 rounded-lg border border-dashed studio-subtle text-xs text-slate-500">
-          Select a BPMN node or sequence flow on the canvas or in Active Diagram Elements to edit its label, IRI scope, and ontology bindings.
+          Select a BPMN node, participant (pool/lane), or sequence flow on the canvas or in Active Diagram Elements to edit its label, IRI scope, and ontology bindings.
         </div>
 
         <div id="element-inspector-fields" class="space-y-3 hidden">
@@ -395,6 +396,12 @@
               </label>
             </div>
             <div id="el-computed-iri-preview" class="mt-1.5 p-2 rounded-md studio-subtle border text-[11px] font-mono break-all text-slate-600 dark:text-slate-300"></div>
+          </div>
+
+          <!-- Participant / Resource Assignment Relations (Pool -> Lane, Pool/Lane isAssignedTo -> Element) -->
+          <div id="el-semantic-relations-box" class="space-y-1.5 hidden">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Participant &amp; Resource Object Properties</label>
+            <div id="el-semantic-relations-list" class="p-2 rounded-lg border studio-subtle text-[11px] space-y-1"></div>
           </div>
 
           <div>
@@ -431,7 +438,13 @@
   <div id="rdf-modal" class="fixed inset-0 z-50 bg-slate-950/60 hidden items-center justify-center p-4">
     <div class="studio-surface border rounded-xl w-full max-w-3xl max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b studio-surface flex items-center justify-between">
-        <span class="font-semibold text-sm">Generated OWL / RDF Ontology Preview</span>
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-sm">Generated OWL / RDF Ontology Preview</span>
+          <div class="inline-flex rounded-md border studio-subtle p-0.5 text-[11px]">
+            <button id="rdf-preview-xml-tab" type="button" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 font-semibold">RDF/XML (.rdf)</button>
+            <button id="rdf-preview-ttl-tab" type="button" class="px-2 py-0.5 rounded text-slate-500">Turtle (.ttl)</button>
+          </div>
+        </div>
         <div class="flex items-center gap-2">
           <button id="copy-rdf-btn" type="button" class="px-2.5 py-1 rounded-md border text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Copy RDF</button>
           <button id="close-rdf-modal-btn" type="button" class="px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-medium">Close</button>
@@ -631,9 +644,11 @@
       let isImportingXml = false;
       let clipboardPayload = null;
       let draggedOntologyEntry = null;
+      let rdfPreviewFormat = 'rdf';
       const undoStacks = {};
       const redoStacks = {};
       const replacedShapeLineage = {};
+
       function showToast(message) {
         const el = document.getElementById('toast-banner');
         if (!el) return;
@@ -660,8 +675,13 @@
           .replace(/^_+|_+$/g, '');
       }
 
-      function stripKnownPrefixes(name) {
-        return String(name || '').replace(/^(Global_|Regional_|Process_)+/i, '');
+      function escapeXml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
       }
 
       function stripProcessAndTypePrefixes(name, diag) {
@@ -677,7 +697,7 @@
           }
         }
         cleaned = cleaned.replace(/^(New_Process_\d+|New Process \d+|Global_Order_to_Cash_O2C|Regional_Tax_Invoicing)[_\s-]+/i, '');
-        cleaned = cleaned.replace(/^(StartEvent|EndEvent|IntermediateThrowEvent|IntermediateCatchEvent|Task|UserTask|ServiceTask|BusinessRuleTask|ExclusiveGateway|ParallelGateway|InclusiveGateway|SequenceFlow|Activity|Event|Gateway|Flow)[_\s-]+/i, '');
+        cleaned = cleaned.replace(/^(StartEvent|EndEvent|IntermediateThrowEvent|IntermediateCatchEvent|Task|UserTask|ServiceTask|BusinessRuleTask|ExclusiveGateway|ParallelGateway|InclusiveGateway|SequenceFlow|Participant|Lane|Pool|Activity|Event|Gateway|Flow)[_\s-]+/i, '');
         return cleaned.trim() || String(name || '').trim();
       }
 
@@ -685,12 +705,8 @@
         return projectState.diagrams.find(d => d.id === activeDiagramId) || projectState.diagrams[0];
       }
 
-      function getGroupById(groupId) {
-        return projectState.groups.find(g => g.id === groupId) || projectState.groups[0];
-      }
-
       function isGeneratedIdLabel(label) {
-        return /^(StartEvent|EndEvent|IntermediateThrowEvent|IntermediateCatchEvent|Task|UserTask|ServiceTask|BusinessRuleTask|ExclusiveGateway|ParallelGateway|InclusiveGateway|SequenceFlow|Activity|Event|Gateway|Flow)_[A-Za-z0-9_]+$/i.test(String(label || '').trim());
+        return /^(StartEvent|EndEvent|IntermediateThrowEvent|IntermediateCatchEvent|Task|UserTask|ServiceTask|BusinessRuleTask|ExclusiveGateway|ParallelGateway|InclusiveGateway|SequenceFlow|Participant|Lane|Pool|Activity|Event|Gateway|Flow)_[A-Za-z0-9_]+$/i.test(String(label || '').trim());
       }
 
       function getCanonicalBaseElementName(diag, el, ann) {
@@ -758,6 +774,16 @@
         return projectState.ontology.annotations[key];
       }
 
+      function isParticipantOrLane(bpmnType) {
+        return bpmnType === 'bpmn:Participant' || bpmnType === 'bpmn:Lane';
+      }
+
+      function getParticipantRoleLabel(bpmnType) {
+        if (bpmnType === 'bpmn:Participant') return 'Pool';
+        if (bpmnType === 'bpmn:Lane') return 'Lane';
+        return (bpmnType || 'Element').replace(/^bpmn:/, '');
+      }
+
       function getDiagramElementsList() {
         if (!modeler) return [];
         try {
@@ -768,8 +794,7 @@
             el.id !== '__implicitroot' &&
             !el.labelTarget &&
             el.type !== 'bpmn:Process' &&
-            el.type !== 'bpmn:Collaboration' &&
-            el.type !== 'bpmn:Participant'
+            el.type !== 'bpmn:Collaboration'
           );
         } catch (err) {
           return [];
@@ -778,15 +803,21 @@
 
       function getOntologyCategory(bpmnType) {
         if (!bpmnType) return 'FlowNode';
+        if (bpmnType === 'bpmn:Participant' || bpmnType === 'bpmn:Lane') return 'Participant';
         if (bpmnType.includes('Event')) return 'Event';
         if (bpmnType.includes('Gateway')) return 'Gateway';
         if (bpmnType.includes('SequenceFlow')) return 'SequenceFlow';
         return 'FlowNode';
       }
 
-      // Render a compact BPMN element type icon/badge behind the Process/Global scope icon
       function getBpmnTypeBadgeHtml(bpmnType) {
         const t = String(bpmnType || '');
+        if (t === 'bpmn:Participant') {
+          return `<span title="Participant (Pool)" class="inline-flex items-center justify-center w-4 h-4 rounded border border-teal-600 dark:border-teal-400 text-[9px] font-bold leading-none text-teal-700 dark:text-teal-300 shrink-0">▭</span>`;
+        }
+        if (t === 'bpmn:Lane') {
+          return `<span title="Participant (Lane)" class="inline-flex items-center justify-center w-4 h-4 rounded border border-dashed border-cyan-600 dark:border-cyan-400 text-[9px] font-bold leading-none text-cyan-700 dark:text-cyan-300 shrink-0">≡</span>`;
+        }
         if (t.includes('EndEvent')) {
           return `<span title="End Event" class="inline-flex items-center justify-center w-4 h-4 rounded-full border-2 border-rose-600 dark:border-rose-400 text-[9px] font-bold leading-none shrink-0">■</span>`;
         }
@@ -814,14 +845,104 @@
         return `<span title="${t.replace(/^bpmn:/, '') || 'Task'}" class="inline-flex items-center justify-center w-4 h-4 rounded border border-slate-400/70 text-[10px] font-semibold leading-none shrink-0">▢</span>`;
       }
 
-      function parseDiagramElementsFromXml(xmlString) {
-        if (!xmlString || typeof DOMParser === 'undefined') return [];
+      function computeParticipantRelationsFromLiveDiagram(diag) {
+        const relations = {
+          poolIncludesLanes: {},
+          laneParentPool: {},
+          elementAssignedTo: {},
+          participantAssigns: {}
+        };
+        if (!modeler || !diag) return relations;
+        const els = getDiagramElementsList();
+        const pools = els.filter(el => el.type === 'bpmn:Participant');
+        const lanes = els.filter(el => el.type === 'bpmn:Lane');
+        const workNodes = els.filter(el =>
+          el.type !== 'bpmn:Participant' &&
+          el.type !== 'bpmn:Lane' &&
+          el.type !== 'bpmn:SequenceFlow'
+        );
+
+        pools.forEach(pool => {
+          relations.poolIncludesLanes[pool.id] = [];
+          const childLanes = lanes.filter(lane => {
+            if (lane.parent && lane.parent.id === pool.id) return true;
+            const lx = (lane.x || 0) + (lane.width || 0) / 2;
+            const ly = (lane.y || 0) + (lane.height || 0) / 2;
+            return (
+              lx >= (pool.x || 0) &&
+              lx <= (pool.x || 0) + (pool.width || 0) &&
+              ly >= (pool.y || 0) &&
+              ly <= (pool.y || 0) + (pool.height || 0)
+            );
+          });
+          childLanes.forEach(lane => {
+            relations.poolIncludesLanes[pool.id].push(lane.id);
+            relations.laneParentPool[lane.id] = pool.id;
+          });
+        });
+
+        workNodes.forEach(node => {
+          const cx = (node.x || 0) + (node.width || 0) / 2;
+          const cy = (node.y || 0) + (node.height || 0) / 2;
+
+          let matchedLane = null;
+          if (node.parent && node.parent.type === 'bpmn:Lane') {
+            matchedLane = node.parent;
+          } else {
+            matchedLane = lanes.find(lane =>
+              cx >= (lane.x || 0) &&
+              cx <= (lane.x || 0) + (lane.width || 0) &&
+              cy >= (lane.y || 0) &&
+              cy <= (lane.y || 0) + (lane.height || 0)
+            ) || null;
+          }
+
+          if (matchedLane) {
+            relations.elementAssignedTo[node.id] = matchedLane.id;
+            relations.participantAssigns[matchedLane.id] = relations.participantAssigns[matchedLane.id] || [];
+            relations.participantAssigns[matchedLane.id].push(node.id);
+            return;
+          }
+
+          let matchedPool = null;
+          if (node.parent && node.parent.type === 'bpmn:Participant') {
+            matchedPool = node.parent;
+          } else {
+            matchedPool = pools.find(pool =>
+              cx >= (pool.x || 0) &&
+              cx <= (pool.x || 0) + (pool.width || 0) &&
+              cy >= (pool.y || 0) &&
+              cy <= (pool.y || 0) + (pool.height || 0)
+            ) || null;
+          }
+
+          if (matchedPool) {
+            const poolLanes = relations.poolIncludesLanes[matchedPool.id] || [];
+            if (poolLanes.length === 0) {
+              relations.elementAssignedTo[node.id] = matchedPool.id;
+              relations.participantAssigns[matchedPool.id] = relations.participantAssigns[matchedPool.id] || [];
+              relations.participantAssigns[matchedPool.id].push(node.id);
+            }
+          }
+        });
+
+        return relations;
+      }
+
+      function parseDiagramModelFromXml(xmlString) {
+        const parsed = {
+          elements: [],
+          poolIncludesLanes: {},
+          elementAssignedTo: {}
+        };
+        if (!xmlString || typeof DOMParser === 'undefined') return parsed;
         try {
           const parser = new DOMParser();
           const doc = parser.parseFromString(xmlString, 'text/xml');
           const allNodes = Array.from(doc.getElementsByTagName('*'));
-          const results = [];
           const knownBpmnTypes = {
+            participant: 'bpmn:Participant',
+            lane: 'bpmn:Lane',
             startEvent: 'bpmn:StartEvent',
             endEvent: 'bpmn:EndEvent',
             intermediateThrowEvent: 'bpmn:IntermediateThrowEvent',
@@ -846,23 +967,72 @@
             dataObjectReference: 'bpmn:DataObjectReference',
             dataStoreReference: 'bpmn:DataStoreReference'
           };
+
+          const processToPool = {};
+
           allNodes.forEach(node => {
             const local = node.localName || '';
             const id = node.getAttribute('id');
             if (!id || id === '__implicitroot' || local.startsWith('BPMN')) return;
             const bpmnType = knownBpmnTypes[local] || null;
-            if (bpmnType) {
-              results.push({
-                id,
-                bpmnType,
-                name: node.getAttribute('name') || ''
-              });
+            if (!bpmnType) return;
+
+            const item = {
+              id,
+              bpmnType,
+              name: node.getAttribute('name') || '',
+              sourceRef: node.getAttribute('sourceRef') || '',
+              targetRef: node.getAttribute('targetRef') || '',
+              processRef: node.getAttribute('processRef') || ''
+            };
+            parsed.elements.push(item);
+
+            if (local === 'participant' && item.processRef) {
+              processToPool[item.processRef] = id;
+              parsed.poolIncludesLanes[id] = [];
             }
           });
-          return results;
+
+          allNodes.forEach(node => {
+            const local = node.localName || '';
+            if (local === 'process') {
+              const procId = node.getAttribute('id') || '';
+              const poolId = processToPool[procId];
+              const laneNodes = Array.from(node.getElementsByTagName('*')).filter(n => n.localName === 'lane');
+              if (poolId) {
+                parsed.poolIncludesLanes[poolId] = laneNodes.map(l => l.getAttribute('id')).filter(Boolean);
+              }
+              if (laneNodes.length > 0) {
+                laneNodes.forEach(laneNode => {
+                  const laneId = laneNode.getAttribute('id');
+                  const refs = Array.from(laneNode.getElementsByTagName('*')).filter(n => n.localName === 'flowNodeRef');
+                  refs.forEach(ref => {
+                    const targetNodeId = (ref.textContent || '').trim();
+                    if (laneId && targetNodeId) {
+                      parsed.elementAssignedTo[targetNodeId] = laneId;
+                    }
+                  });
+                });
+              } else if (poolId) {
+                Array.from(node.children).forEach(child => {
+                  const cLocal = child.localName || '';
+                  const cId = child.getAttribute('id');
+                  if (cId && knownBpmnTypes[cLocal] && cLocal !== 'sequenceFlow' && cLocal !== 'lane') {
+                    parsed.elementAssignedTo[cId] = poolId;
+                  }
+                });
+              }
+            }
+          });
+
+          return parsed;
         } catch (err) {
-          return [];
+          return parsed;
         }
+      }
+
+      function parseDiagramElementsFromXml(xmlString) {
+        return parseDiagramModelFromXml(xmlString).elements;
       }
 
       function synchronizeElementReusabilityScopes(persist = false) {
@@ -871,7 +1041,6 @@
         const els = getDiagramElementsList();
         const activeIds = new Set(els.map(el => el.id));
 
-        // Clean up any stale replaced-shape annotations whose ID no longer exists in active diagram elements
         Object.keys(replacedShapeLineage).forEach(oldKey => {
           if (!oldKey.startsWith(`${diag.id}::`)) return;
           const oldElId = oldKey.slice(`${diag.id}::`.length);
@@ -880,6 +1049,8 @@
           }
         });
 
+        const relations = computeParticipantRelationsFromLiveDiagram(diag);
+
         els.forEach(el => {
           const ann = getOrCreateAnnotation(diag.id, el.id);
           ann.bpmnType = el.type;
@@ -887,6 +1058,9 @@
           if (boName && !isGeneratedIdLabel(boName)) {
             ann.customLocalName = sanitizeLocalName(boName);
           }
+          ann.includesLanes = relations.poolIncludesLanes[el.id] || [];
+          ann.assignedParticipantId = relations.elementAssignedTo[el.id] || '';
+          ann.assignedElementIds = relations.participantAssigns[el.id] || [];
           ann.computedIri = computeElementIri(diag, el, ann);
         });
         if (persist) {
@@ -1381,7 +1555,9 @@
         }
 
         elements.forEach(el => {
-          const shortType = (el.type || 'Element').replace(/^bpmn:/, '');
+          const shortType = isParticipantOrLane(el.type)
+            ? `Participant:${getParticipantRoleLabel(el.type)}`
+            : (el.type || 'Element').replace(/^bpmn:/, '');
           const label = (el.businessObject && el.businessObject.name && String(el.businessObject.name).trim()) || el.id;
           const isSelected = !!(selectedElement && selectedElement.id === el.id);
 
@@ -1537,7 +1713,7 @@
         if (countEl) countEl.textContent = String(entries.length);
         container.innerHTML = '';
 
-        const categories = ['Event', 'Gateway', 'FlowNode', 'SequenceFlow'];
+        const categories = ['Participant', 'Event', 'Gateway', 'FlowNode', 'SequenceFlow'];
         categories.forEach(cat => {
           const items = entries.filter(item => item.category === cat);
           if (!items.length) return;
@@ -1564,7 +1740,10 @@
             left.className = 'truncate flex items-center gap-1';
             const scopeIcon = ent.annotation && ent.annotation.iriScope === 'global' ? '🌐' : '📌';
             const scopeTitle = ent.annotation && ent.annotation.iriScope === 'global' ? 'Global Scope' : 'Process Scope';
-            left.innerHTML = `<span title="${scopeTitle}" class="shrink-0">${scopeIcon}</span>${getBpmnTypeBadgeHtml(ent.bpmnType)}<span class="truncate">${ent.displayIndividual}</span>`;
+            const roleTag = isParticipantOrLane(ent.bpmnType)
+              ? `<span class="px-1 rounded text-[9px] font-semibold bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200 shrink-0">${getParticipantRoleLabel(ent.bpmnType)}</span>`
+              : '';
+            left.innerHTML = `<span title="${scopeTitle}" class="shrink-0">${scopeIcon}</span>${getBpmnTypeBadgeHtml(ent.bpmnType)}${roleTag}<span class="truncate">${ent.displayIndividual}</span>`;
             row.appendChild(left);
 
             if (ent.inActive) {
@@ -1623,6 +1802,8 @@
         const domainSelect = document.getElementById('el-domain-class-select');
         const iriPreview = document.getElementById('el-computed-iri-preview');
         const customPropsList = document.getElementById('custom-props-list');
+        const relBox = document.getElementById('el-semantic-relations-box');
+        const relList = document.getElementById('el-semantic-relations-list');
 
         const diag = getActiveDiagram();
         const liveEl = selectedElement && modeler
@@ -1643,7 +1824,11 @@
         const currentName = (liveEl.businessObject && liveEl.businessObject.name) || '';
 
         if (idInput) idInput.value = liveEl.id;
-        if (coreClassInput) coreClassInput.value = liveEl.type || 'bpmn:FlowNode';
+        if (coreClassInput) {
+          coreClassInput.value = isParticipantOrLane(liveEl.type)
+            ? `bpmn:Participant (${getParticipantRoleLabel(liveEl.type)})`
+            : (liveEl.type || 'bpmn:FlowNode');
+        }
         if (labelInput && document.activeElement !== labelInput) {
           labelInput.value = currentName;
         }
@@ -1669,6 +1854,39 @@
 
         if (iriPreview) {
           iriPreview.textContent = computeElementIri(diag, liveEl, ann);
+        }
+
+        if (relBox && relList) {
+          const relLines = [];
+          const registry = modeler.get('elementRegistry');
+          if (liveEl.type === 'bpmn:Participant' && Array.isArray(ann.includesLanes) && ann.includesLanes.length) {
+            ann.includesLanes.forEach(laneId => {
+              const lEl = registry.get(laneId);
+              const lName = (lEl && lEl.businessObject && lEl.businessObject.name) || laneId;
+              relLines.push(`<div><span class="font-mono text-teal-600 dark:text-teal-400">ex:includesLane</span> → <span class="font-semibold">${escapeXml(lName)}</span></div>`);
+            });
+          }
+          if (isParticipantOrLane(liveEl.type) && Array.isArray(ann.assignedElementIds) && ann.assignedElementIds.length) {
+            ann.assignedElementIds.forEach(targetId => {
+              const tEl = registry.get(targetId);
+              const tName = (tEl && tEl.businessObject && tEl.businessObject.name) || targetId;
+              relLines.push(`<div><span class="font-mono text-blue-600 dark:text-blue-400">ex:isAssignedTo</span> → <span class="font-semibold">${escapeXml(tName)}</span></div>`);
+            });
+          }
+          if (!isParticipantOrLane(liveEl.type) && ann.assignedParticipantId) {
+            const pEl = registry.get(ann.assignedParticipantId);
+            const pName = (pEl && pEl.businessObject && pEl.businessObject.name) || ann.assignedParticipantId;
+            const pRole = pEl ? getParticipantRoleLabel(pEl.type) : 'Participant';
+            relLines.push(`<div><span class="font-semibold">${escapeXml(pName)}</span> (${pRole}) <span class="font-mono text-blue-600 dark:text-blue-400">ex:isAssignedTo</span> → this element</div>`);
+          }
+
+          if (relLines.length) {
+            relBox.classList.remove('hidden');
+            relList.innerHTML = relLines.join('');
+          } else {
+            relBox.classList.add('hidden');
+            relList.innerHTML = '';
+          }
         }
 
         if (customPropsList) {
@@ -1809,19 +2027,344 @@
         renderOntologyClassesPanel();
       }
 
+      // Normalize ontology base IRI so ontology header IRI never appends project fragment names
+      function getNormalizedOntologyBaseIri() {
+        const raw = String(projectState.baseIri || 'http://ea-playground.org/ontology/enterprise-process#').trim();
+        const withoutFragment = raw.split('#')[0];
+        const cleanBase = withoutFragment.endsWith('/') ? withoutFragment : `${withoutFragment}#`;
+        return cleanBase;
+      }
+
+      function collectStructuredOntologyGraph() {
+        const baseIri = getNormalizedOntologyBaseIri();
+        const ontologyDocumentIri = baseIri.replace(/#$/, '');
+        const activeDiag = getActiveDiagram();
+        const activeEls = getDiagramElementsList();
+        const activeLiveRelations = computeParticipantRelationsFromLiveDiagram(activeDiag);
+
+        const individualsMap = new Map();
+        const processRecords = [];
+
+        projectState.diagrams.forEach(d => {
+          const isCurrent = !!(activeDiag && d.id === activeDiag.id);
+          const procLocal = sanitizeLocalName(d.name) || d.id;
+          const procIri = `${baseIri}Process_${procLocal}`;
+          const grp = projectState.groups.find(g => g.id === d.groupId);
+
+          let elements = [];
+          let poolIncludesLanes = {};
+          let elementAssignedTo = {};
+
+          if (isCurrent) {
+            elements = activeEls.map(el => ({
+              id: el.id,
+              bpmnType: el.type,
+              name: (el.businessObject && el.businessObject.name) || '',
+              sourceRef: (el.businessObject && el.businessObject.sourceRef && el.businessObject.sourceRef.id) || '',
+              targetRef: (el.businessObject && el.businessObject.targetRef && el.businessObject.targetRef.id) || ''
+            }));
+            poolIncludesLanes = activeLiveRelations.poolIncludesLanes;
+            elementAssignedTo = activeLiveRelations.elementAssignedTo;
+          } else {
+            const parsed = parseDiagramModelFromXml(d.xml);
+            elements = parsed.elements;
+            poolIncludesLanes = parsed.poolIncludesLanes;
+            elementAssignedTo = parsed.elementAssignedTo;
+          }
+
+          const elementIdToIri = {};
+          const procElementIris = [];
+
+          elements.forEach(item => {
+            if (!item.id || item.id === '__implicitroot') return;
+            const ann = getOrCreateAnnotation(d.id, item.id);
+            const syntheticEl = { id: item.id, type: item.bpmnType, businessObject: { name: item.name } };
+            const rawIri = computeElementIri(d, syntheticEl, ann);
+            const localPart = rawIri.includes('#') ? rawIri.split('#').pop() : rawIri.split('/').pop();
+            const iri = `${baseIri}${localPart}`;
+            const baseName = getCanonicalBaseElementName(d, syntheticEl, ann);
+            elementIdToIri[item.id] = iri;
+            procElementIris.push(iri);
+
+            const specificClass = (item.bpmnType || 'bpmn:FlowNode').replace(/^bpmn:/, '');
+            const parentCategory = getOntologyCategory(item.bpmnType);
+            const types = new Set([specificClass, parentCategory]);
+            if (item.bpmnType === 'bpmn:Participant') types.add('Pool');
+            if (item.bpmnType === 'bpmn:Lane') types.add('Lane');
+            if (ann.domainClassId) {
+              const domCls = projectState.ontology.classes.find(c => c.id === ann.domainClassId);
+              if (domCls) types.add(sanitizeLocalName(domCls.label) || domCls.id);
+            }
+
+            if (!individualsMap.has(iri)) {
+              individualsMap.set(iri, {
+                iri,
+                label: (item.name && item.name.trim()) || baseName.replace(/_/g, ' '),
+                comment: ann.comment || '',
+                types: Array.from(types),
+                includesLaneIris: [],
+                isAssignedToIris: [],
+                sourceRefIri: '',
+                targetRefIri: '',
+                customProps: Array.isArray(ann.customProps) ? ann.customProps.filter(p => p && p.key) : []
+              });
+            } else {
+              const existing = individualsMap.get(iri);
+              types.forEach(t => { if (!existing.types.includes(t)) existing.types.push(t); });
+              if (!existing.comment && ann.comment) existing.comment = ann.comment;
+            }
+          });
+
+          elements.forEach(item => {
+            if (item.bpmnType !== 'bpmn:SequenceFlow') return;
+            const flowIri = elementIdToIri[item.id];
+            const ind = flowIri && individualsMap.get(flowIri);
+            if (!ind) return;
+            if (item.sourceRef && elementIdToIri[item.sourceRef]) ind.sourceRefIri = elementIdToIri[item.sourceRef];
+            if (item.targetRef && elementIdToIri[item.targetRef]) ind.targetRefIri = elementIdToIri[item.targetRef];
+          });
+
+          Object.entries(poolIncludesLanes).forEach(([poolId, laneIds]) => {
+            const poolIri = elementIdToIri[poolId];
+            const poolInd = poolIri && individualsMap.get(poolIri);
+            if (!poolInd) return;
+            (laneIds || []).forEach(laneId => {
+              const laneIri = elementIdToIri[laneId];
+              if (laneIri && !poolInd.includesLaneIris.includes(laneIri)) {
+                poolInd.includesLaneIris.push(laneIri);
+              }
+            });
+          });
+
+          Object.entries(elementAssignedTo).forEach(([elId, participantId]) => {
+            const partIri = elementIdToIri[participantId];
+            const elIri = elementIdToIri[elId];
+            const partInd = partIri && individualsMap.get(partIri);
+            if (partInd && elIri && !partInd.isAssignedToIris.includes(elIri)) {
+              partInd.isAssignedToIris.push(elIri);
+            }
+          });
+
+          processRecords.push({
+            iri: procIri,
+            label: d.name,
+            groupLabel: grp ? grp.name : '',
+            elementIris: procElementIris
+          });
+        });
+
+        const projectLocal = sanitizeLocalName(projectState.projectName) || 'Project';
+        return {
+          baseIri,
+          ontologyDocumentIri,
+          projectIndividualIri: `${baseIri}${projectLocal}`,
+          projectName: projectState.projectName,
+          processes: processRecords,
+          individuals: Array.from(individualsMap.values())
+        };
+      }
+
+      function generateRdfXml() {
+        const graph = collectStructuredOntologyGraph();
+        const lines = [
+          `<?xml version="1.0" encoding="UTF-8"?>`,
+          `<rdf:RDF xmlns="${escapeXml(graph.baseIri)}"`,
+          `     xml:base="${escapeXml(graph.ontologyDocumentIri)}"`,
+          `     xmlns:owl="http://www.w3.org/2002/07/owl#"`,
+          `     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"`,
+          `     xmlns:xml="http://www.w3.org/XML/1998/namespace"`,
+          `     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"`,
+          `     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"`,
+          `     xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL#">`,
+          ``,
+          `    <owl:Ontology rdf:about="${escapeXml(graph.ontologyDocumentIri)}">`,
+          `        <rdfs:label>${escapeXml(graph.projectName)}</rdfs:label>`,
+          `        <rdfs:comment>Generated by Enterprise Process Ontology Studio v4.1</rdfs:comment>`,
+          `    </owl:Ontology>`,
+          ``,
+          `    <!-- Object Properties -->`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}hasProcess">`,
+          `        <rdfs:label>hasProcess</rdfs:label>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}Project"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}Process"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}hasElement">`,
+          `        <rdfs:label>hasElement</rdfs:label>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}Process"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}includesLane">`,
+          `        <rdfs:label>includesLane</rdfs:label>`,
+          `        <rdfs:comment>Relates a BPMN Pool Participant to a nested Lane Participant.</rdfs:comment>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}Pool"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}Lane"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}isAssignedTo">`,
+          `        <rdfs:label>isAssignedTo</rdfs:label>`,
+          `        <rdfs:comment>Assigns a Pool or Lane Participant as the responsible resource for a BPMN element.</rdfs:comment>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}Participant"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}sourceRef">`,
+          `        <rdfs:label>sourceRef</rdfs:label>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}SequenceFlow"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}FlowNode"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}targetRef">`,
+          `        <rdfs:label>targetRef</rdfs:label>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}SequenceFlow"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}FlowNode"/>`,
+          `    </owl:ObjectProperty>`,
+          ``,
+          `    <!-- Core BPMN-OWL Class Hierarchy -->`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Project"><rdfs:label>Project</rdfs:label></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Process"><rdfs:label>Process</rdfs:label></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}BPMNElement"><rdfs:label>BPMNElement</rdfs:label></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Participant">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `        <rdfs:label>Participant</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Pool">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Participant"/>`,
+          `        <rdfs:label>Pool</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Lane">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Participant"/>`,
+          `        <rdfs:label>Lane</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Event">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `        <rdfs:label>Event</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}StartEvent"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Event"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}EndEvent"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Event"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}IntermediateCatchEvent"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Event"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}IntermediateThrowEvent"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Event"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}BoundaryEvent"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Event"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Gateway">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `        <rdfs:label>Gateway</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}ExclusiveGateway"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Gateway"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}ParallelGateway"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Gateway"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}InclusiveGateway"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Gateway"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}FlowNode">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `        <rdfs:label>FlowNode</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Task"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}FlowNode"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}UserTask"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Task"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}ServiceTask"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Task"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}BusinessRuleTask"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Task"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}ScriptTask"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Task"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}ManualTask"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Task"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}SequenceFlow">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `        <rdfs:label>SequenceFlow</rdfs:label>`,
+          `    </owl:Class>`,
+          ``,
+          `    <!-- User-Defined Domain Ontology Classes -->`
+        ];
+
+        projectState.ontology.classes.forEach(cls => {
+          const local = sanitizeLocalName(cls.label) || cls.id;
+          lines.push(`    <owl:Class rdf:about="${escapeXml(graph.baseIri)}${escapeXml(local)}">`);
+          lines.push(`        <rdfs:label>${escapeXml(cls.label)}</rdfs:label>`);
+          if (cls.description) {
+            lines.push(`        <rdfs:comment>${escapeXml(cls.description)}</rdfs:comment>`);
+          }
+          lines.push(`    </owl:Class>`);
+        });
+
+        lines.push(``);
+        lines.push(`    <!-- Project & Process Individuals -->`);
+        lines.push(`    <owl:NamedIndividual rdf:about="${escapeXml(graph.projectIndividualIri)}">`);
+        lines.push(`        <rdf:type rdf:resource="${escapeXml(graph.baseIri)}Project"/>`);
+        lines.push(`        <rdfs:label>${escapeXml(graph.projectName)}</rdfs:label>`);
+        graph.processes.forEach(proc => {
+          lines.push(`        <hasProcess rdf:resource="${escapeXml(proc.iri)}"/>`);
+        });
+        lines.push(`    </owl:NamedIndividual>`);
+
+        graph.processes.forEach(proc => {
+          lines.push(`    <owl:NamedIndividual rdf:about="${escapeXml(proc.iri)}">`);
+          lines.push(`        <rdf:type rdf:resource="${escapeXml(graph.baseIri)}Process"/>`);
+          lines.push(`        <rdfs:label>${escapeXml(proc.label)}</rdfs:label>`);
+          if (proc.groupLabel) {
+            lines.push(`        <rdfs:comment>Group: ${escapeXml(proc.groupLabel)}</rdfs:comment>`);
+          }
+          proc.elementIris.forEach(elIri => {
+            lines.push(`        <hasElement rdf:resource="${escapeXml(elIri)}"/>`);
+          });
+          lines.push(`    </owl:NamedIndividual>`);
+        });
+
+        lines.push(``);
+        lines.push(`    <!-- BPMN Element & Participant Individuals -->`);
+        graph.individuals.forEach(ind => {
+          lines.push(`    <owl:NamedIndividual rdf:about="${escapeXml(ind.iri)}">`);
+          ind.types.forEach(t => {
+            lines.push(`        <rdf:type rdf:resource="${escapeXml(graph.baseIri)}${escapeXml(t)}"/>`);
+          });
+          if (ind.label) {
+            lines.push(`        <rdfs:label>${escapeXml(ind.label)}</rdfs:label>`);
+          }
+          if (ind.comment) {
+            lines.push(`        <rdfs:comment>${escapeXml(ind.comment)}</rdfs:comment>`);
+          }
+          if (ind.sourceRefIri) {
+            lines.push(`        <sourceRef rdf:resource="${escapeXml(ind.sourceRefIri)}"/>`);
+          }
+          if (ind.targetRefIri) {
+            lines.push(`        <targetRef rdf:resource="${escapeXml(ind.targetRefIri)}"/>`);
+          }
+          ind.includesLaneIris.forEach(laneIri => {
+            lines.push(`        <includesLane rdf:resource="${escapeXml(laneIri)}"/>`);
+          });
+          ind.isAssignedToIris.forEach(targetIri => {
+            lines.push(`        <isAssignedTo rdf:resource="${escapeXml(targetIri)}"/>`);
+          });
+          ind.customProps.forEach(prop => {
+            const pKey = sanitizeLocalName(prop.key);
+            if (!pKey) return;
+            lines.push(`        <${pKey}>${escapeXml(prop.value || '')}</${pKey}>`);
+          });
+          lines.push(`    </owl:NamedIndividual>`);
+        });
+
+        lines.push(`</rdf:RDF>`);
+        return lines.join('\n');
+      }
+
       function generateRdfTurtle() {
-        const baseIri = projectState.baseIri.endsWith('#') || projectState.baseIri.endsWith('/')
-          ? projectState.baseIri
-          : `${projectState.baseIri}#`;
+        const graph = collectStructuredOntologyGraph();
         const lines = [
           `@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .`,
           `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .`,
           `@prefix owl: <http://www.w3.org/2002/07/owl#> .`,
           `@prefix bpmn: <http://www.omg.org/spec/BPMN/20100524/MODEL#> .`,
-          `@prefix ex: <${baseIri}> .`,
+          `@prefix ex: <${graph.baseIri}> .`,
           ``,
-          `ex:${sanitizeLocalName(projectState.projectName) || 'Project'} a owl:Ontology ;`,
-          `  rdfs:label "${String(projectState.projectName || '').replace(/"/g, '\\"')}" .`,
+          `<${graph.ontologyDocumentIri}> a owl:Ontology ;`,
+          `  rdfs:label "${String(graph.projectName || '').replace(/"/g, '\\"')}" .`,
+          ``,
+          `ex:hasProcess a owl:ObjectProperty ; rdfs:domain ex:Project ; rdfs:range ex:Process .`,
+          `ex:hasElement a owl:ObjectProperty ; rdfs:domain ex:Process ; rdfs:range ex:BPMNElement .`,
+          `ex:includesLane a owl:ObjectProperty ; rdfs:domain ex:Pool ; rdfs:range ex:Lane .`,
+          `ex:isAssignedTo a owl:ObjectProperty ; rdfs:domain ex:Participant ; rdfs:range ex:BPMNElement .`,
+          `ex:sourceRef a owl:ObjectProperty ; rdfs:domain ex:SequenceFlow ; rdfs:range ex:FlowNode .`,
+          `ex:targetRef a owl:ObjectProperty ; rdfs:domain ex:SequenceFlow ; rdfs:range ex:FlowNode .`,
+          ``,
+          `ex:Project a owl:Class .`,
+          `ex:Process a owl:Class .`,
+          `ex:BPMNElement a owl:Class .`,
+          `ex:Participant a owl:Class ; rdfs:subClassOf ex:BPMNElement .`,
+          `ex:Pool a owl:Class ; rdfs:subClassOf ex:Participant .`,
+          `ex:Lane a owl:Class ; rdfs:subClassOf ex:Participant .`,
+          `ex:Event a owl:Class ; rdfs:subClassOf ex:BPMNElement .`,
+          `ex:Gateway a owl:Class ; rdfs:subClassOf ex:BPMNElement .`,
+          `ex:FlowNode a owl:Class ; rdfs:subClassOf ex:BPMNElement .`,
+          `ex:SequenceFlow a owl:Class ; rdfs:subClassOf ex:BPMNElement .`,
           ``
         ];
 
@@ -1832,24 +2375,70 @@
           if (cls.description) {
             lines.push(`  rdfs:comment "${String(cls.description).replace(/"/g, '\\"')}" ;`);
           }
-          lines.push(`  .`), lines.push('');
+          lines.push(`  .`);
+          lines.push('');
         });
 
-        Object.entries(projectState.ontology.annotations).forEach(([key, ann]) => {
-          const [diagId, elId] = key.split('::');
-          const diag = projectState.diagrams.find(d => d.id === diagId);
-          const iri = computeElementIri(diag, { id: elId, type: ann.bpmnType, businessObject: { name: ann.customLocalName } }, ann);
-          lines.push(`<${iri}> a owl:NamedIndividual ;`);
-          if (ann.customLocalName) {
-            lines.push(`  rdfs:label "${String(ann.customLocalName).replace(/"/g, '\\"')}" ;`);
+        lines.push(`<${graph.projectIndividualIri}> a owl:NamedIndividual, ex:Project ;`);
+        lines.push(`  rdfs:label "${String(graph.projectName || '').replace(/"/g, '\\"')}" ;`);
+        graph.processes.forEach(proc => {
+          lines.push(`  ex:hasProcess <${proc.iri}> ;`);
+        });
+        lines.push(`  .`);
+        lines.push('');
+
+        graph.processes.forEach(proc => {
+          lines.push(`<${proc.iri}> a owl:NamedIndividual, ex:Process ;`);
+          lines.push(`  rdfs:label "${String(proc.label || '').replace(/"/g, '\\"')}" ;`);
+          proc.elementIris.forEach(elIri => {
+            lines.push(`  ex:hasElement <${elIri}> ;`);
+          });
+          lines.push(`  .`);
+          lines.push('');
+        });
+
+        graph.individuals.forEach(ind => {
+          const typeList = ['owl:NamedIndividual', ...ind.types.map(t => `ex:${t}`)].join(', ');
+          lines.push(`<${ind.iri}> a ${typeList} ;`);
+          if (ind.label) {
+            lines.push(`  rdfs:label "${String(ind.label).replace(/"/g, '\\"')}" ;`);
           }
-          if (ann.comment) {
-            lines.push(`  rdfs:comment "${String(ann.comment).replace(/"/g, '\\"')}" ;`);
+          if (ind.comment) {
+            lines.push(`  rdfs:comment "${String(ind.comment).replace(/"/g, '\\"')}" ;`);
           }
-          lines.push(`  .`), lines.push('');
+          if (ind.sourceRefIri) {
+            lines.push(`  ex:sourceRef <${ind.sourceRefIri}> ;`);
+          }
+          if (ind.targetRefIri) {
+            lines.push(`  ex:targetRef <${ind.targetRefIri}> ;`);
+          }
+          ind.includesLaneIris.forEach(laneIri => {
+            lines.push(`  ex:includesLane <${laneIri}> ;`);
+          });
+          ind.isAssignedToIris.forEach(targetIri => {
+            lines.push(`  ex:isAssignedTo <${targetIri}> ;`);
+          });
+          lines.push(`  .`);
+          lines.push('');
         });
 
         return lines.join('\n');
+      }
+
+      function updateRdfModalPreview() {
+        const content = document.getElementById('rdf-modal-content');
+        const xmlTab = document.getElementById('rdf-preview-xml-tab');
+        const ttlTab = document.getElementById('rdf-preview-ttl-tab');
+        if (!content) return;
+        if (rdfPreviewFormat === 'ttl') {
+          content.textContent = generateRdfTurtle();
+          if (ttlTab) ttlTab.className = 'px-2 py-0.5 rounded bg-white dark:bg-slate-900 font-semibold';
+          if (xmlTab) xmlTab.className = 'px-2 py-0.5 rounded text-slate-500';
+        } else {
+          content.textContent = generateRdfXml();
+          if (xmlTab) xmlTab.className = 'px-2 py-0.5 rounded bg-white dark:bg-slate-900 font-semibold';
+          if (ttlTab) ttlTab.className = 'px-2 py-0.5 rounded text-slate-500';
+        }
       }
 
       function setupMenusAndPopovers() {
@@ -1943,23 +2532,38 @@
             const act = btn.getAttribute('data-export-action');
             closeAllMenus();
             if (act === 'owl') {
-              const rdf = generateRdfTurtle();
-              const blob = new Blob([rdf], { type: 'text/turtle' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `${sanitizeLocalName(projectState.projectName) || 'ontology'}.ttl`;
-              a.click();
-              URL.revokeObjectURL(url);
-              showToast('Exported OWL / Turtle ontology');
+              syncActiveDiagramXml(() => {
+                const rdfXml = generateRdfXml();
+                const blob = new Blob([rdfXml], { type: 'application/rdf+xml;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${sanitizeLocalName(projectState.projectName) || 'ontology'}.rdf`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Exported OWL / RDF (.rdf)');
+              });
+            } else if (act === 'ttl') {
+              syncActiveDiagramXml(() => {
+                const ttl = generateRdfTurtle();
+                const blob = new Blob([ttl], { type: 'text/turtle;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${sanitizeLocalName(projectState.projectName) || 'ontology'}.ttl`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Exported Turtle (.ttl)');
+              });
             } else if (act === 'inspect-rdf') {
-              const modal = document.getElementById('rdf-modal');
-              const content = document.getElementById('rdf-modal-content');
-              if (content) content.textContent = generateRdfTurtle();
-              if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-              }
+              syncActiveDiagramXml(() => {
+                const modal = document.getElementById('rdf-modal');
+                updateRdfModalPreview();
+                if (modal) {
+                  modal.classList.remove('hidden');
+                  modal.classList.add('flex');
+                }
+              });
             } else if (act === 'svg' && modeler) {
               modeler.saveSVG((err, svg) => {
                 if (err || !svg) return;
@@ -2095,6 +2699,7 @@
         if (!popover || !catalog) return;
 
         const items = [
+          { type: 'bpmn:Participant', label: 'Participant (Pool)', icon: '▭' },
           { type: 'bpmn:StartEvent', label: 'Start Event', icon: '○' },
           { type: 'bpmn:EndEvent', label: 'End Event', icon: '◉' },
           { type: 'bpmn:Task', label: 'Task', icon: '▢' },
@@ -2121,13 +2726,15 @@
               const elementFactory = modeler.get('elementFactory');
               const modeling = modeler.get('modeling');
               const root = modeler.get('canvas').getRootElement();
-              const dims = item.type.includes('Event')
-                ? { width: 36, height: 36 }
-                : item.type.includes('Gateway')
-                  ? { width: 50, height: 50 }
-                  : { width: 110, height: 80 };
+              const dims = item.type === 'bpmn:Participant'
+                ? { width: 520, height: 220 }
+                : item.type.includes('Event')
+                  ? { width: 36, height: 36 }
+                  : item.type.includes('Gateway')
+                    ? { width: 50, height: 50 }
+                    : { width: 110, height: 80 };
               const shape = elementFactory.createShape({ type: item.type, width: dims.width, height: dims.height });
-              modeling.createShape(shape, { x: 320, y: 220 }, root);
+              modeling.createShape(shape, { x: 360, y: 220 }, root);
               selectedElement = shape;
               modeler.get('selection').select(shape);
               synchronizeElementReusabilityScopes(true);
@@ -2186,9 +2793,9 @@
         };
 
         if (modeler) {
-          const eventBus = modeler.get('eventBus');
-          eventBus.on('import.done', () => setTimeout(injectPaletteAndContextPadTriggers, 25));
-          eventBus.on('contextPad.open', () => setTimeout(injectPaletteAndContextPadTriggers, 20));
+          const eb = modeler.get('eventBus');
+          eb.on('import.done', () => setTimeout(injectPaletteAndContextPadTriggers, 25));
+          eb.on('contextPad.open', () => setTimeout(injectPaletteAndContextPadTriggers, 20));
           setTimeout(injectPaletteAndContextPadTriggers, 60);
         }
       }
@@ -2237,14 +2844,16 @@
             const dropX = (viewbox.x || 0) + (e.clientX - rect.left) / scale;
             const dropY = (viewbox.y || 0) + (e.clientY - rect.top) / scale;
 
-            const shapeType = payload.bpmnType && payload.bpmnType !== 'bpmn:SequenceFlow'
+            const shapeType = payload.bpmnType && payload.bpmnType !== 'bpmn:SequenceFlow' && payload.bpmnType !== 'bpmn:Lane'
               ? payload.bpmnType
-              : 'bpmn:Task';
-            const dims = shapeType.includes('Event')
-              ? { width: 36, height: 36 }
-              : shapeType.includes('Gateway')
-                ? { width: 50, height: 50 }
-                : { width: 110, height: 80 };
+              : (payload.bpmnType === 'bpmn:Lane' ? 'bpmn:Participant' : 'bpmn:Task');
+            const dims = shapeType === 'bpmn:Participant'
+              ? { width: 520, height: 220 }
+              : shapeType.includes('Event')
+                ? { width: 36, height: 36 }
+                : shapeType.includes('Gateway')
+                  ? { width: 50, height: 50 }
+                  : { width: 110, height: 80 };
 
             const diag = getActiveDiagram();
             const sourceDiag = projectState.diagrams.find(d => d.id === payload.diagramId) || diag;
@@ -2300,7 +2909,6 @@
             });
             projectState.ontology.annotations[`${diag.id}::${targetShape.id}`] = updatedAnn;
 
-            // Propagate the toggled Process/Global scope across linked annotations for this same element
             Object.entries(projectState.ontology.annotations).forEach(([k, ann]) => {
               if (!ann) return;
               const [, elId] = k.split('::');
@@ -2326,7 +2934,6 @@
           }
         });
 
-        // Delegate context pad trash icon clicks reliably
         canvasHost.addEventListener('pointerdown', (e) => {
           const pad = e.target.closest && e.target.closest('.djs-context-pad');
           if (!pad) return;
@@ -2530,6 +3137,16 @@
           const label = document.getElementById('theme-label');
           if (icon) icon.textContent = isDark ? '☀️' : '🌙';
           if (label) label.textContent = isDark ? 'Light' : 'Dark';
+        });
+
+        document.getElementById('rdf-preview-xml-tab')?.addEventListener('click', () => {
+          rdfPreviewFormat = 'rdf';
+          updateRdfModalPreview();
+        });
+
+        document.getElementById('rdf-preview-ttl-tab')?.addEventListener('click', () => {
+          rdfPreviewFormat = 'ttl';
+          updateRdfModalPreview();
         });
 
         document.getElementById('close-rdf-modal-btn')?.addEventListener('click', () => {
