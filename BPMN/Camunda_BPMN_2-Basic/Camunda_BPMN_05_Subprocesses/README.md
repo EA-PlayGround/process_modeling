@@ -77,6 +77,10 @@ BPMN file: [Invoice_Handling_Expanded.bpmn](./bpmn_file/Invoice_Handling_Expande
 
 ## 5.4 Boundary Events with Embedded Subprocesses
 
+Use a boundary event when you need the subprocess to react to a condition, delay, or exception without forcing that logic into the main path.
+
+Avoid it when you cannot explain what triggers the alternate path or why the reaction belongs at the subprocess boundary.
+
 ## Exercise 1
 
 ## Exercise 2
