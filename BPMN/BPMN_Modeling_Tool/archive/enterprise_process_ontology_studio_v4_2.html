@@ -1,0 +1,3828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Process Ontology Studio v4.2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" />
+  <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css" />
+  <style>
+    :root {
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-subtle: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+    }
+
+    html.dark {
+      --bg-app: #0b1120;
+      --bg-surface: #0f172a;
+      --bg-subtle: #1e293b;
+      --border-subtle: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .studio-surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+    }
+
+    .studio-subtle {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-subtle);
+    }
+
+    .tree-item-active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .process-shared-border {
+      border: 1.5px solid #d97706 !important;
+      background-color: rgba(245, 158, 11, 0.08);
+    }
+
+    html.dark .process-shared-border {
+      border-color: #fbbf24 !important;
+      background-color: rgba(251, 191, 36, 0.12);
+    }
+
+    .ontology-tree-active {
+      background-color: var(--accent-soft) !important;
+      color: var(--accent);
+      font-weight: 600;
+      border: 1.5px solid var(--accent) !important;
+      box-shadow: 0 0 0 1px var(--accent-soft);
+    }
+
+    .resize-splitter {
+      width: 5px;
+      cursor: col-resize;
+      background: transparent;
+      transition: background-color 0.15s ease;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .resize-splitter:hover,
+    .resize-splitter.active {
+      background-color: var(--accent);
+    }
+
+    /* Hide built-in bpmn.io footer watermark so custom side-by-side labels remain clean */
+    #canvas-host .bjs-powered-by {
+      display: none !important;
+    }
+
+    /* Dot grid canvas background */
+    #canvas-host {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background-image: radial-gradient(circle, rgba(148, 163, 184, 0.42) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      overflow: hidden;
+    }
+
+    .subprocess-toggle-btn {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid #2563eb;
+      background: #ffffff;
+      color: #2563eb;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+      user-select: none;
+    }
+
+    .subprocess-toggle-btn:hover {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    html.dark .subprocess-toggle-btn {
+      background: #0f172a;
+      color: #60a5fa;
+      border-color: #60a5fa;
+    }
+
+    html.dark .subprocess-toggle-btn:hover {
+      background: #3b82f6;
+      color: #ffffff;
+    }
+
+    .dropdown-menu {
+      position: fixed;
+      min-width: 215px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.5rem;
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.22);
+      z-index: 90;
+      padding: 0.35rem;
+    }
+
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      text-align: left;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.375rem;
+      font-size: 0.8125rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .dropdown-item:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .dropdown-section-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0.35rem 0.65rem 0.2rem;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background-color: var(--border-subtle);
+      margin: 0.3rem 0.25rem;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col select-none">
+  <!-- Top Header Bar -->
+  <header class="h-11 px-3 border-b studio-surface flex items-center justify-between gap-2 shrink-0 z-30">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm" title="Enterprise Process Ontology Studio">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="6" cy="12" r="2.5" />
+          <circle cx="18" cy="6" r="2.5" />
+          <circle cx="18" cy="18" r="2.5" />
+          <path d="M8.3 10.8L15.7 7.2M8.3 13.2L15.7 16.8" />
+        </svg>
+      </div>
+      <span class="font-semibold text-sm tracking-tight truncate">Enterprise Process Ontology Studio v4.2</span>
+      <span id="project-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs studio-subtle border truncate max-w-[230px]">
+        <span id="dirty-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="project-title-label" class="truncate">Global_Enterprise_Process_Architecture</span>
+      </span>
+
+      <!-- Top Menu Commands -->
+      <nav class="flex items-center gap-0.5 ml-1" aria-label="Primary Menus">
+        <button id="menu-file-btn" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1">
+          <span>File</span>
+          <span class="text-[10px] opacity-70">▾</span>
+        </button>
+        <button id="menu-edit-btn" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1">
+          <span>Edit</span>
+          <span class="text-[10px] opacity-70">▾</span>
+        </button>
+        <button id="menu-export-btn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1 shadow-sm">
+          <span>Export</span>
+          <span class="text-[10px] opacity-90">▾</span>
+        </button>
+        <button id="menu-view-btn" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1">
+          <span>View</span>
+          <span class="text-[10px] opacity-70">▾</span>
+        </button>
+        <button id="menu-help-btn" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1">
+          <span>Help</span>
+          <span class="text-[10px] opacity-70">▾</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="hidden md:flex items-center rounded-lg border studio-subtle p-0.5 text-xs">
+        <button id="view-mode-diagram" type="button" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 font-semibold shadow-xs">Diagram</button>
+        <button id="view-mode-ontology" type="button" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900 dark:hover:text-white">Ontology</button>
+        <button id="view-mode-split" type="button" class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900 dark:hover:text-white">Split</button>
+      </div>
+      <button id="theme-toggle-btn" type="button" class="px-2.5 py-1 rounded-lg border studio-surface text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Dropdown Menus -->
+  <div id="file-menu-popover" class="dropdown-menu hidden">
+    <button type="button" class="dropdown-item" data-file-action="new"><span>New Project</span><span class="text-[11px] text-slate-400">Reset</span></button>
+    <button type="button" class="dropdown-item" data-file-action="open"><span>Open .proj / .bpmn</span><span class="text-[11px] text-slate-400">Import</span></button>
+    <div class="dropdown-divider"></div>
+    <button type="button" class="dropdown-item" data-file-action="save"><span>Save Project (.proj)</span><span class="text-[11px] text-slate-400">JSON</span></button>
+    <button type="button" class="dropdown-item" data-file-action="save-as"><span>Save Project As...</span><span class="text-[11px] text-slate-400">Download</span></button>
+  </div>
+
+  <div id="edit-menu-popover" class="dropdown-menu hidden">
+    <button type="button" class="dropdown-item" data-edit-action="undo"><span>Undo</span><span class="text-[11px] text-slate-400">Ctrl+Z</span></button>
+    <button type="button" class="dropdown-item" data-edit-action="redo"><span>Redo</span><span class="text-[11px] text-slate-400">Ctrl+Y</span></button>
+    <div class="dropdown-divider"></div>
+    <button type="button" class="dropdown-item" data-edit-action="copy"><span>Copy</span><span class="text-[11px] text-slate-400">Ctrl+C</span></button>
+    <button type="button" class="dropdown-item" data-edit-action="cut"><span>Cut</span><span class="text-[11px] text-slate-400">Ctrl+X</span></button>
+    <button type="button" class="dropdown-item" data-edit-action="paste"><span>Paste</span><span class="text-[11px] text-slate-400">Ctrl+V</span></button>
+  </div>
+
+  <div id="export-menu-popover" class="dropdown-menu hidden">
+    <div class="dropdown-section-label">Project Level</div>
+    <button type="button" class="dropdown-item" data-export-action="owl"><span>Export OWL (.rdf)</span><span class="text-[10px] text-slate-400">RDF/XML</span></button>
+    <button type="button" class="dropdown-item" data-export-action="ttl"><span>Export Turtle (.ttl)</span><span class="text-[10px] text-slate-400">TTL</span></button>
+    <button type="button" class="dropdown-item" data-export-action="inspect-rdf"><span>Inspect RDF</span></button>
+    <div class="dropdown-divider"></div>
+    <div class="dropdown-section-label">Diagram Level</div>
+    <button type="button" class="dropdown-item" data-export-action="svg"><span>SVG</span></button>
+    <button type="button" class="dropdown-item" data-export-action="png"><span>PNG</span></button>
+  </div>
+
+  <div id="view-menu-popover" class="dropdown-menu hidden">
+    <button type="button" class="dropdown-item" data-view-action="fit"><span>Fit Canvas to View</span></button>
+    <button type="button" class="dropdown-item" data-view-action="zoom-in"><span>Zoom In (+)</span></button>
+    <button type="button" class="dropdown-item" data-view-action="zoom-out"><span>Zoom Out (-)</span></button>
+    <div class="dropdown-divider"></div>
+    <button type="button" class="dropdown-item" data-view-action="mode-diagram"><span>Diagram Focus</span></button>
+    <button type="button" class="dropdown-item" data-view-action="mode-split"><span>Split Inspector</span></button>
+  </div>
+
+  <div id="help-menu-popover" class="dropdown-menu hidden">
+    <a class="dropdown-item" href="https://bpmn.io" target="_blank" rel="noopener noreferrer"><span>Link to bpmn.io ↗</span></a>
+    <a class="dropdown-item" href="https://www.w3.org/OWL/" target="_blank" rel="noopener noreferrer"><span>Link to W3C OWL ↗</span></a>
+    <a class="dropdown-item" href="https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool" target="_blank" rel="noopener noreferrer"><span>About on GitHub ↗</span></a>
+  </div>
+
+  <!-- Add Anything Popover -->
+  <div id="add-anything-popover" class="dropdown-menu hidden w-64 max-h-80 overflow-y-auto custom-scrollbar">
+    <div class="dropdown-section-label">Add BPMN Element to Canvas</div>
+    <div id="add-anything-catalog" class="space-y-0.5"></div>
+  </div>
+
+  <!-- Link Target Called Process Popover -->
+  <div id="link-process-popover" class="dropdown-menu hidden w-72 max-h-80 overflow-y-auto custom-scrollbar">
+    <div class="dropdown-section-label">Link Call Activity to Process</div>
+    <div id="link-process-options" class="space-y-0.5"></div>
+  </div>
+
+  <!-- Main Workspace Area -->
+  <div class="flex-1 flex min-h-0 overflow-hidden">
+    <!-- Left Explorer Panel -->
+    <aside id="left-panel" style="width: 310px; min-width: 220px; max-width: 480px;" class="studio-surface border-r flex flex-col min-h-0 shrink-0">
+      <div class="p-3 border-b studio-surface flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">Model &amp; Project Explorer</span>
+        <div class="flex items-center gap-1.5">
+          <button id="add-group-btn" type="button" class="px-2.5 py-1 rounded-md border text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">+ Group</button>
+          <button id="add-diagram-btn" type="button" class="px-2.5 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium">+ Diagram</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-4">
+        <!-- Project Umbrella -->
+        <section class="space-y-2">
+          <div class="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">Project Umbrella (BPMN:PROJECT)</div>
+          <input id="project-name-input" type="text" class="w-full px-2.5 py-1.5 rounded-lg border text-xs studio-surface" placeholder="Project Name" />
+          <input id="project-iri-input" type="text" class="w-full px-2.5 py-1.5 rounded-lg border text-xs studio-surface text-slate-500" placeholder="Ontology Base IRI" />
+        </section>
+
+        <!-- Process Hierarchy -->
+        <section class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">Process Hierarchy (<span id="diagram-count-badge">2</span>)</span>
+          </div>
+          <div id="process-hierarchy-tree" class="space-y-2"></div>
+        </section>
+
+        <!-- Active Diagram Elements -->
+        <section class="space-y-2 pt-2 border-t studio-surface">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">Active Diagram Elements (<span id="active-elements-count">0</span>)</span>
+          </div>
+          <div id="active-diagram-elements-list" class="space-y-1"></div>
+        </section>
+
+        <!-- Ontology Model Tree -->
+        <section class="space-y-2 pt-2 border-t studio-surface">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold tracking-wider uppercase text-slate-500 dark:text-slate-400">Ontology Model Tree (<span id="ontology-tree-count">0</span>)</span>
+            <span class="text-[10px] text-slate-400">Drag to canvas</span>
+          </div>
+          <div id="ontology-model-tree" class="space-y-2"></div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Left Splitter -->
+    <div id="left-splitter" class="resize-splitter" title="Drag to resize left panel"></div>
+
+    <!-- Center Canvas Workspace -->
+    <main id="center-panel" class="flex-1 flex flex-col min-w-0 min-h-0 relative">
+      <!-- Process & Group Context Toolbar -->
+      <div class="h-11 px-3 border-b studio-surface flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0">Process:</span>
+          <input id="active-diagram-name-input" type="text" class="px-2.5 py-1 rounded-md border text-xs font-medium studio-surface max-w-[220px]" />
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 shrink-0 ml-2">Group:</span>
+          <select id="active-diagram-group-select" class="px-2.5 py-1 rounded-md border text-xs font-medium studio-surface"></select>
+        </div>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="fit-view-btn" type="button" class="px-2.5 py-1 rounded-md border text-xs font-medium studio-surface hover:bg-slate-100 dark:hover:bg-slate-800">Fit View</button>
+          <button id="zoom-in-btn" type="button" class="w-7 h-7 rounded-md border text-xs font-bold studio-surface hover:bg-slate-100 dark:hover:bg-slate-800" title="Zoom In">+</button>
+          <button id="zoom-out-btn" type="button" class="w-7 h-7 rounded-md border text-xs font-bold studio-surface hover:bg-slate-100 dark:hover:bg-slate-800" title="Zoom Out">−</button>
+        </div>
+      </div>
+
+      <!-- Canvas Host -->
+      <div class="flex-1 relative min-h-0">
+        <div id="canvas-host"></div>
+
+        <!-- Bottom-Right Side-by-Side Labels -->
+        <div class="absolute bottom-3 right-3 z-20 flex items-center gap-2 pointer-events-auto">
+          <span class="px-2.5 py-1 rounded-md border studio-surface text-[11px] font-semibold tracking-wide text-blue-600 dark:text-blue-400 shadow-xs">W3C OWL</span>
+          <span class="px-2.5 py-1 rounded-md border studio-surface text-[11px] font-semibold tracking-wide text-slate-700 dark:text-slate-200 shadow-xs">bpmn.io</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Splitter -->
+    <div id="right-splitter" class="resize-splitter" title="Drag to resize inspector panel"></div>
+
+    <!-- Right Inspector Panel -->
+    <aside id="right-panel" style="width: 340px; min-width: 260px; max-width: 520px;" class="studio-surface border-l flex flex-col min-h-0 shrink-0">
+      <div class="grid grid-cols-2 border-b studio-surface shrink-0">
+        <button id="tab-element-semantics" type="button" class="py-2.5 px-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-600">Element &amp; Semantics</button>
+        <button id="tab-ontology-classes" type="button" class="py-2.5 px-2 text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white border-b-2 border-transparent">Ontology Classes</button>
+      </div>
+
+      <div id="inspector-element-panel" class="flex-1 overflow-y-auto custom-scrollbar p-3.5 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold">Selected Element</span>
+          <button id="delete-selected-element-btn" type="button" class="px-2.5 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-medium">Delete Element</button>
+        </div>
+
+        <div id="no-element-selected-msg" class="p-3 rounded-lg border border-dashed studio-subtle text-xs text-slate-500">
+          Select a BPMN node, subprocess, call activity, participant (pool/lane), or sequence flow on the canvas or in Active Diagram Elements to edit its label, IRI scope, and ontology bindings.
+        </div>
+
+        <div id="element-inspector-fields" class="space-y-3 hidden">
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Element ID (OWL Individual Local Name)</label>
+            <input id="el-id-input" type="text" class="w-full px-2.5 py-1.5 rounded-lg border text-xs studio-surface font-mono" />
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">BPMN-OWL Core Class</label>
+            <input id="el-core-class-input" type="text" readonly class="w-full px-2.5 py-1.5 rounded-lg border text-xs studio-subtle text-slate-600 dark:text-slate-300" />
+          </div>
+
+          <!-- Embedded SubProcess Expand/Collapse Controls -->
+          <div id="el-subprocess-box" class="p-2.5 rounded-lg border studio-subtle space-y-2 hidden">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Embedded SubProcess State</span>
+              <span id="el-subprocess-state-badge" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300">Collapsed (+)</span>
+            </div>
+            <button id="el-subprocess-toggle-btn" type="button" class="w-full px-2.5 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium">
+              Toggle Expand / Collapse (+ / −)
+            </button>
+          </div>
+
+          <!-- Call Activity Process Link Controls -->
+          <div id="el-call-activity-box" class="p-2.5 rounded-lg border studio-subtle space-y-2 hidden">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Called Process Link</span>
+              <button id="el-call-activity-link-btn" type="button" class="px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold">🔗 Link</button>
+            </div>
+            <div id="el-call-activity-target-info" class="text-[11px] text-slate-600 dark:text-slate-300 break-all">
+              No called process linked yet. Click <strong>Link</strong> to select a process from this project.
+            </div>
+            <div class="flex items-center gap-2 hidden" id="el-call-activity-actions">
+              <button id="el-call-activity-open-btn" type="button" class="px-2 py-1 rounded border text-[11px] font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Open Called Process</button>
+              <button id="el-call-activity-unlink-btn" type="button" class="px-2 py-1 rounded border border-rose-200 text-rose-600 text-[11px] font-medium hover:bg-rose-50">Unlink</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Label (RDFS:LABEL)</label>
+            <input id="el-label-input" type="text" class="w-full px-2.5 py-1.5 rounded-lg border text-xs studio-surface" placeholder="Enter element label..." />
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Element IRI Scope</label>
+            <div class="space-y-1.5 text-xs">
+              <label class="flex items-start gap-2 p-2 rounded-lg border studio-subtle cursor-pointer">
+                <input type="radio" name="el-iri-scope" value="process" class="mt-0.5" />
+                <span>Process Specific <span class="text-[11px] text-slate-500">(ProcessName_Element)</span></span>
+              </label>
+              <label class="flex items-start gap-2 p-2 rounded-lg border studio-subtle cursor-pointer">
+                <input type="radio" name="el-iri-scope" value="global" class="mt-0.5" />
+                <span>Ontology Global Element <span class="text-[11px] text-slate-500">(ProjectName_Element)</span></span>
+              </label>
+            </div>
+            <div id="el-computed-iri-preview" class="mt-1.5 p-2 rounded-md studio-subtle border text-[11px] font-mono break-all text-slate-600 dark:text-slate-300"></div>
+          </div>
+
+          <!-- Participant / Resource Assignment Relations (Pool -> Lane, Pool/Lane isAssignedTo -> Element) -->
+          <div id="el-semantic-relations-box" class="space-y-1.5 hidden">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Participant &amp; Resource Object Properties</label>
+            <div id="el-semantic-relations-list" class="p-2 rounded-lg border studio-subtle text-[11px] space-y-1"></div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Semantic Description (RDFS:COMMENT)</label>
+            <textarea id="el-comment-input" rows="3" class="w-full px-2.5 py-1.5 rounded-lg border text-xs studio-surface" placeholder="Add semantic annotation, rule, or axiom note..."></textarea>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Assigned Domain Ontology Class</label>
+            <select id="el-domain-class-select" class="w-full px-2.5 py-1.5 rounded-lg border text-xs studio-surface"></select>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t studio-surface">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Custom Object / Data Properties</span>
+              <button id="add-custom-prop-btn" type="button" class="px-2 py-0.5 rounded border text-[11px] font-medium hover:bg-slate-100 dark:hover:bg-slate-800">+ Add</button>
+            </div>
+            <div id="custom-props-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="inspector-classes-panel" class="flex-1 overflow-y-auto custom-scrollbar p-3.5 space-y-3 hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold">Domain Ontology Classes</span>
+          <button id="add-ontology-class-btn" type="button" class="px-2 py-1 rounded-md bg-blue-600 text-white text-[11px] font-medium">+ Class</button>
+        </div>
+        <div id="ontology-classes-list" class="space-y-2"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- RDF / OWL Inspector Modal -->
+  <div id="rdf-modal" class="fixed inset-0 z-50 bg-slate-950/60 hidden items-center justify-center p-4">
+    <div class="studio-surface border rounded-xl w-full max-w-3xl max-h-[82vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b studio-surface flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold text-sm">Generated OWL / RDF Ontology Preview</span>
+          <div class="inline-flex rounded-md border studio-subtle p-0.5 text-[11px]">
+            <button id="rdf-preview-xml-tab" type="button" class="px-2 py-0.5 rounded bg-white dark:bg-slate-900 font-semibold">RDF/XML (.rdf)</button>
+            <button id="rdf-preview-ttl-tab" type="button" class="px-2 py-0.5 rounded text-slate-500">Turtle (.ttl)</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="copy-rdf-btn" type="button" class="px-2.5 py-1 rounded-md border text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800">Copy RDF</button>
+          <button id="close-rdf-modal-btn" type="button" class="px-2.5 py-1 rounded-md bg-blue-600 text-white text-xs font-medium">Close</button>
+        </div>
+      </div>
+      <pre id="rdf-modal-content" class="flex-1 p-4 text-xs font-mono overflow-auto custom-scrollbar studio-subtle m-3 rounded-lg border"></pre>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-banner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg hidden"></div>
+
+  <input id="open-file-input" type="file" accept=".json,.proj,.bpmn,.xml" class="hidden" />
+
+  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.development.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      function createGlobalCashBpmnXml() {
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_Global_O2C"
+  targetNamespace="http://ea-playground.org/bpmn/global-o2c">
+  <bpmn:process id="Process_Global_O2C" name="Global Order-to-Cash (O2C)" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Order_Received" name="Order Received">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_Validate_Credit" name="Validate Global Credit">
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="Gateway_Approved" name="Approved?">
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_Yes</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Task_Schedule_ERP" name="Schedule ERP Fulfillment">
+      <bpmn:incoming>Flow_Yes</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_Order_Fulfilled" name="Order Fulfilled">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="StartEvent_Order_Received" targetRef="Task_Validate_Credit" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Validate_Credit" targetRef="Gateway_Approved" />
+    <bpmn:sequenceFlow id="Flow_Yes" name="Yes" sourceRef="Gateway_Approved" targetRef="Task_Schedule_ERP" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Schedule_ERP" targetRef="EndEvent_Order_Fulfilled" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Global_O2C">
+    <bpmndi:BPMNPlane id="BPMNPlane_Global_O2C" bpmnElement="Process_Global_O2C">
+      <bpmndi:BPMNShape id="StartEvent_Order_Received_di" bpmnElement="StartEvent_Order_Received">
+        <dc:Bounds x="180" y="210" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="160" y="253" width="76" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Validate_Credit_di" bpmnElement="Task_Validate_Credit">
+        <dc:Bounds x="280" y="188" width="120" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Approved_di" bpmnElement="Gateway_Approved" isMarkerVisible="true">
+        <dc:Bounds x="465" y="203" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="464" y="260" width="53" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Schedule_ERP_di" bpmnElement="Task_Schedule_ERP">
+        <dc:Bounds x="580" y="188" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Order_Fulfilled_di" bpmnElement="EndEvent_Order_Fulfilled">
+        <dc:Bounds x="775" y="210" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="758" y="253" width="70" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="216" y="228" />
+        <di:waypoint x="280" y="228" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="400" y="228" />
+        <di:waypoint x="465" y="228" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Yes_di" bpmnElement="Flow_Yes">
+        <di:waypoint x="515" y="228" />
+        <di:waypoint x="580" y="228" />
+        <bpmndi:BPMNLabel><dc:Bounds x="538" y="210" width="18" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="710" y="228" />
+        <di:waypoint x="775" y="228" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+      }
+
+      function createRegionalTaxBpmnXml() {
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Definitions_Regional_Tax"
+  targetNamespace="http://ea-playground.org/bpmn/regional-tax">
+  <bpmn:process id="Process_Regional_Tax" name="Regional Tax &amp; Invoicing" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_Invoice_Triggered" name="Regional Invoice Triggered">
+      <bpmn:outgoing>Flow_Tax_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:businessRuleTask id="Task_Apply_Regional_Tax" name="Apply Regional Tax Rules">
+      <bpmn:incoming>Flow_Tax_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_Tax_2</bpmn:outgoing>
+    </bpmn:businessRuleTask>
+    <bpmn:endEvent id="EndEvent_Tax_Logged" name="Regional Tax Logged">
+      <bpmn:incoming>Flow_Tax_2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_Tax_1" sourceRef="StartEvent_Invoice_Triggered" targetRef="Task_Apply_Regional_Tax" />
+    <bpmn:sequenceFlow id="Flow_Tax_2" sourceRef="Task_Apply_Regional_Tax" targetRef="EndEvent_Tax_Logged" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Regional_Tax">
+    <bpmndi:BPMNPlane id="BPMNPlane_Regional_Tax" bpmnElement="Process_Regional_Tax">
+      <bpmndi:BPMNShape id="StartEvent_Invoice_Triggered_di" bpmnElement="StartEvent_Invoice_Triggered">
+        <dc:Bounds x="200" y="210" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="176" y="253" width="84" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Apply_Regional_Tax_di" bpmnElement="Task_Apply_Regional_Tax">
+        <dc:Bounds x="315" y="188" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndEvent_Tax_Logged_di" bpmnElement="EndEvent_Tax_Logged">
+        <dc:Bounds x="530" y="210" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="510" y="253" width="76" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_Tax_1_di" bpmnElement="Flow_Tax_1">
+        <di:waypoint x="236" y="228" />
+        <di:waypoint x="315" y="228" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Tax_2_di" bpmnElement="Flow_Tax_2">
+        <di:waypoint x="455" y="228" />
+        <di:waypoint x="530" y="228" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+      }
+
+      function createEmptyBpmnXml(diagramId, diagramName) {
+        const safeId = 'Process_' + String(diagramId || 'Blank').replace(/[^A-Za-z0-9_]/g, '_');
+        const safeName = String(diagramName || 'New Process').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  id="Definitions_${safeId}"
+  targetNamespace="http://ea-playground.org/bpmn/${safeId.toLowerCase()}">
+  <bpmn:process id="${safeId}" name="${safeName}" isExecutable="false" />
+  <bpmndi:BPMNDiagram id="BPMNDiagram_${safeId}">
+    <bpmndi:BPMNPlane id="BPMNPlane_${safeId}" bpmnElement="${safeId}" />
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>`;
+      }
+
+      const projectState = {
+        projectName: 'Global Enterprise Process Architecture',
+        baseIri: 'http://ea-playground.org/ontology/enterprise-process#',
+        groups: [
+          { id: 'grp_global', name: 'Global Common Processes' },
+          { id: 'grp_regional', name: 'Regional Processes' }
+        ],
+        diagrams: [
+          {
+            id: 'diag_global_o2c',
+            name: 'Global Order-to-Cash (O2C)',
+            groupId: 'grp_global',
+            xml: createGlobalCashBpmnXml()
+          },
+          {
+            id: 'diag_regional_tax',
+            name: 'Regional Tax & Invoicing',
+            groupId: 'grp_regional',
+            xml: createRegionalTaxBpmnXml()
+          }
+        ],
+        ontology: {
+          classes: [
+            { id: 'cls_order', label: 'CustomerOrder', description: 'Commercial order entity across global and regional operations.' },
+            { id: 'cls_credit', label: 'CreditAssessment', description: 'Credit risk validation step and decision record.' },
+            { id: 'cls_fulfillment', label: 'FulfillmentSchedule', description: 'ERP execution schedule for approved orders.' },
+            { id: 'cls_tax', label: 'RegionalTaxRule', description: 'Jurisdictional tax calculation and invoice logging policy.' }
+          ],
+          annotations: {}
+        },
+        dirty: false
+      };
+
+      let activeDiagramId = projectState.diagrams[0].id;
+      let selectedElement = null;
+      let modeler = null;
+      let eventBus = null;
+      let isImportingXml = false;
+      let clipboardPayload = null;
+      let draggedOntologyEntry = null;
+      let rdfPreviewFormat = 'rdf';
+      const undoStacks = {};
+      const redoStacks = {};
+      const replacedShapeLineage = {};
+      const subProcessOverlays = new Map();
+
+      function showToast(message) {
+        const el = document.getElementById('toast-banner');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function markDirty(val = true) {
+        projectState.dirty = !!val;
+        const dot = document.getElementById('dirty-dot');
+        if (dot) {
+          dot.className = projectState.dirty
+            ? 'w-2 h-2 rounded-full bg-amber-400'
+            : 'w-2 h-2 rounded-full bg-emerald-500';
+        }
+      }
+
+      function sanitizeLocalName(raw) {
+        return String(raw || '')
+          .trim()
+          .replace(/[^A-Za-z0-9_]+/g, '_')
+          .replace(/^_+|_+$/g, '');
+      }
+
+      function escapeXml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function getNormalizedOntologyBaseIri() {
+        const raw = String(projectState.baseIri || 'http://ea-playground.org/ontology/enterprise-process#').trim();
+        const withoutFragment = raw.split('#')[0];
+        return withoutFragment.endsWith('/') ? withoutFragment : `${withoutFragment}#`;
+      }
+
+      function stripProcessAndTypePrefixes(name, diag) {
+        let cleaned = String(name || '').trim();
+        const projPrefix = sanitizeLocalName(projectState.projectName);
+        if (projPrefix) {
+          cleaned = cleaned.replace(new RegExp(`^${projPrefix}[_\\s-]+`, 'i'), '');
+        }
+        if (diag && diag.name) {
+          const diagPrefix = sanitizeLocalName(diag.name);
+          if (diagPrefix) {
+            cleaned = cleaned.replace(new RegExp(`^${diagPrefix}[_\\s-]+`, 'i'), '');
+          }
+        }
+        cleaned = cleaned.replace(/^(New_Process_\d+|New Process \d+|Global_Order_to_Cash_O2C|Regional_Tax_Invoicing)[_\s-]+/i, '');
+        cleaned = cleaned.replace(/^(StartEvent|EndEvent|IntermediateThrowEvent|IntermediateCatchEvent|Task|UserTask|ServiceTask|BusinessRuleTask|SubProcess|CallActivity|ExclusiveGateway|ParallelGateway|InclusiveGateway|SequenceFlow|Participant|Lane|Pool|Activity|Event|Gateway|Flow)[_\s-]+/i, '');
+        return cleaned.trim() || String(name || '').trim();
+      }
+
+      function getActiveDiagram() {
+        return projectState.diagrams.find(d => d.id === activeDiagramId) || projectState.diagrams[0];
+      }
+
+      function isGeneratedIdLabel(label) {
+        return /^(StartEvent|EndEvent|IntermediateThrowEvent|IntermediateCatchEvent|Task|UserTask|ServiceTask|BusinessRuleTask|SubProcess|CallActivity|ExclusiveGateway|ParallelGateway|InclusiveGateway|SequenceFlow|Participant|Lane|Pool|Activity|Event|Gateway|Flow)_[A-Za-z0-9_]+$/i.test(String(label || '').trim());
+      }
+
+      function getCanonicalBaseElementName(diag, el, ann) {
+        if (ann && ann.sharedBaseName) {
+          return sanitizeLocalName(stripProcessAndTypePrefixes(ann.sharedBaseName, diag));
+        }
+        const boName = el && el.businessObject && el.businessObject.name && String(el.businessObject.name).trim();
+        if (boName && !isGeneratedIdLabel(boName)) {
+          const stripped = stripProcessAndTypePrefixes(boName, diag);
+          return sanitizeLocalName(stripped);
+        }
+        if (ann && ann.customLocalName) {
+          return sanitizeLocalName(stripProcessAndTypePrefixes(ann.customLocalName, diag));
+        }
+        if (boName) {
+          return sanitizeLocalName(stripProcessAndTypePrefixes(boName, diag));
+        }
+        const raw = (el && el.id) || 'Element';
+        return sanitizeLocalName(stripProcessAndTypePrefixes(raw, diag)) || 'Element';
+      }
+
+      function getEffectiveScopeForElement(elementId, fallbackAnn) {
+        const linkedAnns = Object.values(projectState.ontology.annotations).filter(
+          a => a && (a.canonicalElementId === elementId || (a.reusedFromKey && a.reusedFromKey.endsWith(`::${elementId}`)))
+        );
+        if (linkedAnns.some(a => a.iriScope === 'global')) {
+          return 'global';
+        }
+        return (fallbackAnn && fallbackAnn.iriScope) || 'process';
+      }
+
+      function computeProcessIri(diag) {
+        const baseIri = getNormalizedOntologyBaseIri();
+        const procLocal = sanitizeLocalName(diag && diag.name) || (diag && diag.id) || 'Process';
+        return `${baseIri}Process_${procLocal}`;
+      }
+
+      function computeElementIri(diag, el, ann) {
+        const baseIri = getNormalizedOntologyBaseIri();
+        const bpmnType = (el && el.type) || (ann && ann.bpmnType) || '';
+
+        // Call Activity: refers to another reused process and adopts the called process's IRI
+        if (bpmnType === 'bpmn:CallActivity' && ann && ann.calledDiagramId) {
+          const targetDiag = projectState.diagrams.find(d => d.id === ann.calledDiagramId);
+          if (targetDiag) {
+            return computeProcessIri(targetDiag);
+          }
+          if (ann.calledProcessIri) {
+            return ann.calledProcessIri;
+          }
+        }
+
+        // Embedded SubProcess: create a specific IRI within the same diagram/process scope
+        if (bpmnType === 'bpmn:SubProcess') {
+          const subBase = getCanonicalBaseElementName(diag, el, ann) || 'Embedded_SubProcess';
+          const scope = getEffectiveScopeForElement(el && el.id, ann);
+          const prefix = scope === 'global'
+            ? sanitizeLocalName(projectState.projectName)
+            : sanitizeLocalName(diag && diag.name);
+          const localName = prefix ? `${prefix}_SubProcess_${subBase}` : `SubProcess_${subBase}`;
+          return `${baseIri}${localName}`;
+        }
+
+        const base = getCanonicalBaseElementName(diag, el, ann);
+        const scope = getEffectiveScopeForElement(el && el.id, ann);
+        const prefix = scope === 'global'
+          ? sanitizeLocalName(projectState.projectName)
+          : sanitizeLocalName(diag && diag.name);
+        const localName = prefix ? `${prefix}_${base}` : base;
+        return `${baseIri}${localName}`;
+      }
+
+      function getOrCreateAnnotation(diagramId, elementId) {
+        const key = `${diagramId}::${elementId}`;
+        const lineageKey = replacedShapeLineage[key] || key;
+        if (!projectState.ontology.annotations[key]) {
+          if (lineageKey !== key && projectState.ontology.annotations[lineageKey]) {
+            const inherited = JSON.parse(JSON.stringify(projectState.ontology.annotations[lineageKey]));
+            inherited.lineageKey = lineageKey;
+            projectState.ontology.annotations[key] = inherited;
+            delete projectState.ontology.annotations[lineageKey];
+          } else {
+            projectState.ontology.annotations[key] = {
+              iriScope: 'process',
+              customLocalName: '',
+              comment: '',
+              domainClassId: '',
+              customProps: [],
+              isExpanded: false,
+              calledDiagramId: '',
+              calledProcessId: '',
+              calledProcessIri: '',
+              lineageKey: key
+            };
+          }
+        }
+        return projectState.ontology.annotations[key];
+      }
+
+      function isParticipantOrLane(bpmnType) {
+        return bpmnType === 'bpmn:Participant' || bpmnType === 'bpmn:Lane';
+      }
+
+      function getParticipantRoleLabel(bpmnType) {
+        if (bpmnType === 'bpmn:Participant') return 'Pool';
+        if (bpmnType === 'bpmn:Lane') return 'Lane';
+        return (bpmnType || 'Element').replace(/^bpmn:/, '');
+      }
+
+      function isSubProcessExpanded(shape, ann) {
+        if (shape && shape.businessObject && typeof shape.businessObject.isExpanded === 'boolean') {
+          return shape.businessObject.isExpanded;
+        }
+        return !!(ann && ann.isExpanded);
+      }
+
+      function toggleSubProcessExpandCollapse(shape) {
+        if (!modeler || !shape || shape.type !== 'bpmn:SubProcess') return;
+        const diag = getActiveDiagram();
+        if (!diag) return;
+        const beforeSnap = captureDiagramSnapshot();
+        const ann = getOrCreateAnnotation(diag.id, shape.id);
+        const currentlyExpanded = isSubProcessExpanded(shape, ann);
+        const nextExpanded = !currentlyExpanded;
+
+        try {
+          const modeling = modeler.get('modeling');
+          const bo = shape.businessObject;
+          if (bo) {
+            bo.isExpanded = nextExpanded;
+          }
+          if (shape.di) {
+            shape.di.isExpanded = nextExpanded;
+          }
+          ann.isExpanded = nextExpanded;
+
+          if (typeof modeling.resizeShape === 'function') {
+            const nextBounds = nextExpanded
+              ? { x: shape.x || 240, y: shape.y || 140, width: 380, height: 220 }
+              : { x: shape.x || 240, y: shape.y || 140, width: 140, height: 90 };
+            modeling.resizeShape(shape, nextBounds);
+          }
+
+          synchronizeElementReusabilityScopes(true);
+          refreshSubProcessOverlays();
+          recordUndoCheckpoint(beforeSnap);
+          renderAllUI();
+          markDirty(true);
+          showToast(nextExpanded ? 'Expanded SubProcess (− to collapse)' : 'Collapsed SubProcess (+ to expand)');
+        } catch (err) {
+          showToast('Could not toggle SubProcess state');
+        }
+      }
+
+      function clearSubProcessOverlays() {
+        if (!modeler) return;
+        try {
+          const overlays = modeler.get('overlays');
+          subProcessOverlays.forEach((overlayId) => {
+            try { overlays.remove({ id: overlayId }); } catch (e) {}
+          });
+        } catch (err) {}
+        subProcessOverlays.clear();
+      }
+
+      function refreshSubProcessOverlays() {
+        if (!modeler) return;
+        clearSubProcessOverlays();
+        const diag = getActiveDiagram();
+        if (!diag) return;
+        try {
+          const overlays = modeler.get('overlays');
+          const registry = modeler.get('elementRegistry');
+          const subProcesses = registry.filter(el => el && el.type === 'bpmn:SubProcess' && !el.labelTarget);
+          subProcesses.forEach(sp => {
+            const ann = getOrCreateAnnotation(diag.id, sp.id);
+            const expanded = isSubProcessExpanded(sp, ann);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'subprocess-toggle-btn';
+            btn.title = expanded ? 'Collapse SubProcess (−)' : 'Expand SubProcess (+)';
+            btn.textContent = expanded ? '−' : '+';
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              selectedElement = sp;
+              try { modeler.get('selection').select(sp); } catch (selErr) {}
+              toggleSubProcessExpandCollapse(sp);
+            });
+            const overlayId = overlays.add(sp, {
+              position: {
+                bottom: 8,
+                left: (sp.width || 140) / 2 - 9
+              },
+              html: btn
+            });
+            subProcessOverlays.set(sp.id, overlayId);
+          });
+        } catch (err) {}
+      }
+
+      function linkCallActivityToDiagram(callShape, targetDiagramId) {
+        if (!modeler || !callShape || callShape.type !== 'bpmn:CallActivity') return;
+        const diag = getActiveDiagram();
+        if (!diag) return;
+        const beforeSnap = captureDiagramSnapshot();
+        const ann = getOrCreateAnnotation(diag.id, callShape.id);
+
+        if (!targetDiagramId) {
+          ann.calledDiagramId = '';
+          ann.calledProcessId = '';
+          ann.calledProcessIri = '';
+          if (callShape.businessObject) {
+            callShape.businessObject.calledElement = '';
+          }
+          synchronizeElementReusabilityScopes(true);
+          recordUndoCheckpoint(beforeSnap);
+          renderAllUI();
+          markDirty(true);
+          showToast('Unlinked Call Activity');
+          return;
+        }
+
+        const targetDiag = projectState.diagrams.find(d => d.id === targetDiagramId);
+        if (!targetDiag) return;
+
+        const targetProcessIri = computeProcessIri(targetDiag);
+        const targetProcessLocal = sanitizeLocalName(targetDiag.name) || targetDiag.id;
+        ann.calledDiagramId = targetDiag.id;
+        ann.calledProcessId = `Process_${targetProcessLocal}`;
+        ann.calledProcessIri = targetProcessIri;
+        ann.bpmnType = 'bpmn:CallActivity';
+
+        if (callShape.businessObject) {
+          callShape.businessObject.calledElement = targetProcessIri;
+          if (!callShape.businessObject.name || !String(callShape.businessObject.name).trim() || isGeneratedIdLabel(callShape.businessObject.name)) {
+            try {
+              modeler.get('modeling').updateLabel(callShape, `Call: ${targetDiag.name}`);
+            } catch (lblErr) {}
+            callShape.businessObject.name = `Call: ${targetDiag.name}`;
+          }
+        }
+
+        synchronizeElementReusabilityScopes(true);
+        recordUndoCheckpoint(beforeSnap);
+        renderAllUI();
+        markDirty(true);
+        showToast(`Linked Call Activity to ${targetDiag.name}`);
+      }
+
+      function openLinkProcessPopover(anchorEl, callShape) {
+        const popover = document.getElementById('link-process-popover');
+        const optionsHost = document.getElementById('link-process-options');
+        if (!popover || !optionsHost || !callShape) return;
+
+        const diag = getActiveDiagram();
+        const ann = getOrCreateAnnotation(diag.id, callShape.id);
+        optionsHost.innerHTML = '';
+
+        projectState.diagrams.forEach(d => {
+          const isCurrent = diag && d.id === diag.id;
+          const isLinked = ann.calledDiagramId === d.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `dropdown-item ${isLinked ? 'tree-item-active' : ''}`;
+          btn.innerHTML = `<span class="truncate">${isLinked ? '✓ ' : '⇄ '}${escapeXml(d.name)}${isCurrent ? ' (Current)' : ''}</span><span class="text-[10px] text-slate-400">IRI</span>`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            popover.classList.add('hidden');
+            linkCallActivityToDiagram(callShape, d.id);
+          });
+          optionsHost.appendChild(btn);
+        });
+
+        if (ann.calledDiagramId) {
+          const div = document.createElement('div');
+          div.className = 'dropdown-divider';
+          optionsHost.appendChild(div);
+
+          const unlinkBtn = document.createElement('button');
+          unlinkBtn.type = 'button';
+          unlinkBtn.className = 'dropdown-item text-rose-600';
+          unlinkBtn.innerHTML = `<span>Unlink Called Process</span><span class="text-[10px]">Clear</span>`;
+          unlinkBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            popover.classList.add('hidden');
+            linkCallActivityToDiagram(callShape, '');
+          });
+          optionsHost.appendChild(unlinkBtn);
+        }
+
+        const rect = anchorEl ? anchorEl.getBoundingClientRect() : { top: 140, right: 420 };
+        popover.style.top = `${Math.max(8, Math.round(rect.top))}px`;
+        popover.style.left = `${Math.max(8, Math.round((rect.right || 420) + 8))}px`;
+        popover.classList.remove('hidden');
+      }
+
+      function getDiagramElementsList() {
+        if (!modeler) return [];
+        try {
+          const registry = modeler.get('elementRegistry');
+          return registry.getAll().filter(el =>
+            el &&
+            el.id &&
+            el.id !== '__implicitroot' &&
+            !el.labelTarget &&
+            el.type !== 'bpmn:Process' &&
+            el.type !== 'bpmn:Collaboration'
+          );
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function getOntologyCategory(bpmnType) {
+        if (!bpmnType) return 'FlowNode';
+        if (bpmnType === 'bpmn:Participant' || bpmnType === 'bpmn:Lane') return 'Participant';
+        if (bpmnType === 'bpmn:SubProcess') return 'SubProcess';
+        if (bpmnType === 'bpmn:CallActivity') return 'CallActivity';
+        if (bpmnType.includes('Event')) return 'Event';
+        if (bpmnType.includes('Gateway')) return 'Gateway';
+        if (bpmnType.includes('SequenceFlow')) return 'SequenceFlow';
+        return 'FlowNode';
+      }
+
+      function getBpmnTypeBadgeHtml(bpmnType) {
+        const t = String(bpmnType || '');
+        if (t === 'bpmn:SubProcess') {
+          return `<span title="Embedded SubProcess" class="inline-flex items-center justify-center w-4 h-4 rounded border border-blue-600 dark:border-blue-400 text-[10px] font-bold leading-none text-blue-700 dark:text-blue-300 shrink-0">⊞</span>`;
+        }
+        if (t === 'bpmn:CallActivity') {
+          return `<span title="Call Activity" class="inline-flex items-center justify-center w-4 h-4 rounded-md border-2 border-indigo-600 dark:border-indigo-400 text-[9px] font-bold leading-none text-indigo-700 dark:text-indigo-300 shrink-0">⇄</span>`;
+        }
+        if (t === 'bpmn:Participant') {
+          return `<span title="Participant (Pool)" class="inline-flex items-center justify-center w-4 h-4 rounded border border-teal-600 dark:border-teal-400 text-[9px] font-bold leading-none text-teal-700 dark:text-teal-300 shrink-0">▭</span>`;
+        }
+        if (t === 'bpmn:Lane') {
+          return `<span title="Participant (Lane)" class="inline-flex items-center justify-center w-4 h-4 rounded border border-dashed border-cyan-600 dark:border-cyan-400 text-[9px] font-bold leading-none text-cyan-700 dark:text-cyan-300 shrink-0">≡</span>`;
+        }
+        if (t.includes('EndEvent')) {
+          return `<span title="End Event" class="inline-flex items-center justify-center w-4 h-4 rounded-full border-2 border-rose-600 dark:border-rose-400 text-[9px] font-bold leading-none shrink-0">■</span>`;
+        }
+        if (t.includes('StartEvent')) {
+          return `<span title="Start Event" class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-emerald-600 dark:border-emerald-400 text-[9px] font-bold leading-none shrink-0">○</span>`;
+        }
+        if (t.includes('Event')) {
+          return `<span title="${t.replace(/^bpmn:/, '')}" class="inline-flex items-center justify-center w-4 h-4 rounded-full border border-double border-blue-600 dark:border-blue-400 text-[9px] font-bold leading-none shrink-0">◎</span>`;
+        }
+        if (t.includes('Gateway')) {
+          return `<span title="${t.replace(/^bpmn:/, '')}" class="inline-flex items-center justify-center w-4 h-4 text-[11px] font-bold leading-none text-amber-600 dark:text-amber-400 shrink-0">◇</span>`;
+        }
+        if (t.includes('SequenceFlow')) {
+          return `<span title="Sequence Flow" class="inline-flex items-center justify-center w-4 h-4 text-[11px] font-bold leading-none text-slate-600 dark:text-slate-300 shrink-0">→</span>`;
+        }
+        if (t.includes('UserTask')) {
+          return `<span title="User Task" class="inline-flex items-center justify-center w-4 h-4 rounded border border-indigo-500/60 text-[10px] leading-none shrink-0">👤</span>`;
+        }
+        if (t.includes('ServiceTask')) {
+          return `<span title="Service Task" class="inline-flex items-center justify-center w-4 h-4 rounded border border-sky-500/60 text-[10px] leading-none shrink-0">⚙</span>`;
+        }
+        if (t.includes('BusinessRuleTask')) {
+          return `<span title="Business Rule Task" class="inline-flex items-center justify-center w-4 h-4 rounded border border-purple-500/60 text-[9px] font-bold leading-none shrink-0">▤</span>`;
+        }
+        return `<span title="${t.replace(/^bpmn:/, '') || 'Task'}" class="inline-flex items-center justify-center w-4 h-4 rounded border border-slate-400/70 text-[10px] font-semibold leading-none shrink-0">▢</span>`;
+      }
+
+      function computeParticipantRelationsFromLiveDiagram(diag) {
+        const relations = {
+          poolIncludesLanes: {},
+          laneParentPool: {},
+          elementAssignedTo: {},
+          participantAssigns: {}
+        };
+        if (!modeler || !diag) return relations;
+        const els = getDiagramElementsList();
+        const pools = els.filter(el => el.type === 'bpmn:Participant');
+        const lanes = els.filter(el => el.type === 'bpmn:Lane');
+        const workNodes = els.filter(el =>
+          el.type !== 'bpmn:Participant' &&
+          el.type !== 'bpmn:Lane' &&
+          el.type !== 'bpmn:SequenceFlow'
+        );
+
+        pools.forEach(pool => {
+          relations.poolIncludesLanes[pool.id] = [];
+          const childLanes = lanes.filter(lane => {
+            if (lane.parent && lane.parent.id === pool.id) return true;
+            const lx = (lane.x || 0) + (lane.width || 0) / 2;
+            const ly = (lane.y || 0) + (lane.height || 0) / 2;
+            return (
+              lx >= (pool.x || 0) &&
+              lx <= (pool.x || 0) + (pool.width || 0) &&
+              ly >= (pool.y || 0) &&
+              ly <= (pool.y || 0) + (pool.height || 0)
+            );
+          });
+          childLanes.forEach(lane => {
+            relations.poolIncludesLanes[pool.id].push(lane.id);
+            relations.laneParentPool[lane.id] = pool.id;
+          });
+        });
+
+        workNodes.forEach(node => {
+          const cx = (node.x || 0) + (node.width || 0) / 2;
+          const cy = (node.y || 0) + (node.height || 0) / 2;
+
+          let matchedLane = null;
+          if (node.parent && node.parent.type === 'bpmn:Lane') {
+            matchedLane = node.parent;
+          } else {
+            matchedLane = lanes.find(lane =>
+              cx >= (lane.x || 0) &&
+              cx <= (lane.x || 0) + (lane.width || 0) &&
+              cy >= (lane.y || 0) &&
+              cy <= (lane.y || 0) + (lane.height || 0)
+            ) || null;
+          }
+
+          if (matchedLane) {
+            relations.elementAssignedTo[node.id] = matchedLane.id;
+            relations.participantAssigns[matchedLane.id] = relations.participantAssigns[matchedLane.id] || [];
+            relations.participantAssigns[matchedLane.id].push(node.id);
+            return;
+          }
+
+          let matchedPool = null;
+          if (node.parent && node.parent.type === 'bpmn:Participant') {
+            matchedPool = node.parent;
+          } else {
+            matchedPool = pools.find(pool =>
+              cx >= (pool.x || 0) &&
+              cx <= (pool.x || 0) + (pool.width || 0) &&
+              cy >= (pool.y || 0) &&
+              cy <= (pool.y || 0) + (pool.height || 0)
+            ) || null;
+          }
+
+          if (matchedPool) {
+            const poolLanes = relations.poolIncludesLanes[matchedPool.id] || [];
+            if (poolLanes.length === 0) {
+              relations.elementAssignedTo[node.id] = matchedPool.id;
+              relations.participantAssigns[matchedPool.id] = relations.participantAssigns[matchedPool.id] || [];
+              relations.participantAssigns[matchedPool.id].push(node.id);
+            }
+          }
+        });
+
+        return relations;
+      }
+
+      function parseDiagramModelFromXml(xmlString) {
+        const parsed = {
+          elements: [],
+          poolIncludesLanes: {},
+          elementAssignedTo: {}
+        };
+        if (!xmlString || typeof DOMParser === 'undefined') return parsed;
+        try {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(xmlString, 'text/xml');
+          const allNodes = Array.from(doc.getElementsByTagName('*'));
+          const knownBpmnTypes = {
+            participant: 'bpmn:Participant',
+            lane: 'bpmn:Lane',
+            startEvent: 'bpmn:StartEvent',
+            endEvent: 'bpmn:EndEvent',
+            intermediateThrowEvent: 'bpmn:IntermediateThrowEvent',
+            intermediateCatchEvent: 'bpmn:IntermediateCatchEvent',
+            boundaryEvent: 'bpmn:BoundaryEvent',
+            task: 'bpmn:Task',
+            userTask: 'bpmn:UserTask',
+            serviceTask: 'bpmn:ServiceTask',
+            businessRuleTask: 'bpmn:BusinessRuleTask',
+            scriptTask: 'bpmn:ScriptTask',
+            manualTask: 'bpmn:ManualTask',
+            sendTask: 'bpmn:SendTask',
+            receiveTask: 'bpmn:ReceiveTask',
+            subProcess: 'bpmn:SubProcess',
+            callActivity: 'bpmn:CallActivity',
+            exclusiveGateway: 'bpmn:ExclusiveGateway',
+            parallelGateway: 'bpmn:ParallelGateway',
+            inclusiveGateway: 'bpmn:InclusiveGateway',
+            eventBasedGateway: 'bpmn:EventBasedGateway',
+            complexGateway: 'bpmn:ComplexGateway',
+            sequenceFlow: 'bpmn:SequenceFlow',
+            dataObjectReference: 'bpmn:DataObjectReference',
+            dataStoreReference: 'bpmn:DataStoreReference'
+          };
+
+          const processToPool = {};
+
+          allNodes.forEach(node => {
+            const local = node.localName || '';
+            const id = node.getAttribute('id');
+            if (!id || id === '__implicitroot' || local.startsWith('BPMN')) return;
+            const bpmnType = knownBpmnTypes[local] || null;
+            if (!bpmnType) return;
+
+            const item = {
+              id,
+              bpmnType,
+              name: node.getAttribute('name') || '',
+              sourceRef: node.getAttribute('sourceRef') || '',
+              targetRef: node.getAttribute('targetRef') || '',
+              processRef: node.getAttribute('processRef') || '',
+              calledElement: node.getAttribute('calledElement') || ''
+            };
+            parsed.elements.push(item);
+
+            if (local === 'participant' && item.processRef) {
+              processToPool[item.processRef] = id;
+              parsed.poolIncludesLanes[id] = [];
+            }
+          });
+
+          allNodes.forEach(node => {
+            const local = node.localName || '';
+            if (local === 'process') {
+              const procId = node.getAttribute('id') || '';
+              const poolId = processToPool[procId];
+              const laneNodes = Array.from(node.getElementsByTagName('*')).filter(n => n.localName === 'lane');
+              if (poolId) {
+                parsed.poolIncludesLanes[poolId] = laneNodes.map(l => l.getAttribute('id')).filter(Boolean);
+              }
+              if (laneNodes.length > 0) {
+                laneNodes.forEach(laneNode => {
+                  const laneId = laneNode.getAttribute('id');
+                  const refs = Array.from(laneNode.getElementsByTagName('*')).filter(n => n.localName === 'flowNodeRef');
+                  refs.forEach(ref => {
+                    const targetNodeId = (ref.textContent || '').trim();
+                    if (laneId && targetNodeId) {
+                      parsed.elementAssignedTo[targetNodeId] = laneId;
+                    }
+                  });
+                });
+              } else if (poolId) {
+                Array.from(node.children).forEach(child => {
+                  const cLocal = child.localName || '';
+                  const cId = child.getAttribute('id');
+                  if (cId && knownBpmnTypes[cLocal] && cLocal !== 'sequenceFlow' && cLocal !== 'lane') {
+                    parsed.elementAssignedTo[cId] = poolId;
+                  }
+                });
+              }
+            }
+          });
+
+          return parsed;
+        } catch (err) {
+          return parsed;
+        }
+      }
+
+      function parseDiagramElementsFromXml(xmlString) {
+        return parseDiagramModelFromXml(xmlString).elements;
+      }
+
+      function synchronizeElementReusabilityScopes(persist = false) {
+        const diag = getActiveDiagram();
+        if (!diag || !modeler) return;
+        const els = getDiagramElementsList();
+        const activeIds = new Set(els.map(el => el.id));
+
+        Object.keys(replacedShapeLineage).forEach(oldKey => {
+          if (!oldKey.startsWith(`${diag.id}::`)) return;
+          const oldElId = oldKey.slice(`${diag.id}::`.length);
+          if (!activeIds.has(oldElId) && projectState.ontology.annotations[oldKey]) {
+            delete projectState.ontology.annotations[oldKey];
+          }
+        });
+
+        const relations = computeParticipantRelationsFromLiveDiagram(diag);
+
+        els.forEach(el => {
+          const ann = getOrCreateAnnotation(diag.id, el.id);
+          ann.bpmnType = el.type;
+          const boName = el.businessObject && el.businessObject.name && String(el.businessObject.name).trim();
+          if (boName && !isGeneratedIdLabel(boName)) {
+            ann.customLocalName = sanitizeLocalName(boName);
+          }
+          if (el.type === 'bpmn:SubProcess' && el.businessObject && typeof el.businessObject.isExpanded === 'boolean') {
+            ann.isExpanded = el.businessObject.isExpanded;
+          }
+          if (el.type === 'bpmn:CallActivity' && ann.calledDiagramId) {
+            const targetDiag = projectState.diagrams.find(d => d.id === ann.calledDiagramId);
+            if (targetDiag) {
+              ann.calledProcessIri = computeProcessIri(targetDiag);
+              if (el.businessObject) {
+                el.businessObject.calledElement = ann.calledProcessIri;
+              }
+            }
+          }
+          ann.includesLanes = relations.poolIncludesLanes[el.id] || [];
+          ann.assignedParticipantId = relations.elementAssignedTo[el.id] || '';
+          ann.assignedElementIds = relations.participantAssigns[el.id] || [];
+          ann.computedIri = computeElementIri(diag, el, ann);
+        });
+        if (persist) {
+          syncActiveDiagramXml();
+        }
+      }
+
+      function syncActiveDiagramXml(callback) {
+        if (!modeler) return;
+        const diag = getActiveDiagram();
+        if (!diag) return;
+        try {
+          const res = modeler.saveXML({ format: true });
+          if (res && typeof res.then === 'function') {
+            res.then(out => {
+              if (out && out.xml) diag.xml = out.xml;
+              if (typeof callback === 'function') callback(diag.xml);
+            }).catch(() => {
+              if (typeof callback === 'function') callback(diag.xml);
+            });
+          } else {
+            modeler.saveXML({ format: true }, (err, xml) => {
+              if (!err && xml) diag.xml = xml;
+              if (typeof callback === 'function') callback(diag.xml);
+            });
+          }
+        } catch (err) {
+          if (typeof callback === 'function') callback(diag.xml);
+        }
+      }
+
+      function captureDiagramSnapshot() {
+        const diag = getActiveDiagram();
+        if (!diag) return null;
+        const prefix = `${diag.id}::`;
+        const anns = {};
+        Object.keys(projectState.ontology.annotations).forEach(k => {
+          if (k.startsWith(prefix)) {
+            anns[k] = JSON.parse(JSON.stringify(projectState.ontology.annotations[k]));
+          }
+        });
+        return {
+          diagramId: diag.id,
+          xml: diag.xml,
+          annotations: anns
+        };
+      }
+
+      function recordUndoCheckpoint(beforeSnapshot) {
+        const diag = getActiveDiagram();
+        if (!diag) return;
+        if (!undoStacks[diag.id]) undoStacks[diag.id] = [];
+        if (!redoStacks[diag.id]) redoStacks[diag.id] = [];
+
+        syncActiveDiagramXml(() => {
+          const afterSnapshot = captureDiagramSnapshot();
+          const prev = beforeSnapshot || afterSnapshot;
+          if (!prev) return;
+          undoStacks[diag.id].push({
+            before: prev,
+            after: afterSnapshot
+          });
+          if (undoStacks[diag.id].length > 50) {
+            undoStacks[diag.id].shift();
+          }
+          redoStacks[diag.id] = [];
+        });
+      }
+
+      function applyHistorySnapshot(snap) {
+        if (!snap || !modeler) return;
+        const diag = projectState.diagrams.find(d => d.id === snap.diagramId);
+        if (!diag) return;
+        diag.xml = snap.xml;
+        const prefix = `${diag.id}::`;
+        Object.keys(projectState.ontology.annotations).forEach(k => {
+          if (k.startsWith(prefix)) delete projectState.ontology.annotations[k];
+        });
+        Object.assign(projectState.ontology.annotations, JSON.parse(JSON.stringify(snap.annotations || {})));
+        activeDiagramId = diag.id;
+        selectedElement = null;
+        importDiagramXml(diag.xml, () => {
+          renderAllUI();
+          markDirty(true);
+        });
+      }
+
+      function performUndo() {
+        const diag = getActiveDiagram();
+        if (!diag) return;
+        const stack = undoStacks[diag.id] || [];
+        if (!stack.length) {
+          showToast('Nothing to undo');
+          return;
+        }
+        const entry = stack.pop();
+        if (!redoStacks[diag.id]) redoStacks[diag.id] = [];
+        redoStacks[diag.id].push(entry);
+        applyHistorySnapshot(entry.before);
+        showToast('Undid last action');
+      }
+
+      function performRedo() {
+        const diag = getActiveDiagram();
+        if (!diag) return;
+        const stack = redoStacks[diag.id] || [];
+        if (!stack.length) {
+          showToast('Nothing to redo');
+          return;
+        }
+        const entry = stack.pop();
+        if (!undoStacks[diag.id]) undoStacks[diag.id] = [];
+        undoStacks[diag.id].push(entry);
+        applyHistorySnapshot(entry.after);
+        showToast('Redid action');
+      }
+
+      function performCopy(isCut = false) {
+        if (!modeler) return;
+        const selection = modeler.get('selection').get() || [];
+        const target = selection.find(el => el && el.id && el.id !== '__implicitroot' && !el.labelTarget && el.type !== 'bpmn:Process') || selectedElement;
+        if (!target) {
+          showToast('Select an element first');
+          return;
+        }
+        const diag = getActiveDiagram();
+        const ann = getOrCreateAnnotation(diag.id, target.id);
+        clipboardPayload = {
+          type: target.type,
+          name: (target.businessObject && target.businessObject.name) || '',
+          width: target.width || 110,
+          height: target.height || 80,
+          annotation: JSON.parse(JSON.stringify(ann))
+        };
+        if (isCut) {
+          deleteElementById(target.id);
+          showToast('Cut element to clipboard');
+        } else {
+          showToast('Copied element to clipboard');
+        }
+      }
+
+      function performPaste() {
+        if (!clipboardPayload || !modeler) {
+          showToast('Clipboard is empty');
+          return;
+        }
+        const beforeSnap = captureDiagramSnapshot();
+        try {
+          const elementFactory = modeler.get('elementFactory');
+          const modeling = modeler.get('modeling');
+          const canvas = modeler.get('canvas');
+          const rootElement = canvas.getRootElement();
+          const newShape = elementFactory.createShape({
+            type: clipboardPayload.type,
+            width: clipboardPayload.width,
+            height: clipboardPayload.height
+          });
+          const position = { x: 340, y: 210 };
+          modeling.createShape(newShape, position, rootElement);
+          if (clipboardPayload.name) {
+            modeling.updateLabel(newShape, clipboardPayload.name);
+            if (newShape.businessObject) newShape.businessObject.name = clipboardPayload.name;
+          }
+          const diag = getActiveDiagram();
+          projectState.ontology.annotations[`${diag.id}::${newShape.id}`] = JSON.parse(JSON.stringify(clipboardPayload.annotation || {}));
+          selectedElement = newShape;
+          modeler.get('selection').select(newShape);
+          synchronizeElementReusabilityScopes(true);
+          refreshSubProcessOverlays();
+          recordUndoCheckpoint(beforeSnap);
+          renderAllUI();
+          markDirty(true);
+          showToast('Pasted element');
+        } catch (err) {
+          showToast('Could not paste element');
+        }
+      }
+
+      function deleteElementById(elementId) {
+        if (!modeler || !elementId) return;
+        const beforeSnap = captureDiagramSnapshot();
+        try {
+          const registry = modeler.get('elementRegistry');
+          const modeling = modeler.get('modeling');
+          const selection = modeler.get('selection');
+          const el = registry.get(elementId);
+          if (!el || el.id === '__implicitroot' || el.type === 'bpmn:Process') return;
+
+          const toRemove = [el];
+          if (Array.isArray(el.incoming)) {
+            el.incoming.forEach(c => { if (c && !toRemove.includes(c)) toRemove.push(c); });
+          }
+          if (Array.isArray(el.outgoing)) {
+            el.outgoing.forEach(c => { if (c && !toRemove.includes(c)) toRemove.push(c); });
+          }
+
+          if (typeof modeling.removeElements === 'function') {
+            modeling.removeElements(toRemove);
+          } else if (typeof modeling.removeShape === 'function') {
+            modeling.removeShape(el);
+          }
+
+          const stillPresent = registry.get(elementId);
+          if (stillPresent) {
+            const canvas = modeler.get('canvas');
+            if (stillPresent.waypoints && typeof canvas.removeConnection === 'function') {
+              canvas.removeConnection(stillPresent);
+            } else if (typeof canvas.removeShape === 'function') {
+              canvas.removeShape(stillPresent);
+            }
+            if (stillPresent.businessObject && stillPresent.businessObject.$parent && Array.isArray(stillPresent.businessObject.$parent.flowElements)) {
+              const idx = stillPresent.businessObject.$parent.flowElements.indexOf(stillPresent.businessObject);
+              if (idx !== -1) stillPresent.businessObject.$parent.flowElements.splice(idx, 1);
+            }
+            try { registry.remove(stillPresent); } catch (regErr) {}
+          }
+
+          if (selectedElement && toRemove.some(item => item && item.id === selectedElement.id)) {
+            selectedElement = null;
+          }
+          try { selection.select([]); } catch (selErr) {}
+
+          const diag = getActiveDiagram();
+          if (diag) {
+            toRemove.forEach(item => {
+              if (item && item.id) {
+                delete projectState.ontology.annotations[`${diag.id}::${item.id}`];
+              }
+            });
+          }
+
+          synchronizeElementReusabilityScopes(true);
+          refreshSubProcessOverlays();
+          recordUndoCheckpoint(beforeSnap);
+          renderAllUI();
+          markDirty(true);
+          showToast('Deleted element');
+        } catch (err) {
+          showToast('Could not delete element');
+        }
+      }
+
+      function importDiagramXml(xml, doneCallback) {
+        if (!modeler || !xml) return;
+        isImportingXml = true;
+        try {
+          const res = modeler.importXML(xml);
+          const finish = () => {
+            isImportingXml = false;
+            try { modeler.get('canvas').zoom('fit-viewport', 'auto'); } catch (zErr) {}
+            synchronizeElementReusabilityScopes(false);
+            refreshSubProcessOverlays();
+            renderAllUI();
+            if (typeof doneCallback === 'function') doneCallback();
+          };
+          if (res && typeof res.then === 'function') {
+            res.then(finish).catch(() => {
+              isImportingXml = false;
+              if (typeof doneCallback === 'function') doneCallback();
+            });
+          } else {
+            modeler.importXML(xml, () => finish());
+          }
+        } catch (err) {
+          isImportingXml = false;
+          if (typeof doneCallback === 'function') doneCallback();
+        }
+      }
+
+      function createNewGroup() {
+        const idx = projectState.groups.length + 1;
+        const grp = {
+          id: `grp_${Date.now()}_${idx}`,
+          name: `Process Group ${idx}`
+        };
+        projectState.groups.push(grp);
+        renderAllUI();
+        markDirty(true);
+        showToast(`Created ${grp.name}`);
+      }
+
+      function createNewDiagram(targetGroupId) {
+        const idx = projectState.diagrams.length + 1;
+        const diagId = `diag_${Date.now()}_${idx}`;
+        const diagName = `New Process ${idx}`;
+        const groupId = targetGroupId || (getActiveDiagram() && getActiveDiagram().groupId) || (projectState.groups[0] && projectState.groups[0].id);
+
+        syncActiveDiagramXml((currentXml) => {
+          const activeDiag = getActiveDiagram();
+          if (activeDiag && currentXml) {
+            activeDiag.xml = currentXml;
+          }
+
+          const newDiag = {
+            id: diagId,
+            name: diagName,
+            groupId,
+            xml: createEmptyBpmnXml(diagId, diagName)
+          };
+          projectState.diagrams.push(newDiag);
+          activeDiagramId = newDiag.id;
+          selectedElement = null;
+
+          importDiagramXml(newDiag.xml, () => {
+            renderAllUI();
+            markDirty(true);
+            showToast(`Created ${diagName}`);
+          });
+        });
+      }
+
+      function switchActiveDiagram(targetDiagramId) {
+        if (!targetDiagramId || targetDiagramId === activeDiagramId) return;
+        const nextDiag = projectState.diagrams.find(d => d.id === targetDiagramId);
+        if (!nextDiag) return;
+
+        syncActiveDiagramXml((currentXml) => {
+          const prevDiag = getActiveDiagram();
+          if (prevDiag && currentXml) {
+            prevDiag.xml = currentXml;
+          }
+          activeDiagramId = nextDiag.id;
+          selectedElement = null;
+
+          importDiagramXml(nextDiag.xml, () => {
+            renderAllUI();
+          });
+        });
+      }
+
+      function getDiagramIdsReusingSelectedElement() {
+        const sharedDiagIds = new Set();
+        const diag = getActiveDiagram();
+        if (!selectedElement || !selectedElement.id || !diag) return sharedDiagIds;
+
+        const targetId = selectedElement.id;
+        const activeAnn = projectState.ontology.annotations[`${diag.id}::${targetId}`];
+        if (activeAnn && activeAnn.calledDiagramId) {
+          sharedDiagIds.add(activeAnn.calledDiagramId);
+        }
+
+        const targetBaseName = getCanonicalBaseElementName(diag, selectedElement, activeAnn).toLowerCase();
+
+        projectState.diagrams.forEach(otherDiag => {
+          if (otherDiag.id === diag.id) return;
+
+          const otherAnn = projectState.ontology.annotations[`${otherDiag.id}::${targetId}`];
+          if (otherAnn) {
+            sharedDiagIds.add(otherDiag.id);
+            return;
+          }
+
+          const xmlEls = parseDiagramElementsFromXml(otherDiag.xml);
+          const matchedInXml = xmlEls.some(item => {
+            if (!item || !item.id || item.id === '__implicitroot') return false;
+            if (item.id === targetId) return true;
+            const itemAnn = projectState.ontology.annotations[`${otherDiag.id}::${item.id}`];
+            if (itemAnn && itemAnn.reusedFromKey && itemAnn.reusedFromKey.endsWith(`::${targetId}`)) {
+              return true;
+            }
+            const itemBase = getCanonicalBaseElementName(
+              otherDiag,
+              { id: item.id, type: item.bpmnType, businessObject: { name: item.name } },
+              itemAnn
+            ).toLowerCase();
+            return !!(targetBaseName && itemBase && itemBase === targetBaseName);
+          });
+
+          if (matchedInXml) {
+            sharedDiagIds.add(otherDiag.id);
+          }
+        });
+
+        return sharedDiagIds;
+      }
+
+      function renderProcessHierarchy() {
+        const container = document.getElementById('process-hierarchy-tree');
+        const countBadge = document.getElementById('diagram-count-badge');
+        if (!container) return;
+        if (countBadge) countBadge.textContent = String(projectState.diagrams.length);
+        container.innerHTML = '';
+        const reusingDiagramIds = getDiagramIdsReusingSelectedElement();
+
+        projectState.groups.forEach(grp => {
+          const grpDiagrams = projectState.diagrams.filter(d => d.groupId === grp.id);
+          const groupBox = document.createElement('div');
+          groupBox.className = 'rounded-lg border studio-subtle p-2 space-y-1';
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between gap-1 text-xs font-semibold';
+
+          const titleBtn = document.createElement('button');
+          titleBtn.type = 'button';
+          titleBtn.className = 'flex items-center gap-1.5 text-left truncate flex-1';
+          titleBtn.innerHTML = `<span>▾</span><span>📁</span><span class="truncate">${escapeXml(grp.name)} (${grpDiagrams.length})</span>`;
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 shrink-0';
+
+          const addInGroupBtn = document.createElement('button');
+          addInGroupBtn.type = 'button';
+          addInGroupBtn.className = 'w-5 h-5 rounded hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-center';
+          addInGroupBtn.title = `Add diagram to ${grp.name}`;
+          addInGroupBtn.textContent = '+';
+          addInGroupBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            createNewDiagram(grp.id);
+          });
+
+          actions.appendChild(addInGroupBtn);
+
+          if (projectState.groups.length > 1) {
+            const delGrpBtn = document.createElement('button');
+            delGrpBtn.type = 'button';
+            delGrpBtn.className = 'w-5 h-5 rounded hover:bg-rose-100 text-rose-600 text-xs flex items-center justify-center';
+            delGrpBtn.title = `Remove ${grp.name}`;
+            delGrpBtn.textContent = '×';
+            delGrpBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const fallbackGroup = projectState.groups.find(g => g.id !== grp.id);
+              projectState.diagrams.forEach(d => {
+                if (d.groupId === grp.id && fallbackGroup) d.groupId = fallbackGroup.id;
+              });
+              projectState.groups = projectState.groups.filter(g => g.id !== grp.id);
+              renderAllUI();
+              markDirty(true);
+            });
+            actions.appendChild(delGrpBtn);
+          }
+
+          header.appendChild(titleBtn);
+          header.appendChild(actions);
+          groupBox.appendChild(header);
+
+          const list = document.createElement('div');
+          list.className = 'pl-4 space-y-0.5';
+          grpDiagrams.forEach(diag => {
+            const isActive = diag.id === activeDiagramId;
+            const isReusingOther = !isActive && reusingDiagramIds.has(diag.id);
+            const row = document.createElement('div');
+            row.className = `flex items-center justify-between gap-1 px-2 py-1 rounded text-xs cursor-pointer border ${
+              isActive
+                ? 'tree-item-active border-transparent'
+                : (isReusingOther
+                    ? 'process-shared-border font-medium'
+                    : 'border-transparent hover:bg-slate-200/60 dark:hover:bg-slate-800')
+            }`;
+            if (isReusingOther) {
+              row.title = 'Linked or shared with the currently selected element';
+            }
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'truncate flex-1';
+            nameSpan.textContent = `◦ ${diag.name}`;
+            nameSpan.addEventListener('click', () => switchActiveDiagram(diag.id));
+
+            row.appendChild(nameSpan);
+
+            if (projectState.diagrams.length > 1) {
+              const remBtn = document.createElement('button');
+              remBtn.type = 'button';
+              remBtn.className = 'text-slate-400 hover:text-rose-600 px-1 text-xs';
+              remBtn.title = 'Delete diagram';
+              remBtn.textContent = '×';
+              remBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                projectState.diagrams = projectState.diagrams.filter(d => d.id !== diag.id);
+                if (activeDiagramId === diag.id && projectState.diagrams[0]) {
+                  switchActiveDiagram(projectState.diagrams[0].id);
+                } else {
+                  renderAllUI();
+                }
+                markDirty(true);
+              });
+              row.appendChild(remBtn);
+            }
+
+            list.appendChild(row);
+          });
+
+          groupBox.appendChild(list);
+          container.appendChild(groupBox);
+        });
+      }
+
+      function renderActiveElementsList() {
+        const listEl = document.getElementById('active-diagram-elements-list');
+        const countEl = document.getElementById('active-elements-count');
+        if (!listEl) return;
+        const elements = getDiagramElementsList();
+        const diag = getActiveDiagram();
+        if (countEl) countEl.textContent = String(elements.length);
+        listEl.innerHTML = '';
+
+        if (!elements.length) {
+          listEl.innerHTML = '<div class="text-[11px] text-slate-400 py-1">Empty canvas — add elements from palette or drag from Ontology Model Tree.</div>';
+          return;
+        }
+
+        elements.forEach(el => {
+          const ann = diag ? getOrCreateAnnotation(diag.id, el.id) : null;
+          let shortType = isParticipantOrLane(el.type)
+            ? `Participant:${getParticipantRoleLabel(el.type)}`
+            : (el.type || 'Element').replace(/^bpmn:/, '');
+          if (el.type === 'bpmn:SubProcess') {
+            shortType = `SubProcess:${isSubProcessExpanded(el, ann) ? 'Expanded(−)' : 'Collapsed(+)'}`;
+          } else if (el.type === 'bpmn:CallActivity' && ann && ann.calledDiagramId) {
+            const targetDiag = projectState.diagrams.find(d => d.id === ann.calledDiagramId);
+            if (targetDiag) shortType = `CallActivity→${targetDiag.name}`;
+          }
+          const label = (el.businessObject && el.businessObject.name && String(el.businessObject.name).trim()) || el.id;
+          const isSelected = !!(selectedElement && selectedElement.id === el.id);
+
+          const row = document.createElement('div');
+          row.className = `px-2 py-1 rounded flex items-center justify-between gap-1 text-xs ${
+            isSelected ? 'tree-item-active' : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+          }`;
+
+          const selectBtn = document.createElement('button');
+          selectBtn.type = 'button';
+          selectBtn.className = 'flex-1 min-w-0 text-left truncate';
+          selectBtn.textContent = `[${shortType}] ${label}`;
+          selectBtn.addEventListener('click', () => {
+            selectedElement = el;
+            try { modeler.get('selection').select(el); } catch (err) {}
+            renderActiveElementsList();
+            renderOntologyModelTree();
+            renderElementInspector();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'px-1.5 py-0.5 rounded text-[11px] text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/50 shrink-0';
+          delBtn.title = 'Delete element';
+          delBtn.textContent = '🗑';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteElementById(el.id);
+          });
+
+          row.appendChild(selectBtn);
+          row.appendChild(delBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      function renderOntologyModelTree() {
+        const container = document.getElementById('ontology-model-tree');
+        const countEl = document.getElementById('ontology-tree-count');
+        if (!container) return;
+
+        const diag = getActiveDiagram();
+        const activeEls = getDiagramElementsList();
+        const activeById = new Map(activeEls.map(el => [el.id, el]));
+
+        const entries = [];
+        const seenCanonicalElementIds = new Set();
+
+        projectState.diagrams.forEach(d => {
+          const isCurrentDiag = !!(diag && d.id === diag.id);
+          const xmlElements = isCurrentDiag
+            ? activeEls.map(el => ({
+                id: el.id,
+                bpmnType: el.type,
+                name: (el.businessObject && el.businessObject.name) || ''
+              }))
+            : parseDiagramElementsFromXml(d.xml);
+
+          const seenIds = new Set();
+          xmlElements.forEach(item => {
+            if (!item.id || item.id === '__implicitroot' || item.id.toLowerCase().includes('implicitroot')) return;
+            seenIds.add(item.id);
+            const key = `${d.id}::${item.id}`;
+            const ann = getOrCreateAnnotation(d.id, item.id);
+            if (item.bpmnType && (!isCurrentDiag || !ann.bpmnType)) {
+              ann.bpmnType = item.bpmnType;
+            }
+
+            const canonicalId = ann.canonicalElementId || item.id;
+            const semanticKey = ann.lineageKey || canonicalId;
+            const inActive = !!(isCurrentDiag && activeById.has(item.id));
+            const liveEl = inActive ? activeById.get(item.id) : null;
+            const syntheticEl = liveEl || { id: item.id, type: item.bpmnType, businessObject: { name: item.name } };
+            const resolvedType = (liveEl && liveEl.type) || ann.bpmnType || item.bpmnType || 'bpmn:Task';
+
+            let displayIndividual = '';
+            let baseName = getCanonicalBaseElementName(d, syntheticEl, ann);
+            const effectiveScope = getEffectiveScopeForElement(canonicalId, ann);
+            ann.iriScope = effectiveScope;
+
+            if (resolvedType === 'bpmn:CallActivity' && ann.calledDiagramId) {
+              const targetDiag = projectState.diagrams.find(td => td.id === ann.calledDiagramId);
+              const targetLocal = sanitizeLocalName(targetDiag ? targetDiag.name : (ann.calledProcessId || 'CalledProcess'));
+              displayIndividual = `Process_${targetLocal}`;
+              baseName = `Process_${targetLocal}`;
+            } else if (resolvedType === 'bpmn:SubProcess') {
+              const subBase = baseName || 'Embedded_SubProcess';
+              const scopePrefix = effectiveScope === 'global'
+                ? sanitizeLocalName(projectState.projectName)
+                : sanitizeLocalName(d.name);
+              displayIndividual = `${scopePrefix}_SubProcess_${subBase}`;
+            } else {
+              const scopePrefix = effectiveScope === 'global'
+                ? sanitizeLocalName(projectState.projectName)
+                : sanitizeLocalName(d.name);
+              displayIndividual = `${scopePrefix}_${baseName}`;
+            }
+
+            const existingIdx = entries.findIndex(e => e.semanticKey === semanticKey || e.canonicalElementId === canonicalId);
+            if (existingIdx !== -1) {
+              const prev = entries[existingIdx];
+              prev.inActive = prev.inActive || inActive;
+              prev.bpmnType = resolvedType;
+              prev.category = getOntologyCategory(resolvedType);
+              prev.displayIndividual = displayIndividual;
+              prev.baseName = baseName;
+              prev.annotation.iriScope = effectiveScope;
+              prev.annotation.bpmnType = resolvedType;
+              if (inActive) {
+                prev.diagramId = d.id;
+                prev.elementId = item.id;
+                prev.key = key;
+              }
+              return;
+            }
+
+            seenCanonicalElementIds.add(canonicalId);
+            entries.push({
+              key,
+              semanticKey,
+              canonicalElementId: canonicalId,
+              diagramId: d.id,
+              elementId: item.id,
+              baseName,
+              displayIndividual,
+              category: getOntologyCategory(resolvedType),
+              bpmnType: resolvedType,
+              inActive,
+              annotation: ann
+            });
+          });
+        });
+
+        if (countEl) countEl.textContent = String(entries.length);
+        container.innerHTML = '';
+
+        const categories = ['SubProcess', 'CallActivity', 'Participant', 'Event', 'Gateway', 'FlowNode', 'SequenceFlow'];
+        categories.forEach(cat => {
+          const items = entries.filter(item => item.category === cat);
+          if (!items.length) return;
+
+          const catBlock = document.createElement('div');
+          catBlock.className = 'space-y-1';
+
+          const catHeader = document.createElement('div');
+          catHeader.className = 'text-xs font-semibold flex items-center gap-1.5 text-slate-700 dark:text-slate-200';
+          catHeader.innerHTML = `<span>▾</span><span>📁</span><span>${escapeXml(cat)} (${items.length})</span>`;
+          catBlock.appendChild(catHeader);
+
+          items.forEach(ent => {
+            const isSelected = !!(selectedElement && ent.inActive && ent.canonicalElementId === (getOrCreateAnnotation(diag?.id, selectedElement.id).canonicalElementId || selectedElement.id));
+            const row = document.createElement('div');
+            row.draggable = true;
+            row.className = `px-2 py-1 rounded text-xs flex items-center justify-between gap-1.5 cursor-grab ${
+              isSelected
+                ? 'ontology-tree-active'
+                : (ent.inActive ? 'bg-emerald-50/90 dark:bg-emerald-950/30 border border-transparent' : 'hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent')
+            }`;
+
+            const left = document.createElement('span');
+            left.className = 'truncate flex items-center gap-1';
+            const scopeIcon = ent.bpmnType === 'bpmn:CallActivity'
+              ? '⇄'
+              : (ent.annotation && ent.annotation.iriScope === 'global' ? '🌐' : '📌');
+            const scopeTitle = ent.bpmnType === 'bpmn:CallActivity'
+              ? 'Reused Process IRI'
+              : (ent.annotation && ent.annotation.iriScope === 'global' ? 'Global Scope' : 'Process Scope');
+            const roleTag = isParticipantOrLane(ent.bpmnType)
+              ? `<span class="px-1 rounded text-[9px] font-semibold bg-teal-100 dark:bg-teal-900/60 text-teal-800 dark:text-teal-200 shrink-0">${getParticipantRoleLabel(ent.bpmnType)}</span>`
+              : '';
+            left.innerHTML = `<span title="${scopeTitle}" class="shrink-0">${scopeIcon}</span>${getBpmnTypeBadgeHtml(ent.bpmnType)}${roleTag}<span class="truncate">${escapeXml(ent.displayIndividual)}</span>`;
+            row.appendChild(left);
+
+            if (ent.inActive) {
+              const badge = document.createElement('span');
+              badge.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500 text-white shrink-0';
+              badge.textContent = 'IN PROCESS';
+              row.appendChild(badge);
+            }
+
+            row.addEventListener('click', () => {
+              if (!ent.inActive || !modeler) return;
+              const live = modeler.get('elementRegistry').get(ent.elementId);
+              if (live) {
+                selectedElement = live;
+                try { modeler.get('selection').select(live); } catch (err) {}
+                renderAllUI();
+              }
+            });
+
+            row.addEventListener('dragstart', (e) => {
+              const payload = {
+                key: ent.key,
+                canonicalElementId: ent.canonicalElementId,
+                diagramId: ent.diagramId,
+                elementId: ent.elementId,
+                baseName: ent.baseName,
+                bpmnType: ent.bpmnType,
+                displayIndividual: ent.displayIndividual,
+                annotation: JSON.parse(JSON.stringify(ent.annotation || {}))
+              };
+              draggedOntologyEntry = payload;
+              if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'copyMove';
+                e.dataTransfer.setData('text/plain', JSON.stringify(payload));
+              }
+            });
+
+            row.addEventListener('dragend', () => {
+              draggedOntologyEntry = null;
+            });
+
+            catBlock.appendChild(row);
+          });
+
+          container.appendChild(catBlock);
+        });
+      }
+
+      function renderElementInspector() {
+        const noElMsg = document.getElementById('no-element-selected-msg');
+        const fieldsBox = document.getElementById('element-inspector-fields');
+        const idInput = document.getElementById('el-id-input');
+        const coreClassInput = document.getElementById('el-core-class-input');
+        const labelInput = document.getElementById('el-label-input');
+        const commentInput = document.getElementById('el-comment-input');
+        const domainSelect = document.getElementById('el-domain-class-select');
+        const iriPreview = document.getElementById('el-computed-iri-preview');
+        const customPropsList = document.getElementById('custom-props-list');
+        const relBox = document.getElementById('el-semantic-relations-box');
+        const relList = document.getElementById('el-semantic-relations-list');
+        const subBox = document.getElementById('el-subprocess-box');
+        const subBadge = document.getElementById('el-subprocess-state-badge');
+        const callBox = document.getElementById('el-call-activity-box');
+        const callInfo = document.getElementById('el-call-activity-target-info');
+        const callActions = document.getElementById('el-call-activity-actions');
+
+        const diag = getActiveDiagram();
+        const liveEl = selectedElement && modeler
+          ? modeler.get('elementRegistry').get(selectedElement.id)
+          : null;
+
+        if (!liveEl || liveEl.id === '__implicitroot' || liveEl.type === 'bpmn:Process') {
+          if (noElMsg) noElMsg.classList.remove('hidden');
+          if (fieldsBox) fieldsBox.classList.add('hidden');
+          return;
+        }
+
+        selectedElement = liveEl;
+        if (noElMsg) noElMsg.classList.add('hidden');
+        if (fieldsBox) fieldsBox.classList.remove('hidden');
+
+        const ann = getOrCreateAnnotation(diag.id, liveEl.id);
+        const currentName = (liveEl.businessObject && liveEl.businessObject.name) || '';
+
+        if (idInput) idInput.value = liveEl.id;
+        if (coreClassInput) {
+          coreClassInput.value = isParticipantOrLane(liveEl.type)
+            ? `bpmn:Participant (${getParticipantRoleLabel(liveEl.type)})`
+            : (liveEl.type || 'bpmn:FlowNode');
+        }
+
+        if (subBox) {
+          if (liveEl.type === 'bpmn:SubProcess') {
+            subBox.classList.remove('hidden');
+            const expanded = isSubProcessExpanded(liveEl, ann);
+            if (subBadge) {
+              subBadge.textContent = expanded ? 'Expanded (−)' : 'Collapsed (+)';
+            }
+          } else {
+            subBox.classList.add('hidden');
+          }
+        }
+
+        if (callBox) {
+          if (liveEl.type === 'bpmn:CallActivity') {
+            callBox.classList.remove('hidden');
+            const targetDiag = ann.calledDiagramId
+              ? projectState.diagrams.find(d => d.id === ann.calledDiagramId)
+              : null;
+            if (targetDiag) {
+              const targetIri = computeProcessIri(targetDiag);
+              if (callInfo) {
+                callInfo.innerHTML = `<div><strong>Target:</strong> ${escapeXml(targetDiag.name)}</div><div class="font-mono text-[10px] text-indigo-600 dark:text-indigo-400 mt-0.5">${escapeXml(targetIri)}</div>`;
+              }
+              if (callActions) callActions.classList.remove('hidden');
+            } else {
+              if (callInfo) {
+                callInfo.innerHTML = `No called process linked yet. Click <strong>Link</strong> to select a process from this project.`;
+              }
+              if (callActions) callActions.classList.add('hidden');
+            }
+          } else {
+            callBox.classList.add('hidden');
+          }
+        }
+
+        if (labelInput && document.activeElement !== labelInput) {
+          labelInput.value = currentName;
+        }
+        if (commentInput && document.activeElement !== commentInput) {
+          commentInput.value = ann.comment || '';
+        }
+
+        const scopeRadios = document.querySelectorAll('input[name="el-iri-scope"]');
+        scopeRadios.forEach(r => {
+          r.checked = r.value === (ann.iriScope || 'process');
+        });
+
+        if (domainSelect) {
+          domainSelect.innerHTML = '<option value="">-- Select Ontology Class --</option>';
+          projectState.ontology.classes.forEach(cls => {
+            const opt = document.createElement('option');
+            opt.value = cls.id;
+            opt.textContent = cls.label;
+            if (ann.domainClassId === cls.id) opt.selected = true;
+            domainSelect.appendChild(opt);
+          });
+        }
+
+        if (iriPreview) {
+          iriPreview.textContent = computeElementIri(diag, liveEl, ann);
+        }
+
+        if (relBox && relList) {
+          const relLines = [];
+          const registry = modeler.get('elementRegistry');
+          if (liveEl.type === 'bpmn:Participant' && Array.isArray(ann.includesLanes) && ann.includesLanes.length) {
+            ann.includesLanes.forEach(laneId => {
+              const lEl = registry.get(laneId);
+              const lName = (lEl && lEl.businessObject && lEl.businessObject.name) || laneId;
+              relLines.push(`<div><span class="font-mono text-teal-600 dark:text-teal-400">ex:includesLane</span> → <span class="font-semibold">${escapeXml(lName)}</span></div>`);
+            });
+          }
+          if (isParticipantOrLane(liveEl.type) && Array.isArray(ann.assignedElementIds) && ann.assignedElementIds.length) {
+            ann.assignedElementIds.forEach(targetId => {
+              const tEl = registry.get(targetId);
+              const tName = (tEl && tEl.businessObject && tEl.businessObject.name) || targetId;
+              relLines.push(`<div><span class="font-mono text-blue-600 dark:text-blue-400">ex:isAssignedTo</span> → <span class="font-semibold">${escapeXml(tName)}</span></div>`);
+            });
+          }
+          if (!isParticipantOrLane(liveEl.type) && ann.assignedParticipantId) {
+            const pEl = registry.get(ann.assignedParticipantId);
+            const pName = (pEl && pEl.businessObject && pEl.businessObject.name) || ann.assignedParticipantId;
+            const pRole = pEl ? getParticipantRoleLabel(pEl.type) : 'Participant';
+            relLines.push(`<div><span class="font-semibold">${escapeXml(pName)}</span> (${escapeXml(pRole)}) <span class="font-mono text-blue-600 dark:text-blue-400">ex:isAssignedTo</span> → this element</div>`);
+          }
+
+          if (relLines.length) {
+            relBox.classList.remove('hidden');
+            relList.innerHTML = relLines.join('');
+          } else {
+            relBox.classList.add('hidden');
+            relList.innerHTML = '';
+          }
+        }
+
+        if (customPropsList) {
+          customPropsList.innerHTML = '';
+          (ann.customProps || []).forEach((prop, idx) => {
+            const propRow = document.createElement('div');
+            propRow.className = 'flex items-center gap-1';
+
+            const kInput = document.createElement('input');
+            kInput.type = 'text';
+            kInput.placeholder = 'predicate';
+            kInput.value = prop.key || '';
+            kInput.className = 'flex-1 min-w-0 px-2 py-1 rounded border text-[11px] studio-surface';
+            kInput.addEventListener('input', (e) => {
+              prop.key = e.target.value;
+              markDirty(true);
+            });
+
+            const vInput = document.createElement('input');
+            vInput.type = 'text';
+            vInput.placeholder = 'value';
+            vInput.value = prop.value || '';
+            vInput.className = 'flex-1 min-w-0 px-2 py-1 rounded border text-[11px] studio-surface';
+            vInput.addEventListener('input', (e) => {
+              prop.value = e.target.value;
+              markDirty(true);
+            });
+
+            const remBtn = document.createElement('button');
+            remBtn.type = 'button';
+            remBtn.textContent = '×';
+            remBtn.className = 'px-1.5 py-0.5 rounded text-xs text-rose-600 hover:bg-rose-100';
+            remBtn.addEventListener('click', () => {
+              ann.customProps.splice(idx, 1);
+              renderElementInspector();
+              markDirty(true);
+            });
+
+            propRow.appendChild(kInput);
+            propRow.appendChild(vInput);
+            propRow.appendChild(remBtn);
+            customPropsList.appendChild(propRow);
+          });
+        }
+      }
+
+      function renderOntologyClassesPanel() {
+        const listEl = document.getElementById('ontology-classes-list');
+        if (!listEl) return;
+        listEl.innerHTML = '';
+
+        projectState.ontology.classes.forEach((cls, idx) => {
+          const card = document.createElement('div');
+          card.className = 'p-2.5 rounded-lg border studio-subtle space-y-1.5';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-2';
+
+          const labelInput = document.createElement('input');
+          labelInput.type = 'text';
+          labelInput.value = cls.label;
+          labelInput.className = 'flex-1 min-w-0 px-2 py-1 rounded border text-xs font-semibold studio-surface';
+          labelInput.addEventListener('input', (e) => {
+            cls.label = e.target.value;
+            renderElementInspector();
+            markDirty(true);
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = '×';
+          delBtn.className = 'px-1.5 py-0.5 rounded text-xs text-rose-600 hover:bg-rose-100';
+          delBtn.addEventListener('click', () => {
+            projectState.ontology.classes.splice(idx, 1);
+            renderOntologyClassesPanel();
+            renderElementInspector();
+            markDirty(true);
+          });
+
+          top.appendChild(labelInput);
+          top.appendChild(delBtn);
+
+          const descInput = document.createElement('input');
+          descInput.type = 'text';
+          descInput.value = cls.description || '';
+          descInput.placeholder = 'Class description...';
+          descInput.className = 'w-full px-2 py-1 rounded border text-[11px] studio-surface';
+          descInput.addEventListener('input', (e) => {
+            cls.description = e.target.value;
+            markDirty(true);
+          });
+
+          card.appendChild(top);
+          card.appendChild(descInput);
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderHeaderAndContextControls() {
+        const projectNameInput = document.getElementById('project-name-input');
+        const projectIriInput = document.getElementById('project-iri-input');
+        const projectTitleLabel = document.getElementById('project-title-label');
+        const diagNameInput = document.getElementById('active-diagram-name-input');
+        const diagGroupSelect = document.getElementById('active-diagram-group-select');
+
+        const diag = getActiveDiagram();
+
+        if (projectNameInput && document.activeElement !== projectNameInput) {
+          projectNameInput.value = projectState.projectName;
+        }
+        if (projectIriInput && document.activeElement !== projectIriInput) {
+          projectIriInput.value = projectState.baseIri;
+        }
+        if (projectTitleLabel) {
+          projectTitleLabel.textContent = projectState.projectName || 'Untitled_Project';
+        }
+        if (diagNameInput && diag && document.activeElement !== diagNameInput) {
+          diagNameInput.value = diag.name;
+        }
+        if (diagGroupSelect && diag) {
+          diagGroupSelect.innerHTML = '';
+          projectState.groups.forEach(grp => {
+            const opt = document.createElement('option');
+            opt.value = grp.id;
+            opt.textContent = grp.name;
+            if (grp.id === diag.groupId) opt.selected = true;
+            diagGroupSelect.appendChild(opt);
+          });
+        }
+      }
+
+      function renderAllUI() {
+        renderHeaderAndContextControls();
+        renderProcessHierarchy();
+        renderActiveElementsList();
+        renderOntologyModelTree();
+        renderElementInspector();
+        renderOntologyClassesPanel();
+      }
+
+      function collectStructuredOntologyGraph() {
+        const baseIri = getNormalizedOntologyBaseIri();
+        const ontologyDocumentIri = baseIri.replace(/#$/, '');
+        const activeDiag = getActiveDiagram();
+        const activeEls = getDiagramElementsList();
+        const activeLiveRelations = computeParticipantRelationsFromLiveDiagram(activeDiag);
+
+        const individualsMap = new Map();
+        const processRecords = [];
+
+        projectState.diagrams.forEach(d => {
+          const isCurrent = !!(activeDiag && d.id === activeDiag.id);
+          const procIri = computeProcessIri(d);
+          const grp = projectState.groups.find(g => g.id === d.groupId);
+
+          let elements = [];
+          let poolIncludesLanes = {};
+          let elementAssignedTo = {};
+
+          if (isCurrent) {
+            elements = activeEls.map(el => ({
+              id: el.id,
+              bpmnType: el.type,
+              name: (el.businessObject && el.businessObject.name) || '',
+              sourceRef: (el.businessObject && el.businessObject.sourceRef && el.businessObject.sourceRef.id) || '',
+              targetRef: (el.businessObject && el.businessObject.targetRef && el.businessObject.targetRef.id) || '',
+              calledElement: (el.businessObject && el.businessObject.calledElement) || ''
+            }));
+            poolIncludesLanes = activeLiveRelations.poolIncludesLanes;
+            elementAssignedTo = activeLiveRelations.elementAssignedTo;
+          } else {
+            const parsed = parseDiagramModelFromXml(d.xml);
+            elements = parsed.elements;
+            poolIncludesLanes = parsed.poolIncludesLanes;
+            elementAssignedTo = parsed.elementAssignedTo;
+          }
+
+          const elementIdToIri = {};
+          const procElementIris = [];
+
+          elements.forEach(item => {
+            if (!item.id || item.id === '__implicitroot') return;
+            const ann = getOrCreateAnnotation(d.id, item.id);
+            const syntheticEl = { id: item.id, type: item.bpmnType, businessObject: { name: item.name, calledElement: item.calledElement } };
+            const rawIri = computeElementIri(d, syntheticEl, ann);
+            const localPart = rawIri.includes('#') ? rawIri.split('#').pop() : rawIri.split('/').pop();
+            const iri = `${baseIri}${localPart}`;
+            const baseName = getCanonicalBaseElementName(d, syntheticEl, ann);
+            elementIdToIri[item.id] = iri;
+            procElementIris.push(iri);
+
+            const specificClass = (item.bpmnType || 'bpmn:FlowNode').replace(/^bpmn:/, '');
+            const parentCategory = getOntologyCategory(item.bpmnType);
+            const types = new Set([specificClass, parentCategory]);
+            if (item.bpmnType === 'bpmn:Participant') types.add('Pool');
+            if (item.bpmnType === 'bpmn:Lane') types.add('Lane');
+            if (item.bpmnType === 'bpmn:SubProcess') types.add('Activity');
+            if (item.bpmnType === 'bpmn:CallActivity') types.add('Activity');
+            if (ann.domainClassId) {
+              const domCls = projectState.ontology.classes.find(c => c.id === ann.domainClassId);
+              if (domCls) types.add(sanitizeLocalName(domCls.label) || domCls.id);
+            }
+
+            let callsProcessIri = '';
+            if (item.bpmnType === 'bpmn:CallActivity' && ann.calledDiagramId) {
+              const targetDiag = projectState.diagrams.find(td => td.id === ann.calledDiagramId);
+              callsProcessIri = targetDiag ? computeProcessIri(targetDiag) : (ann.calledProcessIri || '');
+            }
+
+            if (!individualsMap.has(iri)) {
+              individualsMap.set(iri, {
+                iri,
+                label: (item.name && item.name.trim()) || baseName.replace(/_/g, ' '),
+                comment: ann.comment || '',
+                types: Array.from(types),
+                includesLaneIris: [],
+                isAssignedToIris: [],
+                callsProcessIri,
+                sourceRefIri: '',
+                targetRefIri: '',
+                customProps: Array.isArray(ann.customProps) ? ann.customProps.filter(p => p && p.key) : []
+              });
+            } else {
+              const existing = individualsMap.get(iri);
+              types.forEach(t => { if (!existing.types.includes(t)) existing.types.push(t); });
+              if (!existing.comment && ann.comment) existing.comment = ann.comment;
+              if (!existing.callsProcessIri && callsProcessIri) existing.callsProcessIri = callsProcessIri;
+            }
+          });
+
+          elements.forEach(item => {
+            if (item.bpmnType !== 'bpmn:SequenceFlow') return;
+            const flowIri = elementIdToIri[item.id];
+            const ind = flowIri && individualsMap.get(flowIri);
+            if (!ind) return;
+            if (item.sourceRef && elementIdToIri[item.sourceRef]) ind.sourceRefIri = elementIdToIri[item.sourceRef];
+            if (item.targetRef && elementIdToIri[item.targetRef]) ind.targetRefIri = elementIdToIri[item.targetRef];
+          });
+
+          Object.entries(poolIncludesLanes).forEach(([poolId, laneIds]) => {
+            const poolIri = elementIdToIri[poolId];
+            const poolInd = poolIri && individualsMap.get(poolIri);
+            if (!poolInd) return;
+            (laneIds || []).forEach(laneId => {
+              const laneIri = elementIdToIri[laneId];
+              if (laneIri && !poolInd.includesLaneIris.includes(laneIri)) {
+                poolInd.includesLaneIris.push(laneIri);
+              }
+            });
+          });
+
+          Object.entries(elementAssignedTo).forEach(([elId, participantId]) => {
+            const partIri = elementIdToIri[participantId];
+            const elIri = elementIdToIri[elId];
+            const partInd = partIri && individualsMap.get(partIri);
+            if (partInd && elIri && !partInd.isAssignedToIris.includes(elIri)) {
+              partInd.isAssignedToIris.push(elIri);
+            }
+          });
+
+          processRecords.push({
+            iri: procIri,
+            label: d.name,
+            groupLabel: grp ? grp.name : '',
+            elementIris: procElementIris
+          });
+        });
+
+        const projectLocal = sanitizeLocalName(projectState.projectName) || 'Project';
+        return {
+          baseIri,
+          ontologyDocumentIri,
+          projectIndividualIri: `${baseIri}${projectLocal}`,
+          projectName: projectState.projectName,
+          processes: processRecords,
+          individuals: Array.from(individualsMap.values())
+        };
+      }
+
+      function generateRdfXml() {
+        const graph = collectStructuredOntologyGraph();
+        const lines = [
+          `<?xml version="1.0" encoding="UTF-8"?>`,
+          `<rdf:RDF xmlns="${escapeXml(graph.baseIri)}"`,
+          `     xml:base="${escapeXml(graph.ontologyDocumentIri)}"`,
+          `     xmlns:owl="http://www.w3.org/2002/07/owl#"`,
+          `     xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"`,
+          `     xmlns:xml="http://www.w3.org/XML/1998/namespace"`,
+          `     xmlns:xsd="http://www.w3.org/2001/XMLSchema#"`,
+          `     xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"`,
+          `     xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL#">`,
+          ``,
+          `    <owl:Ontology rdf:about="${escapeXml(graph.ontologyDocumentIri)}">`,
+          `        <rdfs:label>${escapeXml(graph.projectName)}</rdfs:label>`,
+          `        <rdfs:comment>Generated by Enterprise Process Ontology Studio v4.2</rdfs:comment>`,
+          `    </owl:Ontology>`,
+          ``,
+          `    <!-- Object Properties -->`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}hasProcess">`,
+          `        <rdfs:label>hasProcess</rdfs:label>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}Project"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}Process"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}hasElement">`,
+          `        <rdfs:label>hasElement</rdfs:label>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}Process"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}callsProcess">`,
+          `        <rdfs:label>callsProcess</rdfs:label>`,
+          `        <rdfs:comment>Links a BPMN CallActivity to the reused target Process individual.</rdfs:comment>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}CallActivity"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}Process"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}includesLane">`,
+          `        <rdfs:label>includesLane</rdfs:label>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}Pool"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}Lane"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}isAssignedTo">`,
+          `        <rdfs:label>isAssignedTo</rdfs:label>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}Participant"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}sourceRef">`,
+          `        <rdfs:label>sourceRef</rdfs:label>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}SequenceFlow"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}FlowNode"/>`,
+          `    </owl:ObjectProperty>`,
+          `    <owl:ObjectProperty rdf:about="${escapeXml(graph.baseIri)}targetRef">`,
+          `        <rdfs:label>targetRef</rdfs:label>`,
+          `        <rdfs:domain rdf:resource="${escapeXml(graph.baseIri)}SequenceFlow"/>`,
+          `        <rdfs:range rdf:resource="${escapeXml(graph.baseIri)}FlowNode"/>`,
+          `    </owl:ObjectProperty>`,
+          ``,
+          `    <!-- Core BPMN-OWL Class Hierarchy -->`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Project"><rdfs:label>Project</rdfs:label></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Process"><rdfs:label>Process</rdfs:label></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}BPMNElement"><rdfs:label>BPMNElement</rdfs:label></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}SubProcess">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Activity"/>`,
+          `        <rdfs:label>SubProcess</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}CallActivity">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Activity"/>`,
+          `        <rdfs:label>CallActivity</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Participant">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `        <rdfs:label>Participant</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Pool">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Participant"/>`,
+          `        <rdfs:label>Pool</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Lane">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Participant"/>`,
+          `        <rdfs:label>Lane</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Event">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `        <rdfs:label>Event</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}StartEvent"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Event"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}EndEvent"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Event"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}IntermediateCatchEvent"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Event"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}IntermediateThrowEvent"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Event"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}BoundaryEvent"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Event"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Gateway">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `        <rdfs:label>Gateway</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}ExclusiveGateway"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Gateway"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}ParallelGateway"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Gateway"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}InclusiveGateway"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Gateway"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}FlowNode">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `        <rdfs:label>FlowNode</rdfs:label>`,
+          `    </owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Activity"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}FlowNode"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}Task"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Activity"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}UserTask"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Task"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}ServiceTask"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Task"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}BusinessRuleTask"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Task"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}ScriptTask"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Task"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}ManualTask"><rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}Task"/></owl:Class>`,
+          `    <owl:Class rdf:about="${escapeXml(graph.baseIri)}SequenceFlow">`,
+          `        <rdfs:subClassOf rdf:resource="${escapeXml(graph.baseIri)}BPMNElement"/>`,
+          `        <rdfs:label>SequenceFlow</rdfs:label>`,
+          `    </owl:Class>`,
+          ``,
+          `    <!-- User-Defined Domain Ontology Classes -->`
+        ];
+
+        projectState.ontology.classes.forEach(cls => {
+          const local = sanitizeLocalName(cls.label) || cls.id;
+          lines.push(`    <owl:Class rdf:about="${escapeXml(graph.baseIri)}${escapeXml(local)}">`);
+          lines.push(`        <rdfs:label>${escapeXml(cls.label)}</rdfs:label>`);
+          if (cls.description) {
+            lines.push(`        <rdfs:comment>${escapeXml(cls.description)}</rdfs:comment>`);
+          }
+          lines.push(`    </owl:Class>`);
+        });
+
+        lines.push(``);
+        lines.push(`    <!-- Project & Process Individuals -->`);
+        lines.push(`    <owl:NamedIndividual rdf:about="${escapeXml(graph.projectIndividualIri)}">`);
+        lines.push(`        <rdf:type rdf:resource="${escapeXml(graph.baseIri)}Project"/>`);
+        lines.push(`        <rdfs:label>${escapeXml(graph.projectName)}</rdfs:label>`);
+        graph.processes.forEach(proc => {
+          lines.push(`        <hasProcess rdf:resource="${escapeXml(proc.iri)}"/>`);
+        });
+        lines.push(`    </owl:NamedIndividual>`);
+
+        graph.processes.forEach(proc => {
+          lines.push(`    <owl:NamedIndividual rdf:about="${escapeXml(proc.iri)}">`);
+          lines.push(`        <rdf:type rdf:resource="${escapeXml(graph.baseIri)}Process"/>`);
+          lines.push(`        <rdfs:label>${escapeXml(proc.label)}</rdfs:label>`);
+          if (proc.groupLabel) {
+            lines.push(`        <rdfs:comment>Group: ${escapeXml(proc.groupLabel)}</rdfs:comment>`);
+          }
+          proc.elementIris.forEach(elIri => {
+            lines.push(`        <hasElement rdf:resource="${escapeXml(elIri)}"/>`);
+          });
+          lines.push(`    </owl:NamedIndividual>`);
+        });
+
+        lines.push(``);
+        lines.push(`    <!-- BPMN Element & Participant Individuals -->`);
+        graph.individuals.forEach(ind => {
+          lines.push(`    <owl:NamedIndividual rdf:about="${escapeXml(ind.iri)}">`);
+          ind.types.forEach(t => {
+            lines.push(`        <rdf:type rdf:resource="${escapeXml(graph.baseIri)}${escapeXml(t)}"/>`);
+          });
+          if (ind.label) {
+            lines.push(`        <rdfs:label>${escapeXml(ind.label)}</rdfs:label>`);
+          }
+          if (ind.comment) {
+            lines.push(`        <rdfs:comment>${escapeXml(ind.comment)}</rdfs:comment>`);
+          }
+          if (ind.callsProcessIri) {
+            lines.push(`        <callsProcess rdf:resource="${escapeXml(ind.callsProcessIri)}"/>`);
+          }
+          if (ind.sourceRefIri) {
+            lines.push(`        <sourceRef rdf:resource="${escapeXml(ind.sourceRefIri)}"/>`);
+          }
+          if (ind.targetRefIri) {
+            lines.push(`        <targetRef rdf:resource="${escapeXml(ind.targetRefIri)}"/>`);
+          }
+          ind.includesLaneIris.forEach(laneIri => {
+            lines.push(`        <includesLane rdf:resource="${escapeXml(laneIri)}"/>`);
+          });
+          ind.isAssignedToIris.forEach(targetIri => {
+            lines.push(`        <isAssignedTo rdf:resource="${escapeXml(targetIri)}"/>`);
+          });
+          ind.customProps.forEach(prop => {
+            const pKey = sanitizeLocalName(prop.key);
+            if (!pKey) return;
+            lines.push(`        <${pKey}>${escapeXml(prop.value || '')}</${pKey}>`);
+          });
+          lines.push(`    </owl:NamedIndividual>`);
+        });
+
+        lines.push(`</rdf:RDF>`);
+        return lines.join('\n');
+      }
+
+      function generateRdfTurtle() {
+        const graph = collectStructuredOntologyGraph();
+        const lines = [
+          `@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .`,
+          `@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .`,
+          `@prefix owl: <http://www.w3.org/2002/07/owl#> .`,
+          `@prefix bpmn: <http://www.omg.org/spec/BPMN/20100524/MODEL#> .`,
+          `@prefix ex: <${graph.baseIri}> .`,
+          ``,
+          `<${graph.ontologyDocumentIri}> a owl:Ontology ;`,
+          `  rdfs:label "${String(graph.projectName || '').replace(/"/g, '\\"')}" .`,
+          ``,
+          `ex:hasProcess a owl:ObjectProperty ; rdfs:domain ex:Project ; rdfs:range ex:Process .`,
+          `ex:hasElement a owl:ObjectProperty ; rdfs:domain ex:Process ; rdfs:range ex:BPMNElement .`,
+          `ex:callsProcess a owl:ObjectProperty ; rdfs:domain ex:CallActivity ; rdfs:range ex:Process .`,
+          `ex:includesLane a owl:ObjectProperty ; rdfs:domain ex:Pool ; rdfs:range ex:Lane .`,
+          `ex:isAssignedTo a owl:ObjectProperty ; rdfs:domain ex:Participant ; rdfs:range ex:BPMNElement .`,
+          `ex:sourceRef a owl:ObjectProperty ; rdfs:domain ex:SequenceFlow ; rdfs:range ex:FlowNode .`,
+          `ex:targetRef a owl:ObjectProperty ; rdfs:domain ex:SequenceFlow ; rdfs:range ex:FlowNode .`,
+          ``,
+          `ex:Project a owl:Class .`,
+          `ex:Process a owl:Class .`,
+          `ex:BPMNElement a owl:Class .`,
+          `ex:FlowNode a owl:Class ; rdfs:subClassOf ex:BPMNElement .`,
+          `ex:Activity a owl:Class ; rdfs:subClassOf ex:FlowNode .`,
+          `ex:SubProcess a owl:Class ; rdfs:subClassOf ex:Activity .`,
+          `ex:CallActivity a owl:Class ; rdfs:subClassOf ex:Activity .`,
+          `ex:Participant a owl:Class ; rdfs:subClassOf ex:BPMNElement .`,
+          `ex:Pool a owl:Class ; rdfs:subClassOf ex:Participant .`,
+          `ex:Lane a owl:Class ; rdfs:subClassOf ex:Participant .`,
+          `ex:Event a owl:Class ; rdfs:subClassOf ex:BPMNElement .`,
+          `ex:Gateway a owl:Class ; rdfs:subClassOf ex:BPMNElement .`,
+          `ex:SequenceFlow a owl:Class ; rdfs:subClassOf ex:BPMNElement .`,
+          ``
+        ];
+
+        projectState.ontology.classes.forEach(cls => {
+          const local = sanitizeLocalName(cls.label) || cls.id;
+          lines.push(`ex:${local} a owl:Class ;`);
+          lines.push(`  rdfs:label "${String(cls.label || '').replace(/"/g, '\\"')}" ;`);
+          if (cls.description) {
+            lines.push(`  rdfs:comment "${String(cls.description).replace(/"/g, '\\"')}" ;`);
+          }
+          lines.push(`  .`);
+          lines.push('');
+        });
+
+        lines.push(`<${graph.projectIndividualIri}> a owl:NamedIndividual, ex:Project ;`);
+        lines.push(`  rdfs:label "${String(graph.projectName || '').replace(/"/g, '\\"')}" ;`);
+        graph.processes.forEach(proc => {
+          lines.push(`  ex:hasProcess <${proc.iri}> ;`);
+        });
+        lines.push(`  .`);
+        lines.push('');
+
+        graph.processes.forEach(proc => {
+          lines.push(`<${proc.iri}> a owl:NamedIndividual, ex:Process ;`);
+          lines.push(`  rdfs:label "${String(proc.label || '').replace(/"/g, '\\"')}" ;`);
+          proc.elementIris.forEach(elIri => {
+            lines.push(`  ex:hasElement <${elIri}> ;`);
+          });
+          lines.push(`  .`);
+          lines.push('');
+        });
+
+        graph.individuals.forEach(ind => {
+          const typeList = ['owl:NamedIndividual', ...ind.types.map(t => `ex:${t}`)].join(', ');
+          lines.push(`<${ind.iri}> a ${typeList} ;`);
+          if (ind.label) {
+            lines.push(`  rdfs:label "${String(ind.label).replace(/"/g, '\\"')}" ;`);
+          }
+          if (ind.comment) {
+            lines.push(`  rdfs:comment "${String(ind.comment).replace(/"/g, '\\"')}" ;`);
+          }
+          if (ind.callsProcessIri) {
+            lines.push(`  ex:callsProcess <${ind.callsProcessIri}> ;`);
+          }
+          if (ind.sourceRefIri) {
+            lines.push(`  ex:sourceRef <${ind.sourceRefIri}> ;`);
+          }
+          if (ind.targetRefIri) {
+            lines.push(`  ex:targetRef <${ind.targetRefIri}> ;`);
+          }
+          ind.includesLaneIris.forEach(laneIri => {
+            lines.push(`  ex:includesLane <${laneIri}> ;`);
+          });
+          ind.isAssignedToIris.forEach(targetIri => {
+            lines.push(`  ex:isAssignedTo <${targetIri}> ;`);
+          });
+          lines.push(`  .`);
+          lines.push('');
+        });
+
+        return lines.join('\n');
+      }
+
+      function updateRdfModalPreview() {
+        const content = document.getElementById('rdf-modal-content');
+        const xmlTab = document.getElementById('rdf-preview-xml-tab');
+        const ttlTab = document.getElementById('rdf-preview-ttl-tab');
+        if (!content) return;
+        if (rdfPreviewFormat === 'ttl') {
+          content.textContent = generateRdfTurtle();
+          if (ttlTab) ttlTab.className = 'px-2 py-0.5 rounded bg-white dark:bg-slate-900 font-semibold';
+          if (xmlTab) xmlTab.className = 'px-2 py-0.5 rounded text-slate-500';
+        } else {
+          content.textContent = generateRdfXml();
+          if (xmlTab) xmlTab.className = 'px-2 py-0.5 rounded bg-white dark:bg-slate-900 font-semibold';
+          if (ttlTab) ttlTab.className = 'px-2 py-0.5 rounded text-slate-500';
+        }
+      }
+
+      function setupMenusAndPopovers() {
+        const pairs = [
+          ['menu-file-btn', 'file-menu-popover'],
+          ['menu-edit-btn', 'edit-menu-popover'],
+          ['menu-export-btn', 'export-menu-popover'],
+          ['menu-view-btn', 'view-menu-popover'],
+          ['menu-help-btn', 'help-menu-popover']
+        ];
+
+        const closeAllMenus = () => {
+          pairs.forEach(([, popId]) => {
+            document.getElementById(popId)?.classList.add('hidden');
+          });
+          document.getElementById('add-anything-popover')?.classList.add('hidden');
+          document.getElementById('link-process-popover')?.classList.add('hidden');
+        };
+
+        pairs.forEach(([btnId, popId]) => {
+          const btn = document.getElementById(btnId);
+          const pop = document.getElementById(popId);
+          if (!btn || !pop) return;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const willOpen = pop.classList.contains('hidden');
+            closeAllMenus();
+            if (willOpen) {
+              const rect = btn.getBoundingClientRect();
+              pop.style.top = `${Math.round(rect.bottom + 6)}px`;
+              pop.style.left = `${Math.max(8, Math.round(rect.left))}px`;
+              pop.classList.remove('hidden');
+            }
+          });
+        });
+
+        document.addEventListener('click', () => closeAllMenus());
+
+        document.querySelectorAll('[data-edit-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = btn.getAttribute('data-edit-action');
+            closeAllMenus();
+            if (act === 'undo') performUndo();
+            else if (act === 'redo') performRedo();
+            else if (act === 'copy') performCopy(false);
+            else if (act === 'cut') performCopy(true);
+            else if (act === 'paste') performPaste();
+          });
+        });
+
+        document.querySelectorAll('[data-file-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = btn.getAttribute('data-file-action');
+            closeAllMenus();
+            if (act === 'new') {
+              projectState.diagrams = [
+                { id: 'diag_global_o2c', name: 'Global Order-to-Cash (O2C)', groupId: 'grp_global', xml: createGlobalCashBpmnXml() },
+                { id: 'diag_regional_tax', name: 'Regional Tax & Invoicing', groupId: 'grp_regional', xml: createRegionalTaxBpmnXml() }
+              ];
+              projectState.ontology.annotations = {};
+              activeDiagramId = projectState.diagrams[0].id;
+              selectedElement = null;
+              importDiagramXml(projectState.diagrams[0].xml, () => {
+                renderAllUI();
+                markDirty(false);
+                showToast('Initialized fresh project');
+              });
+            } else if (act === 'open') {
+              document.getElementById('open-file-input')?.click();
+            } else if (act === 'save' || act === 'save-as') {
+              syncActiveDiagramXml((xml) => {
+                const payload = JSON.stringify({
+                  ...projectState,
+                  diagrams: projectState.diagrams.map(d => ({ ...d, xml: d.id === activeDiagramId ? xml : d.xml }))
+                }, null, 2);
+                const blob = new Blob([payload], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${sanitizeLocalName(projectState.projectName) || 'ontology_project'}.proj.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                markDirty(false);
+                showToast('Saved project file');
+              });
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-export-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = btn.getAttribute('data-export-action');
+            closeAllMenus();
+            if (act === 'owl') {
+              syncActiveDiagramXml(() => {
+                const rdfXml = generateRdfXml();
+                const blob = new Blob([rdfXml], { type: 'application/rdf+xml;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${sanitizeLocalName(projectState.projectName) || 'ontology'}.rdf`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Exported OWL / RDF (.rdf)');
+              });
+            } else if (act === 'ttl') {
+              syncActiveDiagramXml(() => {
+                const ttl = generateRdfTurtle();
+                const blob = new Blob([ttl], { type: 'text/turtle;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${sanitizeLocalName(projectState.projectName) || 'ontology'}.ttl`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Exported Turtle (.ttl)');
+              });
+            } else if (act === 'inspect-rdf') {
+              syncActiveDiagramXml(() => {
+                const modal = document.getElementById('rdf-modal');
+                updateRdfModalPreview();
+                if (modal) {
+                  modal.classList.remove('hidden');
+                  modal.classList.add('flex');
+                }
+              });
+            } else if (act === 'svg' && modeler) {
+              modeler.saveSVG((err, svg) => {
+                if (err || !svg) return;
+                const blob = new Blob([svg], { type: 'image/svg+xml' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${sanitizeLocalName(getActiveDiagram()?.name) || 'diagram'}.svg`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Exported SVG');
+              });
+            } else if (act === 'png' && modeler) {
+              modeler.saveSVG((err, svg) => {
+                if (err || !svg) return;
+                const img = new Image();
+                const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+                const url = URL.createObjectURL(svgBlob);
+                img.onload = () => {
+                  const canvas = document.createElement('canvas');
+                  canvas.width = img.width || 1200;
+                  canvas.height = img.height || 800;
+                  const ctx = canvas.getContext('2d');
+                  ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#0b1120' : '#ffffff';
+                  ctx.fillRect(0, 0, canvas.width, canvas.height);
+                  ctx.drawImage(img, 0, 0);
+                  URL.revokeObjectURL(url);
+                  canvas.toBlob(pngBlob => {
+                    if (!pngBlob) return;
+                    const pUrl = URL.createObjectURL(pngBlob);
+                    const a = document.createElement('a');
+                    a.href = pUrl;
+                    a.download = `${sanitizeLocalName(getActiveDiagram()?.name) || 'diagram'}.png`;
+                    a.click();
+                    URL.revokeObjectURL(pUrl);
+                    showToast('Exported PNG');
+                  });
+                };
+                img.src = url;
+              });
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-view-action]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = btn.getAttribute('data-view-action');
+            closeAllMenus();
+            if (!modeler) return;
+            const canvas = modeler.get('canvas');
+            if (act === 'fit') canvas.zoom('fit-viewport', 'auto');
+            else if (act === 'zoom-in') canvas.zoom(canvas.zoom() * 1.15);
+            else if (act === 'zoom-out') canvas.zoom(canvas.zoom() * 0.85);
+            else if (act === 'mode-diagram') setWorkspaceViewMode('diagram');
+            else if (act === 'mode-split') setWorkspaceViewMode('split');
+          });
+        });
+      }
+
+      function setWorkspaceViewMode(mode) {
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+        const centerPanel = document.getElementById('center-panel');
+        const btnDiag = document.getElementById('view-mode-diagram');
+        const btnOnt = document.getElementById('view-mode-ontology');
+        const btnSplit = document.getElementById('view-mode-split');
+
+        [btnDiag, btnOnt, btnSplit].forEach(b => {
+          if (!b) return;
+          b.className = 'px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-900 dark:hover:text-white';
+        });
+
+        if (mode === 'diagram') {
+          if (leftPanel) leftPanel.classList.remove('hidden');
+          if (rightPanel) rightPanel.classList.remove('hidden');
+          if (centerPanel) centerPanel.classList.remove('hidden');
+          if (btnDiag) btnDiag.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 font-semibold shadow-xs';
+        } else if (mode === 'ontology') {
+          if (leftPanel) leftPanel.classList.remove('hidden');
+          if (rightPanel) rightPanel.classList.remove('hidden');
+          if (centerPanel) centerPanel.classList.add('hidden');
+          if (btnOnt) btnOnt.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 font-semibold shadow-xs';
+        } else {
+          if (leftPanel) leftPanel.classList.remove('hidden');
+          if (rightPanel) rightPanel.classList.remove('hidden');
+          if (centerPanel) centerPanel.classList.remove('hidden');
+          if (btnSplit) btnSplit.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-900 font-semibold shadow-xs';
+        }
+      }
+
+      function setupSplitters() {
+        const leftSplitter = document.getElementById('left-splitter');
+        const rightSplitter = document.getElementById('right-splitter');
+        const leftPanel = document.getElementById('left-panel');
+        const rightPanel = document.getElementById('right-panel');
+
+        let activeSide = null;
+
+        leftSplitter?.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          activeSide = 'left';
+          leftSplitter.classList.add('active');
+        });
+
+        rightSplitter?.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          activeSide = 'right';
+          rightSplitter.classList.add('active');
+        });
+
+        document.addEventListener('mousemove', (e) => {
+          if (!activeSide) return;
+          if (activeSide === 'left' && leftPanel) {
+            const nextW = Math.max(220, Math.min(480, e.clientX));
+            leftPanel.style.width = `${nextW}px`;
+          } else if (activeSide === 'right' && rightPanel) {
+            const nextW = Math.max(260, Math.min(520, window.innerWidth - e.clientX));
+            rightPanel.style.width = `${nextW}px`;
+          }
+        });
+
+        document.addEventListener('mouseup', () => {
+          if (!activeSide) return;
+          activeSide = null;
+          leftSplitter?.classList.remove('active');
+          rightSplitter?.classList.remove('active');
+        });
+      }
+
+      function setupAddAnythingPopover() {
+        const popover = document.getElementById('add-anything-popover');
+        const catalog = document.getElementById('add-anything-catalog');
+        if (!popover || !catalog) return;
+
+        const items = [
+          { type: 'bpmn:Participant', label: 'Participant (Pool)', icon: '▭' },
+          { type: 'bpmn:SubProcess', label: 'SubProcess (Collapsed +)', icon: '⊞' },
+          { type: 'bpmn:CallActivity', label: 'Call Activity (Link Process)', icon: '⇄' },
+          { type: 'bpmn:StartEvent', label: 'Start Event', icon: '○' },
+          { type: 'bpmn:EndEvent', label: 'End Event', icon: '◉' },
+          { type: 'bpmn:Task', label: 'Task', icon: '▢' },
+          { type: 'bpmn:UserTask', label: 'User Task', icon: '👤' },
+          { type: 'bpmn:ServiceTask', label: 'Service Task', icon: '⚙' },
+          { type: 'bpmn:ExclusiveGateway', label: 'Exclusive Gateway', icon: '◇' },
+          { type: 'bpmn:ParallelGateway', label: 'Parallel Gateway', icon: '✚' },
+          { type: 'bpmn:DataObjectReference', label: 'Data Object', icon: '📄' },
+          { type: 'bpmn:DataStoreReference', label: 'Data Store', icon: '🗄' }
+        ];
+
+        catalog.innerHTML = '';
+        items.forEach(item => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dropdown-item';
+          btn.innerHTML = `<span>${item.icon} ${escapeXml(item.label)}</span><span class="text-[10px] text-slate-400">Add</span>`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            popover.classList.add('hidden');
+            if (!modeler) return;
+            const beforeSnap = captureDiagramSnapshot();
+            try {
+              const elementFactory = modeler.get('elementFactory');
+              const modeling = modeler.get('modeling');
+              const root = modeler.get('canvas').getRootElement();
+              const dims = item.type === 'bpmn:Participant'
+                ? { width: 520, height: 220 }
+                : item.type === 'bpmn:SubProcess'
+                  ? { width: 140, height: 90 }
+                  : item.type === 'bpmn:CallActivity'
+                    ? { width: 130, height: 84 }
+                    : item.type.includes('Event')
+                      ? { width: 36, height: 36 }
+                      : item.type.includes('Gateway')
+                        ? { width: 50, height: 50 }
+                        : { width: 110, height: 80 };
+              const shape = elementFactory.createShape({ type: item.type, width: dims.width, height: dims.height });
+              if (item.type === 'bpmn:SubProcess' && shape.businessObject) {
+                shape.businessObject.isExpanded = false;
+              }
+              modeling.createShape(shape, { x: 360, y: 220 }, root);
+              const diag = getActiveDiagram();
+              if (diag && item.type === 'bpmn:SubProcess') {
+                const ann = getOrCreateAnnotation(diag.id, shape.id);
+                ann.isExpanded = false;
+              }
+              selectedElement = shape;
+              modeler.get('selection').select(shape);
+              synchronizeElementReusabilityScopes(true);
+              refreshSubProcessOverlays();
+              recordUndoCheckpoint(beforeSnap);
+              renderAllUI();
+              markDirty(true);
+              showToast(`Added ${item.label}`);
+            } catch (err) {
+              showToast('Could not add element');
+            }
+          });
+          catalog.appendChild(btn);
+        });
+
+        const injectPaletteAndContextPadTriggers = () => {
+          const paletteEntries = document.querySelector('#canvas-host .djs-palette-entries');
+          if (paletteEntries && !paletteEntries.querySelector('[data-add-anything="palette"]')) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'group';
+            wrapper.setAttribute('data-add-anything', 'palette');
+            const btn = document.createElement('div');
+            btn.className = 'entry';
+            btn.title = 'Add Anything (•••)';
+            btn.style.cssText = 'display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;cursor:pointer;';
+            btn.textContent = '•••';
+            btn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              document.getElementById('link-process-popover')?.classList.add('hidden');
+              const rect = btn.getBoundingClientRect();
+              popover.style.top = `${Math.round(rect.top)}px`;
+              popover.style.left = `${Math.round(rect.right + 8)}px`;
+              popover.classList.remove('hidden');
+            });
+            wrapper.appendChild(btn);
+            paletteEntries.appendChild(wrapper);
+          }
+
+          const padEl = document.querySelector('#canvas-host .djs-context-pad');
+          if (padEl) {
+            if (!padEl.querySelector('[data-add-anything="pad"]')) {
+              const btn = document.createElement('div');
+              btn.className = 'entry';
+              btn.title = 'Add Anything (•••)';
+              btn.setAttribute('data-add-anything', 'pad');
+              btn.style.cssText = 'display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;cursor:pointer;';
+              btn.textContent = '•••';
+              btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                document.getElementById('link-process-popover')?.classList.add('hidden');
+                const rect = btn.getBoundingClientRect();
+                popover.style.top = `${Math.round(rect.top)}px`;
+                popover.style.left = `${Math.round(rect.right + 8)}px`;
+                popover.classList.remove('hidden');
+              });
+              padEl.appendChild(btn);
+            }
+
+            const currentSel = (modeler && modeler.get('selection').get()) || [];
+            const activeShape = currentSel[0] || selectedElement;
+
+            if (activeShape && activeShape.type === 'bpmn:CallActivity' && !padEl.querySelector('[data-call-link="pad"]')) {
+              const linkBtn = document.createElement('div');
+              linkBtn.className = 'entry';
+              linkBtn.title = 'Link Called Process';
+              linkBtn.setAttribute('data-call-link', 'pad');
+              linkBtn.style.cssText = 'display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;cursor:pointer;color:#4f46e5;';
+              linkBtn.textContent = '🔗';
+              linkBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                popover.classList.add('hidden');
+                openLinkProcessPopover(linkBtn, activeShape);
+              });
+              padEl.appendChild(linkBtn);
+            }
+
+            if (activeShape && activeShape.type === 'bpmn:SubProcess' && !padEl.querySelector('[data-subprocess-toggle="pad"]')) {
+              const diag = getActiveDiagram();
+              const ann = diag ? getOrCreateAnnotation(diag.id, activeShape.id) : null;
+              const expanded = isSubProcessExpanded(activeShape, ann);
+              const toggleBtn = document.createElement('div');
+              toggleBtn.className = 'entry';
+              toggleBtn.title = expanded ? 'Collapse SubProcess (−)' : 'Expand SubProcess (+)';
+              toggleBtn.setAttribute('data-subprocess-toggle', 'pad');
+              toggleBtn.style.cssText = 'display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;cursor:pointer;color:#2563eb;';
+              toggleBtn.textContent = expanded ? '−' : '+';
+              toggleBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                toggleSubProcessExpandCollapse(activeShape);
+              });
+              padEl.appendChild(toggleBtn);
+            }
+          }
+        };
+
+        if (modeler) {
+          const eb = modeler.get('eventBus');
+          eb.on('import.done', () => setTimeout(injectPaletteAndContextPadTriggers, 25));
+          eb.on('contextPad.open', () => setTimeout(injectPaletteAndContextPadTriggers, 20));
+          setTimeout(injectPaletteAndContextPadTriggers, 60);
+        }
+      }
+
+      function setupCanvasDropAndInteractions() {
+        const canvasHost = document.getElementById('canvas-host');
+        if (!canvasHost) return;
+
+        canvasHost.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+        });
+
+        canvasHost.addEventListener('drop', (e) => {
+          e.preventDefault();
+          if (!modeler) return;
+
+          let payload = draggedOntologyEntry;
+          if (!payload && e.dataTransfer) {
+            const raw = e.dataTransfer.getData('text/plain');
+            if (raw) {
+              try {
+                payload = JSON.parse(raw);
+              } catch (parseErr) {
+                payload = null;
+              }
+            }
+          }
+          if (!payload) return;
+
+          const beforeSnap = captureDiagramSnapshot();
+          try {
+            const canvas = modeler.get('canvas');
+            const modeling = modeler.get('modeling');
+            const elementFactory = modeler.get('elementFactory');
+            const elementRegistry = modeler.get('elementRegistry');
+            const root = canvas.getRootElement();
+            if (!root || root.id === '__implicitroot') {
+              showToast('Canvas root is not ready');
+              return;
+            }
+
+            const viewbox = canvas.viewbox() || { x: 0, y: 0, scale: 1 };
+            const rect = canvasHost.getBoundingClientRect();
+            const scale = viewbox.scale || 1;
+            const dropX = (viewbox.x || 0) + (e.clientX - rect.left) / scale;
+            const dropY = (viewbox.y || 0) + (e.clientY - rect.top) / scale;
+
+            const shapeType = payload.bpmnType && payload.bpmnType !== 'bpmn:SequenceFlow' && payload.bpmnType !== 'bpmn:Lane'
+              ? payload.bpmnType
+              : (payload.bpmnType === 'bpmn:Lane' ? 'bpmn:Participant' : 'bpmn:Task');
+            const dims = shapeType === 'bpmn:Participant'
+              ? { width: 520, height: 220 }
+              : shapeType === 'bpmn:SubProcess'
+                ? { width: 140, height: 90 }
+                : shapeType === 'bpmn:CallActivity'
+                  ? { width: 130, height: 84 }
+                  : shapeType.includes('Event')
+                    ? { width: 36, height: 36 }
+                    : shapeType.includes('Gateway')
+                      ? { width: 50, height: 50 }
+                      : { width: 110, height: 80 };
+
+            const diag = getActiveDiagram();
+            const sourceDiag = projectState.diagrams.find(d => d.id === payload.diagramId) || diag;
+            const canonicalId = payload.canonicalElementId || payload.elementId;
+            const cleanBaseName = sanitizeLocalName(
+              stripProcessAndTypePrefixes(
+                payload.baseName || payload.displayIndividual || 'Element',
+                sourceDiag
+              )
+            ) || 'Element';
+            const humanLabel = cleanBaseName.replace(/_/g, ' ');
+
+            let targetShape = canonicalId ? elementRegistry.get(canonicalId) : null;
+            if (!targetShape && canonicalId) {
+              targetShape = elementRegistry.getAll().find(el => {
+                if (!el || !el.id || el.id === '__implicitroot' || el.labelTarget || el.type === 'bpmn:Process') return false;
+                const ann = projectState.ontology.annotations[`${diag.id}::${el.id}`];
+                return ann && ann.canonicalElementId === canonicalId;
+              }) || null;
+            }
+
+            const prevScope = (payload.annotation && payload.annotation.iriScope) || 'process';
+            const nextScope = prevScope === 'global' ? 'process' : 'global';
+
+            if (targetShape) {
+              const currentCenterX = (targetShape.x || 0) + (targetShape.width || dims.width) / 2;
+              const currentCenterY = (targetShape.y || 0) + (targetShape.height || dims.height) / 2;
+              modeling.moveElements([targetShape], {
+                x: dropX - currentCenterX,
+                y: dropY - currentCenterY
+              }, root);
+            } else {
+              targetShape = elementFactory.createShape({
+                type: shapeType,
+                width: dims.width,
+                height: dims.height
+              });
+              modeling.createShape(targetShape, { x: dropX, y: dropY }, root);
+            }
+
+            if (humanLabel) {
+              modeling.updateLabel(targetShape, humanLabel);
+              if (targetShape.businessObject) targetShape.businessObject.name = humanLabel;
+            }
+
+            const updatedAnn = Object.assign({}, payload.annotation || {}, {
+              bpmnType: shapeType,
+              canonicalElementId: canonicalId,
+              iriScope: nextScope,
+              sharedBaseName: cleanBaseName,
+              customLocalName: cleanBaseName,
+              reusedFromKey: payload.key || ''
+            });
+            projectState.ontology.annotations[`${diag.id}::${targetShape.id}`] = updatedAnn;
+
+            Object.entries(projectState.ontology.annotations).forEach(([k, ann]) => {
+              if (!ann) return;
+              const [, elId] = k.split('::');
+              if (elId === canonicalId || ann.canonicalElementId === canonicalId) {
+                ann.iriScope = nextScope;
+                ann.sharedBaseName = cleanBaseName;
+                ann.customLocalName = cleanBaseName;
+                ann.canonicalElementId = canonicalId;
+              }
+            });
+
+            draggedOntologyEntry = null;
+            selectedElement = targetShape;
+            modeler.get('selection').select(targetShape);
+            synchronizeElementReusabilityScopes(true);
+            refreshSubProcessOverlays();
+            recordUndoCheckpoint(beforeSnap);
+            renderAllUI();
+            markDirty(true);
+            showToast(`Updated ${humanLabel} to ${nextScope === 'global' ? 'Global' : 'Process'} IRI`);
+          } catch (err) {
+            draggedOntologyEntry = null;
+            showToast('Could not drop element on canvas');
+          }
+        });
+
+        canvasHost.addEventListener('pointerdown', (e) => {
+          const pad = e.target.closest && e.target.closest('.djs-context-pad');
+          if (!pad) return;
+          const entry = e.target.closest && e.target.closest('.entry');
+          if (!entry) return;
+          const isTrash =
+            entry.matches('.delete, .bpmn-icon-trash, [data-action="remove"], [title*="Delete" i], [title*="Remove" i], [aria-label*="Delete" i], [aria-label*="Remove" i]') ||
+            !!entry.querySelector('.bpmn-icon-trash, [class*="trash" i], path[d*="M6 7h12"], path[d*="M3 6h18"]');
+          if (!isTrash) return;
+          e.preventDefault();
+          if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+          const currentSelection = (modeler && modeler.get('selection').get()) || [];
+          const target = currentSelection[0] || selectedElement;
+          if (target && target.id) {
+            deleteElementById(target.id);
+          }
+        }, true);
+      }
+
+      function setupInspectorAndFormListeners() {
+        document.getElementById('project-name-input')?.addEventListener('input', (e) => {
+          projectState.projectName = e.target.value;
+          synchronizeElementReusabilityScopes(true);
+          renderAllUI();
+          markDirty(true);
+        });
+
+        document.getElementById('project-iri-input')?.addEventListener('input', (e) => {
+          projectState.baseIri = e.target.value;
+          synchronizeElementReusabilityScopes(true);
+          renderElementInspector();
+          markDirty(true);
+        });
+
+        document.getElementById('active-diagram-name-input')?.addEventListener('input', (e) => {
+          const diag = getActiveDiagram();
+          if (!diag) return;
+          diag.name = e.target.value;
+          synchronizeElementReusabilityScopes(true);
+          renderProcessHierarchy();
+          renderOntologyModelTree();
+          renderElementInspector();
+          markDirty(true);
+        });
+
+        document.getElementById('active-diagram-group-select')?.addEventListener('change', (e) => {
+          const diag = getActiveDiagram();
+          if (!diag) return;
+          diag.groupId = e.target.value;
+          renderProcessHierarchy();
+          markDirty(true);
+        });
+
+        document.getElementById('add-group-btn')?.addEventListener('click', () => createNewGroup());
+        document.getElementById('add-diagram-btn')?.addEventListener('click', () => createNewDiagram());
+        document.getElementById('delete-selected-element-btn')?.addEventListener('click', () => {
+          if (selectedElement && selectedElement.id) deleteElementById(selectedElement.id);
+        });
+
+        document.getElementById('el-subprocess-toggle-btn')?.addEventListener('click', () => {
+          if (selectedElement && selectedElement.type === 'bpmn:SubProcess') {
+            toggleSubProcessExpandCollapse(selectedElement);
+          }
+        });
+
+        document.getElementById('el-call-activity-link-btn')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (selectedElement && selectedElement.type === 'bpmn:CallActivity') {
+            openLinkProcessPopover(e.currentTarget, selectedElement);
+          }
+        });
+
+        document.getElementById('el-call-activity-open-btn')?.addEventListener('click', () => {
+          if (!selectedElement) return;
+          const diag = getActiveDiagram();
+          const ann = diag ? getOrCreateAnnotation(diag.id, selectedElement.id) : null;
+          if (ann && ann.calledDiagramId) {
+            switchActiveDiagram(ann.calledDiagramId);
+          }
+        });
+
+        document.getElementById('el-call-activity-unlink-btn')?.addEventListener('click', () => {
+          if (selectedElement && selectedElement.type === 'bpmn:CallActivity') {
+            linkCallActivityToDiagram(selectedElement, '');
+          }
+        });
+
+        document.getElementById('el-label-input')?.addEventListener('input', (e) => {
+          if (!selectedElement || !modeler) return;
+          const beforeSnap = captureDiagramSnapshot();
+          try {
+            const nextLabel = e.target.value;
+            modeler.get('modeling').updateLabel(selectedElement, nextLabel);
+            if (selectedElement.businessObject) selectedElement.businessObject.name = nextLabel;
+            const diag = getActiveDiagram();
+            const ann = getOrCreateAnnotation(diag.id, selectedElement.id);
+            const clean = sanitizeLocalName(stripProcessAndTypePrefixes(nextLabel, diag));
+            if (clean) {
+              ann.customLocalName = clean;
+              if (ann.iriScope === 'global') ann.sharedBaseName = clean;
+            }
+            synchronizeElementReusabilityScopes(true);
+            renderActiveElementsList();
+            renderOntologyModelTree();
+            renderElementInspector();
+            markDirty(true);
+          } catch (err) {}
+        });
+
+        document.getElementById('el-id-input')?.addEventListener('change', (e) => {
+          if (!selectedElement || !modeler) return;
+          const nextId = sanitizeLocalName(e.target.value);
+          if (!nextId || nextId === selectedElement.id) return;
+          const registry = modeler.get('elementRegistry');
+          if (registry.get(nextId)) {
+            showToast('Element ID already exists');
+            return;
+          }
+          const beforeSnap = captureDiagramSnapshot();
+          const diag = getActiveDiagram();
+          const oldKey = `${diag.id}::${selectedElement.id}`;
+          const newKey = `${diag.id}::${nextId}`;
+          const existingAnn = projectState.ontology.annotations[oldKey];
+          if (existingAnn) {
+            projectState.ontology.annotations[newKey] = existingAnn;
+            delete projectState.ontology.annotations[oldKey];
+          }
+          try {
+            registry.updateId(selectedElement, nextId);
+            synchronizeElementReusabilityScopes(true);
+            recordUndoCheckpoint(beforeSnap);
+            renderAllUI();
+            markDirty(true);
+          } catch (err) {}
+        });
+
+        document.querySelectorAll('input[name="el-iri-scope"]').forEach(radio => {
+          radio.addEventListener('change', (e) => {
+            if (!selectedElement) return;
+            const diag = getActiveDiagram();
+            const ann = getOrCreateAnnotation(diag.id, selectedElement.id);
+            ann.iriScope = e.target.value;
+            if (e.target.value === 'global') {
+              ann.sharedBaseName = getCanonicalBaseElementName(diag, selectedElement, ann);
+            }
+            synchronizeElementReusabilityScopes(true);
+            renderOntologyModelTree();
+            renderElementInspector();
+            markDirty(true);
+          });
+        });
+
+        document.getElementById('el-comment-input')?.addEventListener('input', (e) => {
+          if (!selectedElement) return;
+          const diag = getActiveDiagram();
+          const ann = getOrCreateAnnotation(diag.id, selectedElement.id);
+          ann.comment = e.target.value;
+          markDirty(true);
+        });
+
+        document.getElementById('el-domain-class-select')?.addEventListener('change', (e) => {
+          if (!selectedElement) return;
+          const diag = getActiveDiagram();
+          const ann = getOrCreateAnnotation(diag.id, selectedElement.id);
+          ann.domainClassId = e.target.value;
+          markDirty(true);
+        });
+
+        document.getElementById('add-custom-prop-btn')?.addEventListener('click', () => {
+          if (!selectedElement) return;
+          const diag = getActiveDiagram();
+          const ann = getOrCreateAnnotation(diag.id, selectedElement.id);
+          ann.customProps = ann.customProps || [];
+          ann.customProps.push({ key: '', value: '' });
+          renderElementInspector();
+          markDirty(true);
+        });
+
+        document.getElementById('add-ontology-class-btn')?.addEventListener('click', () => {
+          const idx = projectState.ontology.classes.length + 1;
+          projectState.ontology.classes.push({
+            id: `cls_${Date.now()}`,
+            label: `DomainClass_${idx}`,
+            description: ''
+          });
+          renderOntologyClassesPanel();
+          renderElementInspector();
+          markDirty(true);
+        });
+
+        document.getElementById('tab-element-semantics')?.addEventListener('click', () => {
+          document.getElementById('inspector-element-panel')?.classList.remove('hidden');
+          document.getElementById('inspector-classes-panel')?.classList.add('hidden');
+          document.getElementById('tab-element-semantics').className = 'py-2.5 px-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-600';
+          document.getElementById('tab-ontology-classes').className = 'py-2.5 px-2 text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white border-b-2 border-transparent';
+        });
+
+        document.getElementById('tab-ontology-classes')?.addEventListener('click', () => {
+          document.getElementById('inspector-element-panel')?.classList.add('hidden');
+          document.getElementById('inspector-classes-panel')?.classList.remove('hidden');
+          document.getElementById('tab-ontology-classes').className = 'py-2.5 px-2 text-xs font-semibold border-b-2 border-blue-600 text-blue-600';
+          document.getElementById('tab-element-semantics').className = 'py-2.5 px-2 text-xs font-medium text-slate-500 hover:text-slate-900 dark:hover:text-white border-b-2 border-transparent';
+        });
+
+        document.getElementById('fit-view-btn')?.addEventListener('click', () => {
+          if (modeler) modeler.get('canvas').zoom('fit-viewport', 'auto');
+        });
+        document.getElementById('zoom-in-btn')?.addEventListener('click', () => {
+          if (modeler) {
+            const c = modeler.get('canvas');
+            c.zoom(c.zoom() * 1.15);
+          }
+        });
+        document.getElementById('zoom-out-btn')?.addEventListener('click', () => {
+          if (modeler) {
+            const c = modeler.get('canvas');
+            c.zoom(c.zoom() * 0.85);
+          }
+        });
+
+        document.getElementById('view-mode-diagram')?.addEventListener('click', () => setWorkspaceViewMode('diagram'));
+        document.getElementById('view-mode-ontology')?.addEventListener('click', () => setWorkspaceViewMode('ontology'));
+        document.getElementById('view-mode-split')?.addEventListener('click', () => setWorkspaceViewMode('split'));
+
+        document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          const icon = document.getElementById('theme-icon');
+          const label = document.getElementById('theme-label');
+          if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+          if (label) label.textContent = isDark ? 'Light' : 'Dark';
+        });
+
+        document.getElementById('rdf-preview-xml-tab')?.addEventListener('click', () => {
+          rdfPreviewFormat = 'rdf';
+          updateRdfModalPreview();
+        });
+
+        document.getElementById('rdf-preview-ttl-tab')?.addEventListener('click', () => {
+          rdfPreviewFormat = 'ttl';
+          updateRdfModalPreview();
+        });
+
+        document.getElementById('close-rdf-modal-btn')?.addEventListener('click', () => {
+          const modal = document.getElementById('rdf-modal');
+          if (modal) {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+          }
+        });
+
+        document.getElementById('copy-rdf-btn')?.addEventListener('click', () => {
+          const text = document.getElementById('rdf-modal-content')?.textContent || '';
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (err) {}
+          document.body.removeChild(ta);
+          showToast('Copied RDF to clipboard');
+        });
+
+        document.getElementById('open-file-input')?.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const raw = String(ev.target.result || '');
+            if (file.name.endsWith('.json') || raw.trim().startsWith('{')) {
+              try {
+                const parsed = JSON.parse(raw);
+                if (parsed.projectName) projectState.projectName = parsed.projectName;
+                if (parsed.baseIri) projectState.baseIri = parsed.baseIri;
+                if (Array.isArray(parsed.groups) && parsed.groups.length) projectState.groups = parsed.groups;
+                if (Array.isArray(parsed.diagrams) && parsed.diagrams.length) projectState.diagrams = parsed.diagrams;
+                if (parsed.ontology) {
+                  projectState.ontology.classes = parsed.ontology.classes || projectState.ontology.classes;
+                  projectState.ontology.annotations = parsed.ontology.annotations || {};
+                }
+                activeDiagramId = projectState.diagrams[0].id;
+                selectedElement = null;
+                importDiagramXml(projectState.diagrams[0].xml, () => {
+                  renderAllUI();
+                  markDirty(false);
+                  showToast(`Loaded ${file.name}`);
+                });
+              } catch (err) {
+                showToast('Invalid project JSON');
+              }
+            } else {
+              const diag = getActiveDiagram();
+              if (diag) {
+                diag.xml = raw;
+                importDiagramXml(raw, () => {
+                  renderAllUI();
+                  markDirty(true);
+                  showToast(`Imported ${file.name}`);
+                });
+              }
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.addEventListener('keydown', (e) => {
+          const activeTag = document.activeElement && document.activeElement.tagName;
+          const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || !!(document.activeElement && document.activeElement.isContentEditable);
+
+          if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+            const k = e.key.toLowerCase();
+            if (k === 'z' && !e.shiftKey) {
+              e.preventDefault();
+              performUndo();
+              return;
+            }
+            if (k === 'y' || (k === 'z' && e.shiftKey)) {
+              e.preventDefault();
+              performRedo();
+              return;
+            }
+            if (!isTyping && k === 'c') {
+              e.preventDefault();
+              performCopy(false);
+              return;
+            }
+            if (!isTyping && k === 'x') {
+              e.preventDefault();
+              performCopy(true);
+              return;
+            }
+            if (!isTyping && k === 'v') {
+              e.preventDefault();
+              performPaste();
+              return;
+            }
+          }
+
+          if (!isTyping && (e.key === 'Delete' || e.key === 'Backspace')) {
+            const currentSel = (modeler && modeler.get('selection').get()) || [];
+            const target = currentSel.find(el => el && el.id && el.id !== '__implicitroot' && !el.labelTarget && el.type !== 'bpmn:Process') || selectedElement;
+            if (target && target.id) {
+              e.preventDefault();
+              deleteElementById(target.id);
+            }
+          }
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        if (typeof BpmnJS === 'undefined') {
+          showToast('BPMN Modeler library failed to load');
+          return;
+        }
+
+        try {
+          modeler = new BpmnJS({
+            container: '#canvas-host',
+            keyboard: { bindTo: window }
+          });
+          eventBus = modeler.get('eventBus');
+        } catch (err) {
+          showToast('Could not initialize BPMN Modeler');
+          return;
+        }
+
+        eventBus.on('selection.changed', (event) => {
+          const sel = (event && event.newSelection) || [];
+          const picked = sel.find(el =>
+            el &&
+            el.id &&
+            el.id !== '__implicitroot' &&
+            !el.labelTarget &&
+            el.type !== 'bpmn:Process'
+          ) || null;
+          selectedElement = picked;
+          renderProcessHierarchy();
+          renderActiveElementsList();
+          renderOntologyModelTree();
+          renderElementInspector();
+        });
+
+        eventBus.on('element.click', (event) => {
+          const el = event && event.element;
+          if (!el || !el.id || el.id === '__implicitroot' || el.labelTarget || el.type === 'bpmn:Process') return;
+          selectedElement = el;
+          renderProcessHierarchy();
+          renderActiveElementsList();
+          renderOntologyModelTree();
+          renderElementInspector();
+        });
+
+        eventBus.on('commandStack.shape.replace.executed', (event) => {
+          const diag = getActiveDiagram();
+          const ctx = event && event.context;
+          if (!diag || !ctx || !ctx.oldShape || !ctx.newShape) return;
+          const oldKey = `${diag.id}::${ctx.oldShape.id}`;
+          const newKey = `${diag.id}::${ctx.newShape.id}`;
+          replacedShapeLineage[newKey] = oldKey;
+          if (selectedElement && selectedElement.id === ctx.oldShape.id) {
+            selectedElement = ctx.newShape;
+          }
+        });
+
+        eventBus.on('elements.changed', (event) => {
+          if (isImportingXml) return;
+          const diag = getActiveDiagram();
+          const elements = (event && event.elements) || [];
+          if (diag) {
+            elements.forEach(el => {
+              if (!el || !el.id || el.id === '__implicitroot' || el.labelTarget || el.type === 'bpmn:Process') return;
+              const prevAnn = projectState.ontology.annotations[`${diag.id}::${el.id}`];
+              if (!prevAnn) {
+                const candidateOldKey = Object.keys(projectState.ontology.annotations).find(k => {
+                  if (!k.startsWith(`${diag.id}::`)) return false;
+                  const oldId = k.slice(`${diag.id}::`.length);
+                  const stillExists = !!(modeler && modeler.get('elementRegistry').get(oldId));
+                  const a = projectState.ontology.annotations[k];
+                  const oldName = (a && a.customLocalName) || '';
+                  const curName = (el.businessObject && el.businessObject.name) || '';
+                  return !stillExists && oldName && curName && sanitizeLocalName(oldName).toLowerCase() === sanitizeLocalName(curName).toLowerCase();
+                });
+                if (candidateOldKey) {
+                  replacedShapeLineage[`${diag.id}::${el.id}`] = candidateOldKey;
+                }
+              }
+            });
+          }
+          synchronizeElementReusabilityScopes(true);
+          refreshSubProcessOverlays();
+          renderActiveElementsList();
+          renderOntologyModelTree();
+          renderElementInspector();
+          markDirty(true);
+        });
+
+        setupMenusAndPopovers();
+        setupSplitters();
+        setupInspectorAndFormListeners();
+        setupCanvasDropAndInteractions();
+        setupAddAnythingPopover();
+
+        const initialDiag = getActiveDiagram();
+        importDiagramXml(initialDiag.xml, () => {
+          renderAllUI();
+          markDirty(false);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

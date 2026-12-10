@@ -5,8 +5,9 @@
   - [5.2 Embedded subprocesses](#52-embedded-subprocesses)
   - [5.3 Collapsed and Expanded Views](#53-collapsed-and-expanded-views)
   - [5.4 Boundary Events with Embedded Subprocesses](#54-boundary-events-with-embedded-subprocesses)
-  - [Exercise 1](#exercise-1)
-  - [Exercise 2](#exercise-2)
+  - [Exercise 1: Ticket Support Process](#exercise-1-ticket-support-process)
+  - [6. Call Activity](#6-call-activity)
+  - [Exercise 2: Inventory Process](#exercise-2-inventory-process)
   - [Wrap up](#wrap-up)
 
 ## 5.1 What are subprocesses and why use them?
@@ -81,12 +82,39 @@ Use a boundary event when you need the subprocess to react to a condition, delay
 
 Avoid it when you cannot explain what triggers the alternate path or why the reaction belongs at the subprocess boundary.
 
-## Exercise 1
+## Exercise 1: Ticket Support Process
 
-## Exercise 2
+Ticket support scenario:
+
+- Support ticket arrives: when a support ticket arrives, the support team will evaluate it to determine its severity.
+- Non-major issue: if the issue is non-major, the customer team handles the resolution independently and proceeds to close the ticket.
+- Major issue: if the issue is major, it gets redirected to the relevant department (like IT, finance, etc.) This department then investigates the major issue thoroughly.
+
+Major issue subprocess:
+
+1. Resolve major issue: This is where the embedded subprocess begins.
+2. Major issue identified
+3. Investigate major issue
+4. Customer feedback needed? During this investigation, if there's a need for additional information or feedback from the customer, the department communicates with them.
+5. Resolve major issue: Once the major issue is resolved within the department's domain, indicating the completion of their part, the ticket moves forward in the resolution process.
+6. Major issue resolved: After the major issue is resolved by the department, the customer support team closes the ticket, confirming the issue has been resolved successfully.
+
+BPMN file: [ticket_support.bpmn (my solution)](./bpmn_file/ticket_support.bpmn)
+
+## 6. Call Activity
+
+A call activity invokes another process as part of the current one. The called process is stored separately and can be reused by different processes.
+
+Embedded subprocess is better fit Group logic inside one process, or Show internal steps directly in the parent view.
+
+Call activity is better fit Reuse the same logic in multiple processes, or Manage the called logic at its own process.
+
+## Exercise 2: Inventory Process
+
+
 
 ## Wrap up
 
 ---
 
-Last updated at 2026-12-08
+Last updated at 2026-12-10

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_neutral" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:collaboration id="Collaboration_07rvxn5">
+    <bpmn:participant id="Participant_0vgtnaq" name="Onboard New Employee" processRef="Process_neutral" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_neutral" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="New employee hired">
+      <bpmn:outgoing>Flow_1iahezl</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Activity_0u6j9jm" name="Add new employee to HR system">
+      <bpmn:incoming>Flow_1iahezl</bpmn:incoming>
+      <bpmn:outgoing>Flow_0syvim3</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1iahezl" sourceRef="StartEvent_1" targetRef="Activity_0u6j9jm" />
+    <bpmn:callActivity id="Collaboration_0or3hyp" name="Order Software Licenses">
+      <bpmn:incoming>Flow_0syvim3</bpmn:incoming>
+      <bpmn:outgoing>Flow_004vyx2</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:sequenceFlow id="Flow_0syvim3" sourceRef="Activity_0u6j9jm" targetRef="Collaboration_0or3hyp" />
+    <bpmn:task id="Activity_0y102dk" name="Confirm employee access">
+      <bpmn:incoming>Flow_004vyx2</bpmn:incoming>
+      <bpmn:outgoing>Flow_06og0td</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_004vyx2" sourceRef="Collaboration_0or3hyp" targetRef="Activity_0y102dk" />
+    <bpmn:endEvent id="Event_1npj0sy" name="Employee have access to new software">
+      <bpmn:incoming>Flow_06og0td</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_06og0td" sourceRef="Activity_0y102dk" targetRef="Event_1npj0sy" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_07rvxn5">
+      <bpmndi:BPMNShape id="Participant_0vgtnaq_di" bpmnElement="Participant_0vgtnaq" isHorizontal="true">
+        <dc:Bounds x="-365" y="-35" width="773" height="250" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="-298" y="72" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-316" y="115" width="73" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0u6j9jm_di" bpmnElement="Activity_0u6j9jm">
+        <dc:Bounds x="-210" y="50" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_01tbyto_di" bpmnElement="Collaboration_0or3hyp">
+        <dc:Bounds x="-50" y="50" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0y102dk_di" bpmnElement="Activity_0y102dk">
+        <dc:Bounds x="110" y="50" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1npj0sy_di" bpmnElement="Event_1npj0sy">
+        <dc:Bounds x="272" y="72" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="252" y="115" width="76" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1iahezl_di" bpmnElement="Flow_1iahezl">
+        <di:waypoint x="-262" y="90" />
+        <di:waypoint x="-210" y="90" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0syvim3_di" bpmnElement="Flow_0syvim3">
+        <di:waypoint x="-110" y="90" />
+        <di:waypoint x="-50" y="90" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_004vyx2_di" bpmnElement="Flow_004vyx2">
+        <di:waypoint x="50" y="90" />
+        <di:waypoint x="110" y="90" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_06og0td_di" bpmnElement="Flow_06og0td">
+        <di:waypoint x="210" y="90" />
+        <di:waypoint x="272" y="90" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
