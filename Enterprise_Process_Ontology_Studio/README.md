@@ -1,5 +1,11 @@
 # Enterprise Process Ontology Studio (by Yasen)
 
+**An Open-Source Semantic Process Engineering Workbench**
+
+*Connecting BPMN, Ontology and Knowledge Graphs to Build Executable Enterprise Knowledge*
+
+Mission: To make semantic process engineering accessible, open, extensible, and interoperable.
+
 [![BPMN 2.0 Compliant](https://img.shields.io/badge/Standard-OMG%20BPMN%202.0-blue.svg)](https://www.omg.org/spec/BPMN/2.0/)
 [![Latest Version](https://img.shields.io/badge/Version-v4.3-emerald.svg)](https://github.com/EA-PlayGround/process_modeling/releases)
 [![Powered by bpmn-js](https://img.shields.io/badge/Powered%20by-bpmn--js-orange.svg)](https://bpmn.io/toolkit/bpmn-js/)
