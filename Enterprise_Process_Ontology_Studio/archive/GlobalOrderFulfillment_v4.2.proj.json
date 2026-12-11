@@ -1,0 +1,29 @@
+{
+  "version": "4.2",
+  "projectName": "GlobalOrderFulfillment",
+  "baseIri": "http://example.org/eka/process#",
+  "domainClasses": [
+    "OrderEntity",
+    "FulfillmentStage",
+    "RegionalTaxRule",
+    "CustomerAccount"
+  ],
+  "diagrams": [
+    {
+      "id": "diag-o2c",
+      "group": "Core Value Streams",
+      "name": "Order-to-Cash Orchestration",
+      "processIri": "http://example.org/eka/process#GlobalOrderFulfillment_OrderToCashOrchestration",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" id=\"Definitions_O2C\" targetNamespace=\"http://example.org/eka/bpmn\">\n  <bpmn:process id=\"Process_14obiri\" />\n  <bpmndi:BPMNDiagram id=\"BPMNDiagram_O2C\">\n    <bpmndi:BPMNPlane id=\"BPMNPlane_O2C\" bpmnElement=\"Process_14obiri\" />\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n",
+      "annotations": {}
+    },
+    {
+      "id": "diag-tax",
+      "group": "Shared Services",
+      "name": "Regional Tax & Invoicing",
+      "processIri": "http://example.org/eka/process#GlobalOrderFulfillment_RegionalTaxInvoicing",
+      "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<bpmn:definitions xmlns:bpmn=\"http://www.omg.org/spec/BPMN/20100524/MODEL\" xmlns:bpmndi=\"http://www.omg.org/spec/BPMN/20100524/DI\" id=\"Definitions_Tax\" targetNamespace=\"http://example.org/eka/bpmn\">\n  <bpmn:process id=\"Process_RegionalTaxInvoicing\" name=\"Regional Tax &#38; Invoicing\" isExecutable=\"true\" />\n  <bpmndi:BPMNDiagram id=\"BPMNDiagram_Tax\">\n    <bpmndi:BPMNPlane id=\"BPMNPlane_Tax\" bpmnElement=\"Process_RegionalTaxInvoicing\" />\n  </bpmndi:BPMNDiagram>\n</bpmn:definitions>\n",
+      "annotations": {}
+    }
+  ]
+}

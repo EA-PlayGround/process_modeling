@@ -1,16 +1,18 @@
 # Enterprise Process Ontology Studio (by Yasen)
 
 [![BPMN 2.0 Compliant](https://img.shields.io/badge/Standard-OMG%20BPMN%202.0-blue.svg)](https://www.omg.org/spec/BPMN/2.0/)
-[![Latest Version](https://img.shields.io/badge/Version-v4.2-emerald.svg)](https://github.com/EA-PlayGround/process_modeling/releases)
+[![Latest Version](https://img.shields.io/badge/Version-v4.3-emerald.svg)](https://github.com/EA-PlayGround/process_modeling/releases)
 [![Powered by bpmn-js](https://img.shields.io/badge/Powered%20by-bpmn--js-orange.svg)](https://bpmn.io/toolkit/bpmn-js/)
 [![Download Enterprise Process Ontology Studio](https://img.shields.io/sourceforge/dt/bpmn-modeling-playground.svg?label=SourceForge%20Downloads&color=blue)](https://sourceforge.net/projects/bpmn-modeling-playground/files/)
 
-**Enterprise Process Ontology Studio** (`v4.2`) is a browser-based, single-file modeling and semantic architecture workbench for designing, inspecting, mapping, and exporting **OMG BPMN 2.0** process diagrams alongside a structured **OWL / RDF Ontology Model**. Built on [`bpmn-js`](https://github.com/bpmn-io/bpmn-js), it connects visual process modeling with **Executable Knowledge Architecture ($EKA$)**, the **Semantic Knowledge Development Lifecycle (SKDL)**, **DMN** decision logic, and **RDF / OWL** semantic standards.
+**Enterprise Process Ontology Studio** (`v4.3`) is a browser-based, single-file modeling and semantic architecture workbench for designing, inspecting, mapping, visualizing, and exporting **OMG BPMN 2.0** process diagrams alongside a live **OWL / RDF Ontology Knowledge Graph**. Built on [`bpmn-js`](https://github.com/bpmn-io/bpmn-js), it connects visual process modeling with **Executable Knowledge Architecture ($EKA$)**, the **Semantic Knowledge Development Lifecycle (SKDL)**, **DMN** decision logic, and **RDF / OWL** semantic standards.
 
-In **`v4.2`**, the studio introduces hierarchical BPMN subprocess modeling across two complementary mechanisms:
+In **`v4.3`**, the studio completes full multi-process lifecycle governance, native file-system project saving, restored two-way XML editing, and interactive semantic graph visualization:
 
-- **Embedded SubProcesses (`bpmn:SubProcess`):** In-place `+` / `−` collapse and expand (`140×90` ↔ `380×220`) with context-scoped IRIs (`<baseIri><Scope>_SubProcess_<Name>`) under `ex:SubProcess ⊑ ex:Activity`.
-- **Call Activities (`bpmn:CallActivity`):** Cross-diagram process reuse via a **🔗 Link** workflow (inspired by Camunda) that binds `calledElement` and emits `ex:callsProcess` to link directly to a target `ex:Process` individual.
+- **Interactive Visualized Ontology Knowledge Graph (`Ontology` Mode):** Renders an interactive, filterable SVG **OWL / RDF Knowledge Graph** connecting `ex:Project`, `ex:Process`, `ex:SubProcess`, `ex:CallActivity` (`ex:callsProcess`), Activities, Events, Gateways, and `Domain Ontology Classes` (`rdf:type`) with live node dragging, zoom/pan, search, and bidirectional inspector synchronization.
+- **Restored Classic `Diagram | Split (Diagram + XML) | Ontology` Workspace:** Switch seamlessly between full-canvas **Diagram**, side-by-side **Split** (live BPMN canvas + resizable two-way **BPMN 2.0 XML** editor with `Ctrl/Cmd+Enter` apply), and **Ontology** Knowledge Graph views.
+- **Process Rename (`✎`) & Delete (`🗑`) with Full IRI/Ontology Cascade:** Rename or delete processes directly in **Process Hierarchy** with automatic updates across `<bpmn:process>`, process-scoped element IRIs, and linked `CallActivity` references (`ex:callsProcess`).
+- **Native `File → Save Project As...` (`Ctrl+Shift+S`):** Choose target folders and custom `.proj.json` filenames via the File System Access API (`showSaveFilePicker`) with automatic modal download fallback and direct subsequent `Save Project` (`Ctrl+S`) updates.
 
 ---
 
@@ -18,42 +20,49 @@ In **`v4.2`**, the studio introduces hierarchical BPMN subprocess modeling acros
 
 | Channel | Description | Link |
 | :--- | :--- | :--- |
-| **Latest Release (`v4.2`)** | Enterprise Process Ontology Studio with hierarchical subprocesses, Call Activity process linking, RDF/OWL export, and full Ontology Model Tree | [**SourceForge Files (`v4.2`)**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
+| **Latest Release (`v4.3`)** | Enterprise Process Ontology Studio with interactive OWL/RDF Knowledge Graph, Split Diagram+XML mode, Process Rename/Delete cascade, and `Save Project As...` | [**SourceForge Files (`v4.3`)**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
 | **Offline Download** | Self-contained HTML builds and release files on SourceForge | [**Download on SourceForge**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
 | **GitHub Repository & Archive** | Active repository and archived prior versions in the `archive` subfolder | [**Repository Archive Folder**](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive) |
 | **GitHub Releases** | Official release tags, release notes, and source history | [**GitHub Releases**](https://github.com/EA-PlayGround/process_modeling/releases) |
-| **Archived Versions** | Historical builds in the repository `archive` subfolder and SourceForge file downloads | - [**Archive Subfolder on GitHub**](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive)<br/>- [**SourceForge Files (`v4.0`, `v3.0`, `v2.0`, `v1.x`)**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
+| **Archived Versions** | Historical builds in the repository `archive` subfolder and SourceForge file downloads | - [**Archive Subfolder on GitHub**](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive)<br/>- [**SourceForge Files (`v4.2`, `v4.0`, `v3.0`, `v2.0`, `v1.x`)**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) |
 
 ---
 
-## ✨ What's New in `v4.2` & Core Capabilities
+## ✨ What's New in `v4.3` & Core Capabilities
 
-### 1. Hierarchical Subprocesses & Call Activities (*New in v4.2*)
+### 1. Visualized Ontology Knowledge Graph (`Ontology` Mode — *New in v4.3*)
 
-- **In-Place SubProcess Expand / Collapse (`+` / `−`):** Toggle `bpmn:SubProcess` shapes between collapsed (`140×90`) and expanded (`380×220`) states directly on the canvas overlay, in the context pad, or in the **Element & Semantics** inspector while preserving `isExpanded` state, DI geometry, and undo/redo checkpoints.
-- **Scoped Embedded SubProcess IRIs:** Automatically mints dedicated IRIs (`<baseIri><Scope>_SubProcess_<LocalName>`) for embedded subprocesses across **Process Specific** and **Ontology Global Element** scopes.
-- **Call Activity (`bpmn:CallActivity`) & Cross-Process Linking (`🔗 Link`):** Add Call Activities from the `•••` catalog or drag-and-drop, then use **🔗 Link** (inspired by Camunda's modeling UX) in the context pad or inspector to connect to any process in the project, set `calledElement`, emit `ex:callsProcess`, highlight linked target diagrams in **Process Hierarchy**, and jump straight to the called process.
+- **Interactive Semantic Graph Canvas:** Switching to **Ontology** renders a live, color-coded SVG Knowledge Graph of the entire project or active process, visualizing `ex:Project` (`ex:hasProcess`), `ex:Process` (`ex:hasElement`), `ex:SubProcess`, `ex:CallActivity` (directed amber `ex:callsProcess` edges), Activities, Events, Gateways, and `Domain Ontology Classes` (dashed `rdf:type` edges).
+- **Interactive Exploration & Inspector Sync:** Pan and zoom across large multi-process graphs, drag nodes to organize clusters, hover any node to inspect its full OWL IRI tooltip, filter by scope/class/subprocess/sequence flow or search query, and click any node to edit its semantics in the right-hand **Element & Semantics Inspector**.
 
-### 2. RDF / OWL Export & Full Ontology Model Structure
+### 2. Restored Classic `Diagram | Split (Diagram + XML) | Ontology` Modes (*New in v4.3*)
 
-- **Full Ontology Model Structure:** Organizes process and semantic entities under a **Project Umbrella (`BPMN:PROJECT`)**, **Process Hierarchy** (process groups and diagrams), **Active Diagram Elements**, **Domain Ontology Classes**, and a collapsible **Ontology Model Tree** grouped by `SubProcess`, `CallActivity`, `Participant`, `Event`, `Gateway`, `FlowNode`, and `SequenceFlow`.
-- **RDF / Turtle & OWL Export:** Generates OWL/RDF/XML (`.rdf`) and Turtle (`.ttl`) graphs—including `ex:SubProcess`, `ex:CallActivity`, `ex:callsProcess`, `ex:includesLane`, and `ex:isAssignedTo`—complete with an in-app **Inspect RDF** modal and one-click copy support.
+- **Three Dedicated Center Workspace Views:**
+  - **`Diagram`:** Full-width visual BPMN 2.0 modeling canvas with quick-insert palette and in-place **`+` / `−`** SubProcess toggles.
+  - **`Split`:** Side-by-side **BPMN 2.0 Canvas + Live BPMN 2.0 XML Editor** separated by a draggable splitter bar—supporting XML pretty-printing (**Format XML**) and direct code-to-canvas rendering (**Apply to Canvas** / `Ctrl+Enter`).
+  - **`Ontology`:** Interactive **OWL / RDF Knowledge Graph** viewport.
 
-### 3. Model-to-Ontology Instance Mapping & Cross-Process Reuse
+### 3. Process Rename & Delete with Full IRI/Ontology Synchronization (*New in v4.3*)
 
-- **IRI Scope & Label Synchronization:** Maps BPMN nodes, subprocesses, call activities, participants (pools/lanes), and sequence flows to OWL named individuals with **Process Specific** (`ProcessName_Element`) and **Ontology Global Element** (`ProjectName_Element`) scopes, live IRI previews, `RDFS:LABEL` synchronization, `RDFS:COMMENT` notes, assigned domain ontology classes, and custom object/data properties.
-- **Reuse & Cross-Process Highlighting:** Drag existing elements from the **Ontology Model Tree** onto a canvas to reuse them across processes, toggle scope between Process and Global, highlight active elements in both lists/trees, and outline other processes in **Process Hierarchy** that reuse or are linked by the selected element.
+- **Rename Process (`✎`):** Renaming a process in **Process Hierarchy** previews its updated OWL IRI in real time and automatically cascades changes across `<bpmn:process name="...">`, all process-scoped element IRIs, and any `bpmn:CallActivity` (`ex:callsProcess`) referencing that process.
+- **Delete Process (`🗑`):** Safely deletes a process diagram and purges all owned process-scoped ontology individuals and annotations while unlinking any referencing Call Activities across the project.
 
-### 4. Studio UI, Menus, Editing Workflows & BPMN 2.0 Compliance
+### 4. Native `Save Project As...` & Crisp Inline Brand Mark (*New in v4.3*)
 
-- **Top Menu Bar:** Organized **File**, **Edit**, **Export**, **View**, and **Help** menus with **Undo** (`Ctrl/Cmd+Z`), **Redo** (`Ctrl/Cmd+Y` / `Ctrl/Cmd+Shift+Z`), **Copy** (`Ctrl/Cmd+C`), **Cut** (`Ctrl/Cmd+X`), **Paste** (`Ctrl/Cmd+V`), project `.proj.json` save/open, SVG/PNG/RDF/TTL exports, canvas zoom/fit controls, **Diagram / Ontology / Split** modes, resizable split panels, and **Dark / Light** theming.
-- **Strict OMG BPMN 2.0 Specification Compliance:** Model Start, Intermediate, Boundary, and End Events; User, Service, Business Rule, Send, Receive, Manual, and Script Tasks; SubProcesses and Call Activities; Exclusive, Parallel, Inclusive, Event-Based, and Complex Gateways; Pools/Lanes, Sequence Flows, Data Objects, and Data Stores with standards-compliant BPMN 2.0 and `DI` XML serialization.
+- **Save Project As... (`Ctrl+Shift+S`):** Uses the browser **File System Access API (`showSaveFilePicker`)** so you can browse to a target directory and choose a custom `.proj.json` filename (with a clean modal download fallback in sandboxed environments). Subsequent `Save Project` (`Ctrl+S`) saves directly to the active file handle.
+- **Crisp Inline SVG EKA BPMN Mark:** Embeds a high-DPI vector brain-and-knowledge-graph emblem directly in the top-left header for reliable offline and single-file rendering.
+
+### 5. Hierarchical Subprocesses, Call Activities & RDF / OWL Export
+
+- **In-Place SubProcess Expand / Collapse (`+` / `−`):** Toggle `bpmn:SubProcess` shapes between collapsed (`140×90`) and expanded (`380×220`) states directly on the canvas overlay or in the **Element & Semantics** inspector with context-scoped IRIs (`<baseIri><Scope>_SubProcess_<LocalName>`) under `ex:SubProcess ⊑ ex:Activity`.
+- **Call Activity (`bpmn:CallActivity`) & Cross-Process Linking (`🔗 Link`):** Connect Call Activities to any process in the project via a Camunda-inspired **🔗 Link** workflow that binds `calledElement`, emits `ex:callsProcess`, highlights target processes in **Process Hierarchy**, and enables one-click **Open Target** navigation.
+- **RDF / Turtle & OWL Export:** Generates OWL/RDF/XML (`.rdf`) and Turtle (`.ttl`) graphs—including `ex:SubProcess`, `ex:CallActivity`, `ex:callsProcess`, `ex:includesLane`, and `ex:isAssignedTo`—complete with an in-app **OWL / RDF** modal, one-click copy, and file download.
 
 ---
 
-## 🧭 Full Development Journey: From `v1.0` to `v4.2`
+## 🧭 Full Development Journey: From `v1.0` to `v4.3`
 
-Reaching **`v4.2`** followed a deliberate progression from a lightweight visual diagrammer to a hierarchical semantic process ontology studio:
+Reaching **`v4.3`** followed a deliberate progression from a lightweight visual diagrammer to a full-lifecycle semantic process ontology studio:
 
 1. **`v1.0` — Zero-Install Visual Canvas:** Started with a single-file browser workbench powered by `bpmn-js` so process modelers could draw BPMN 2.0 diagrams and export `.bpmn`, `.svg`, and `.png` artifacts without local desktop installation.
 2. **`v1.1` — Modeling Ergonomics & Themes:** Added faster flow construction through the searchable **`•••` / `A` Quick-Append** workflow and introduced **Light / Dark** canvas styling for workshops and extended modeling sessions.
@@ -62,83 +71,85 @@ Reaching **`v4.2`** followed a deliberate progression from a lightweight visual 
 5. **`v3.0` — Project Layer, Multi-Process Tabs & Enterprise Ontology Backbone:** Introduced a top-level **Project** scope, JSON `.proj` project serialization, multi-process management, and an explicit **Enterprise Ontology** anchor linking diagrams to shared domain concepts.
 6. **`v4.0` — RDF/OWL Export, Full Ontology Model & Instance Mapping:** Formally renamed the tool to **Enterprise Process Ontology Studio**, added **RDF / OWL** export and inspection, built out the full **Ontology Model Tree** and **Domain Ontology Classes** structure, added the **Edit** menu with full undo/redo/clipboard workflows, and implemented **instance-to-ontology mapping** with **Process vs. Global** IRI scope transitions and cross-process reuse highlighting.
 7. **`v4.2` — Hierarchical Subprocesses & Call Activity Process Linking:** Added in-place `+` / `−` **SubProcess** expansion/collapse with context-scoped SubProcess IRIs (`ex:SubProcess`), plus **Call Activity** (`ex:CallActivity`) with a Camunda-inspired **🔗 Link** workflow that binds `calledElement` and emits `ex:callsProcess` to link reusable processes across diagrams.
+8. **`v4.3` — Interactive Ontology Knowledge Graph, Split Diagram+XML Mode, Process Rename/Delete Cascade & `Save Project As...`:** Added the interactive visualized **OWL/RDF Knowledge Graph** (`Ontology` mode), restored side-by-side **Diagram + BPMN 2.0 XML** editing (`Split` mode), introduced **Process Rename (`✎`) & Delete (`🗑`)** with automatic IRI/ontology synchronization, and added native **`File → Save Project As...`** support.
 
 ---
 
 ## 🔗 Full Mapping to EKA & SKDL
 
-**Enterprise Process Ontology Studio** (`v4.2`) operationalizes [**Executable Knowledge Architecture ($EKA = (K, R, \Theta, \Phi, \Gamma)$)**](https://xiaoqi.com) and the **Semantic Knowledge Development Lifecycle (SKDL)** by treating BPMN models, hierarchical subprocesses, and ontology individuals as connected layers rather than isolated drawings.
+**Enterprise Process Ontology Studio** (`v4.3`) operationalizes [**Executable Knowledge Architecture ($EKA = (K, R, \Theta, \Phi, \Gamma)$)**](https://xiaoqi.com) and the **Semantic Knowledge Development Lifecycle (SKDL)** by treating BPMN models, XML serializations, hierarchical subprocesses, and visual ontology graphs as synchronized projections of a single semantic architecture.
 
 ### Mapping to the EKA Tuple: $EKA = (K, R, \Theta, \Phi, \Gamma)$
 
-| EKA Component | Role in EKA | How `v4.2` Maps to It |
+| EKA Component | Role in EKA | How `v4.3` Maps to It |
 | :--- | :--- | :--- |
-| **$K$ — Knowledge** | Structured domain concepts, entities, axioms, and semantic definitions | **Project Umbrella (`BPMN:PROJECT`)**, **Domain Ontology Classes**, `ex:SubProcess` / `ex:CallActivity` class axioms, `RDFS:LABEL`, `RDFS:COMMENT`, custom object/data properties, and OWL/RDF individual definitions. |
-| **$R$ — Relationships & Reasoning** | Explicit structural/semantic relations, shared references, and inference readiness | Sequence flows, `ex:callsProcess` links from Call Activities to target processes, cross-process element reuse, **Process vs. Global** IRI scope transitions (`ProcessName_Element` $\leftrightarrow$ `ProjectName_Element`), process-reuse border highlights, and exported RDF/OWL triples. |
+| **$K$ — Knowledge** | Structured domain concepts, entities, axioms, and semantic definitions | **Project Umbrella (`BPMN:PROJECT`)**, **Domain Ontology Classes**, `ex:SubProcess` / `ex:CallActivity` class axioms, `RDFS:LABEL`, `RDFS:COMMENT`, custom properties, and OWL/RDF named individuals. |
+| **$R$ — Relationships & Reasoning** | Explicit structural/semantic relations, shared references, and inference readiness | Interactive **Ontology Knowledge Graph** edges (`ex:hasProcess`, `ex:hasElement`, `ex:callsProcess`, `rdf:type`, `ex:next`), **Process vs. Global** IRI scope transitions (`ProcessName_Element` $\leftrightarrow$ `ProjectName_Element`), cross-process reuse, and exported Turtle/RDF triples. |
 | **$\Theta$ — Triggers & Rules** | Events, conditions, gateways, and decision logic activating behavior | Start/intermediate/boundary/end events, exclusive/inclusive/parallel gateways, conditional branches, and business rule tasks mapped to domain classes (`RegionalTaxRule`, `CreditAssessment`, etc.). |
-| **$\Phi$ — Execution** | Operational process orchestration and machine-consumable workflow/ontology outputs | Executable/orchestration BPMN process definitions, hierarchical subprocesses and call activities, multi-diagram process hierarchy, and standards-compliant BPMN XML + OWL/RDF exports. |
-| **$\Gamma$ — Governance** | Scope boundaries, naming consistency, standards compliance, and change control | Project namespace/IRI governance, process group organization, IRI scope distinction between local process elements, embedded subprocesses, call activities, and global ontology elements, undo/redo checkpoints, and `.proj` persistence. |
+| **$\Phi$ — Execution** | Operational process orchestration and machine-consumable workflow/ontology outputs | Two-way **Diagram + BPMN 2.0 XML** (`Split` mode), hierarchical subprocesses and call activities, multi-diagram process hierarchy, and standards-compliant BPMN XML + OWL/RDF exports. |
+| **$\Gamma$ — Governance** | Scope boundaries, naming consistency, standards compliance, and change control | Project namespace/IRI governance, **Process Rename (`✎`) & Delete (`🗑`)** with automatic IRI/link cascade, **`Save Project As...`** file handle management, undo/redo checkpoints, and `.proj.json` persistence. |
 
 ### Mapping Across the 7-Stage SKDL Progression
 
 1. **Conceptual Modeling & Capture:** Authoring process groups, diagrams, subprocesses, call activities, events, tasks, gateways, and flows across the modeling canvas and **Process Hierarchy**.
 2. **Semantic Description & Typing:** Enriching BPMN elements with `RDFS:LABEL`, `RDFS:COMMENT`, core BPMN-OWL classes (`ex:SubProcess`, `ex:CallActivity`, etc.), and custom properties in the **Element & Semantics** inspector.
-3. **Knowledge Reuse & Enterprise Alignment:** Linking `bpmn:CallActivity` to target processes via **🔗 Link** (`ex:callsProcess`), promoting shared elements from **Process Specific** to **Ontology Global Element** (`ProjectName_Element`), dragging reusable elements into other processes, and seeing cross-process reuse indicators[cite: 2, 3, 4, 5].
-4. **Architectural Governance ($\Gamma$):** Structuring models under the **Project Umbrella** and **Process Hierarchy** with consistent base IRIs, project files (`.proj.json`), and edit history (**Undo / Redo**).
-5. **Validation & Integrity:** Maintaining consistent element IDs, labels, IRI formatting, subprocess expand/collapse geometry, and synchronized diagram XML and ontology annotations across edits.
-6. **Semantic Reasoning ($R$):** Exporting OWL/RDF (`.rdf`) and Turtle (`.ttl`) and inspecting generated RDF triples to support ontology inspection, querying, and downstream semantic reasoning.
+3. **Knowledge Reuse & Enterprise Alignment:** Linking `bpmn:CallActivity` to target processes via **🔗 Link** (`ex:callsProcess`), promoting shared elements from **Process Specific** to **Ontology Global Element** (`ProjectName_Element`), dragging reusable elements into other processes, and tracing dependencies visually in the **Knowledge Graph**.
+4. **Architectural Governance ($\Gamma$):** Structuring models under the **Project Umbrella** and **Process Hierarchy** with consistent base IRIs, cascading process rename/delete synchronization, `Save Project As...` file management, and edit history (**Undo / Redo**).
+5. **Validation & Integrity:** Inspecting and validating underlying BPMN 2.0 XML directly in **Split Mode** (`Ctrl/Cmd+Enter`), maintaining synchronized element IDs, labels, IRI formatting, and subprocess geometry across edits.
+6. **Semantic Reasoning ($R$):** Exploring the visual **OWL / RDF Knowledge Graph**, exporting Turtle (`.ttl`) and RDF/XML (`.rdf`), and inspecting generated RDF triples for querying and downstream semantic reasoning.
 7. **Executable Knowledge ($\Theta, \Phi$):** Connecting process triggers, decision gateways, subprocess invocations, and domain entities toward rule-driven and machine-executable knowledge architectures.
 
 ---
 
 ## 🏗️ Positioning Across BPMN, DMN, and MES
 
-| Layer / Standard | Primary Concern | How `v4.2` Connects & Enables It |
+| Layer / Standard | Primary Concern | How `v4.3` Connects & Enables It |
 | :--- | :--- | :--- |
-| **BPMN 2.0** *(Orchestration & Flow)* | End-to-end activity sequencing, hierarchical subprocesses, reusable call activities, events, gateways, and multi-process structure | Provides the primary visual canvas, element palette, `+` / `−` subprocess toggle, `🔗 Link` process binder, active element list, and BPMN XML serialization. |
-| **OWL / RDF** *(Semantic Knowledge Layer)* | Formal classes, named individuals, annotations, and graph interoperability | Maps BPMN elements, subprocesses, and call activities to ontology classes, computed IRIs (`ex:callsProcess`, scoped subprocess IRIs), and exported Turtle/RDF graphs. |
+| **BPMN 2.0** *(Orchestration & Flow)* | End-to-end activity sequencing, hierarchical subprocesses, reusable call activities, events, gateways, and XML serialization | Provides the visual canvas, two-way **Split (Diagram + XML)** editor, `+` / `−` subprocess toggle, `🔗 Link` process binder, and BPMN 2.0 XML serialization. |
+| **OWL / RDF** *(Semantic Knowledge Layer)* | Formal classes, named individuals, visual knowledge graphs, and triple-store interoperability | Renders an interactive **Ontology Knowledge Graph**, maps BPMN elements to ontology classes and scoped IRIs (`ex:callsProcess`), and exports Turtle/RDF graphs. |
 | **DMN** *(Decision Logic & Rules)* | Declarative rules, decision tables, and decision evaluation | Grounds gateways and business rule tasks in domain ontology classes and semantic notes for downstream rule modeling. |
 | **MES** *(Operational & Shop-Floor Execution)* | Work execution, resource/event tracking, and operational handoffs | Connects high-level enterprise and regional processes to reusable subprocesses, called processes, semantic entities, and structured execution flows. |
-
-
 
 ---
 
 ## 🔮 Forecast & Next Releases (`v5.0` & Learning BPMN)
 
 ### `v5.0` Forecast — Nested Subprocess Contents & DMN Logic Integration
-Building directly on `v4.2`'s collapsed/expanded `bpmn:SubProcess` and `bpmn:CallActivity` foundations, **`v5.0`** focuses on deeper hierarchical authoring and decision integration:
-- **Authoring Inside Expanded Subprocesses:** Dropping, nesting, and connecting child tasks, events, gateways, and sequence flows directly inside expanded `bpmn:SubProcess` containers while preserving parent-child containment in both BPMN DI and exported RDF/OWL graphs.
+Building directly on `v4.3`'s hierarchical `bpmn:SubProcess`, `bpmn:CallActivity`, and interactive Knowledge Graph foundations, **`v5.0`** focuses on deeper hierarchical authoring and decision integration:
+- **Authoring Inside Expanded Subprocesses:** Dropping, nesting, and connecting child tasks, events, gateways, and sequence flows directly inside expanded `bpmn:SubProcess` containers while preserving parent-child containment in BPMN DI, the Knowledge Graph, and exported RDF/OWL files.
 - **DMN Decision Logic Integration:** Connecting business rule tasks and decision gateways to decision models/tables so semantic decision logic works alongside BPMN orchestration and OWL individuals.
 - **Hierarchical RDF / OWL Roll-Up & Querying:** Enriching parent-child containment (`ex:hasSubElement` / `ex:hasElement`), subprocess boundary events, and multi-hop `ex:callsProcess` chains for richer semantic reasoning.
 
 ### Future Releases & Ongoing BPMN Learning Path
 As we continue learning BPMN 2.0 deeply and evolving the studio beyond `v5.0`, planned learning and capability milestones include:
 - **BPMN Learning & Pattern Library:** Exploring richer BPMN 2.0 constructs—such as pools/lanes, message flows, signal/timer/error/escalation events, data associations, and compensation flows—and turning lessons learned into practical starter templates.
-- **Interactive Reuse & Dependency Visualization:** Making cross-process element usage, `ex:callsProcess` call graphs, and global ontology dependencies even easier to trace across large multi-diagram architectures.
+- **Richer Knowledge Graph Analytics & SPARQL-Style Filtering:** Expanding graph layout algorithms, path highlighting, and semantic query filters across large multi-diagram architectures.
 - **Richer RDF / JSON-LD & DMN Integration:** Expanding semantic export options and structured hooks for decision logic (**DMN**) and execution-oriented workflows.
 
 ---
 
 ## ⌨️ Keyboard Shortcuts
 
-| Shortcut | Action |
-| :--- | :--- |
-| **`Ctrl + Z` / `Cmd + Z`** | Undo last diagram/annotation edit |
-| **`Ctrl + Y` / `Cmd + Shift + Z`** | Redo edit |
-| **`Ctrl + C` / `Cmd + C`** | Copy selected element |
-| **`Ctrl + X` / `Cmd + X`** | Cut selected element |
-| **`Ctrl + V` / `Cmd + V`** | Paste copied element |
-| **`Delete` / `Backspace`** | Delete selected element |
+| Shortcut | Context | Action |
+| :--- | :--- | :--- |
+| **`Ctrl + S` / `Cmd + S`** | Global | Save Project (writes directly to active file handle or downloads `.proj.json`) |
+| **`Ctrl + Shift + S` / `Cmd + Shift + S`** | Global | **Save Project As...** (choose folder & custom `.proj.json` filename) |
+| **`Ctrl + Enter` / `Cmd + Enter`** | Split XML Editor | Apply manual BPMN 2.0 XML edits to the visual canvas |
+| **`Ctrl + Z` / `Cmd + Z`** | Canvas / Global | Undo last diagram, process, or annotation edit |
+| **`Ctrl + Y` / `Cmd + Shift + Z`** | Canvas / Global | Redo edit |
+| **`Ctrl + C` / `Cmd + C`** | BPMN Canvas | Copy selected element |
+| **`Ctrl + X` / `Cmd + X`** | BPMN Canvas | Cut selected element |
+| **`Ctrl + V` / `Cmd + V`** | BPMN Canvas | Paste copied element |
+| **`Delete` / `Backspace`** | BPMN Canvas | Delete selected element |
 
 ---
 
 ## 🚀 Offline & Local Usage
 
-**Enterprise Process Ontology Studio** (`v4.2`) runs as a self-contained HTML application:
+**Enterprise Process Ontology Studio** (`v4.3`) runs as a self-contained HTML application with an embedded inline vector brand mark:
 
 1. Download the release package from [**SourceForge Files**](https://sourceforge.net/projects/bpmn-modeling-playground/files/) or inspect archived builds in the [**GitHub Archive Folder**](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive).
-2. Open the `.html` file in a modern browser (Chrome, Edge, Firefox, Safari) to model processes, toggle subprocesses, link call activities, edit ontology mappings, inspect RDF, and save `.proj.json`, `.rdf`, `.ttl`, `.svg`, or `.png` files.
+2. Open the `.html` file in a modern browser (Chrome, Edge, Firefox, Safari) to model processes, switch between **Diagram**, **Split (Diagram + XML)**, and **Ontology Knowledge Graph** modes, rename/delete processes with automatic IRI updates, and save `.proj.json`, `.rdf`, `.ttl`, `.svg`, or `.png` files.
 
 ---
 
@@ -157,4 +168,4 @@ As we continue learning BPMN 2.0 deeply and evolving the studio beyond `v5.0`, p
 
 ---
 
-Last updated at 2026-12-10
+Last updated at 2026-12-11
