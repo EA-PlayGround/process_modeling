@@ -7,7 +7,7 @@
   - [5.4 Boundary Events with Embedded Subprocesses](#54-boundary-events-with-embedded-subprocesses)
   - [Exercise 1: Ticket Support Process](#exercise-1-ticket-support-process)
   - [6. Call Activity](#6-call-activity)
-  - [Exercise 2: Inventory Process](#exercise-2-inventory-process)
+  - [Exercise 2: Inventory Process - Model reusable category logic](#exercise-2-inventory-process---model-reusable-category-logic)
   - [Wrap up](#wrap-up)
 
 ## 5.1 What are subprocesses and why use them?
@@ -109,9 +109,17 @@ Embedded subprocess is better fit Group logic inside one process, or Show intern
 
 Call activity is better fit Reuse the same logic in multiple processes, or Manage the called logic at its own process.
 
-## Exercise 2: Inventory Process
+## Exercise 2: Inventory Process - Model reusable category logic
 
+A retail company needs a reusable process for defining a new product category. Different inventory-related processes may need that same logic later. Your task is to decide whether that work belongs inside the parent process or should be called as a separate reusable process.
 
+- Standard inventory update: Upon the arrival of a new product at the warehouse, the standard procedure involves updating the inventory database. For existing product categories, the inventory team manages stock updates within the existing workflow.
+
+- Categorization for new products: However, for entirely new product categories, a categorization process is available. This process involves a specialized team reviewing the new product details.
+
+- Collaboration with other departments: At times, involvement from related departments might be necessary to gather specific or detailed information related to the product. Then the new category can be created. 
+
+- Reusable categorization process: Notably, this categorization process is designed to be reusable and can be accessed by multiple inventory-related workflows. The inventory management team will then assign the product to a category and finally add the product to the inventory.
 
 ## Wrap up
 
