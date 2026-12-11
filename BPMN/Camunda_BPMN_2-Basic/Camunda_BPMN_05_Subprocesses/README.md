@@ -8,7 +8,8 @@
   - [Exercise 1: Ticket Support Process](#exercise-1-ticket-support-process)
   - [6. Call Activity](#6-call-activity)
   - [Exercise 2: Inventory Process - Model reusable category logic](#exercise-2-inventory-process---model-reusable-category-logic)
-  - [Wrap up](#wrap-up)
+  - [7. Embedded Subprocess or Call Activity?](#7-embedded-subprocess-or-call-activity)
+  - [8. Key Takeaways](#8-key-takeaways)
 
 ## 5.1 What are subprocesses and why use them?
 
@@ -121,8 +122,37 @@ A retail company needs a reusable process for defining a new product category. D
 
 - Reusable categorization process: Notably, this categorization process is designed to be reusable and can be accessed by multiple inventory-related workflows. The inventory management team will then assign the product to a category and finally add the product to the inventory.
 
-## Wrap up
+## 7. Embedded Subprocess or Call Activity?
+
+Ask these two questions first:
+
+1. Does this logic belong only inside this process?
+2. Or should it be reused and managed separately?
+
+If it belongs only here, start by considering an embedded subprocess. If it should be reused elsewhere, start by considering a call activity.
+
+## 8. Key Takeaways
+
+Subprocesses:
+
+- Represent a set of flow nodes ("child process") within a larger process ("parent process").
+- Improve process clarity and organization by grouping process elements by scope.
+- Make processes more manageable, easier to read, and easier to understand.
+
+Embedded Subprocess:
+
+- Contained within the parent process.
+- Not reusable across multiple processes
+- Viewed as **collapsed or expanded** within the parent process
+- Inherit information from the parent process
+
+Call Activities:
+
+- Stored externally to the parent process (in my studio tool, they're under same process project)
+- Reusable across multiple processes
+- Appear as "collapsed" (details are hidden) within the parent process
+- Must **be invoked** by the parent process to receive data
 
 ---
 
-Last updated at 2026-12-10
+Last updated at 2026-12-11
