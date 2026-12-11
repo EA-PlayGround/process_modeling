@@ -1,10 +1,39 @@
+<!--
+  =============================================================================
+  Enterprise Process Ontology Studio v4.4
+  Copyright (c) 2025-present Yasen / EA-PlayGround (https://github.com/EA-PlayGround/process_modeling)
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  Output & Data Clarification:
+  BPMN 2.0 diagrams (.bpmn, .xml), project files (.proj.json), exported
+  graphics (.svg, .png), and generated OWL/RDF ontologies (.ttl, .rdf)
+  created with this tool are user-generated artifacts and are NOT bound
+  by GPL-3.0 copyleft restrictions.
+
+  Third-Party Libraries & Attribution Notices:
+  - bpmn-js v17.11.1 (https://bpmn.io) — Copyright (c) 2014-present Camunda Services GmbH
+    Licensed under the bpmn.io License (MIT + visual bpmn.io watermark preservation).
+  - diagram-js, bpmn-moddle, moddle, moddle-xml — Copyright (c) 2014-present Camunda Services GmbH
+    Licensed under the MIT License.
+  - bpmn-font — Copyright (c) 2014-present Camunda Services GmbH / bpmn.io
+    Licensed under the SIL Open Font License 1.1 (fonts) & MIT License (CSS).
+  - Tailwind CSS — Copyright (c) Tailwind Labs, Inc.
+    Licensed under the MIT License.
+  See THIRD-PARTY-LICENSES.md in the repository for full license texts.
+  =============================================================================
+-->
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Enterprise Process Ontology Studio v4.3</title>
-  <!-- Tailwind CSS -->
+  <title>Enterprise Process Ontology Studio v4.4</title>
+  <!-- Tailwind CSS (MIT License - Copyright (c) Tailwind Labs, Inc.) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -19,11 +48,11 @@
       }
     };
   </script>
-  <!-- bpmn-js CSS & Modeler Bundle -->
+  <!-- bpmn-js v17.11.1 CSS & Production Modeler Bundle (bpmn.io License / MIT / SIL OFL 1.1) -->
   <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/diagram-js.css" />
   <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-js.css" />
   <link rel="stylesheet" href="https://unpkg.com/bpmn-js@17.11.1/dist/assets/bpmn-font/css/bpmn.css" />
-  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.development.js"></script>
+  <script src="https://unpkg.com/bpmn-js@17.11.1/dist/bpmn-modeler.production.min.js"></script>
 
   <style>
     ::-webkit-scrollbar {
@@ -149,10 +178,8 @@
         <!-- Inline SVG EKA BPMN Brain & Knowledge Graph Mark -->
         <div class="relative h-9 w-9 rounded-lg overflow-hidden ring-1 ring-slate-300 dark:ring-slate-700 bg-white dark:bg-slate-950 flex items-center justify-center shrink-0 shadow-xs" title="EKA BPMN — Enterprise Process Ontology Studio">
           <svg viewBox="0 0 44 44" class="h-8 w-8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="EKA BPMN Logo">
-            <!-- Left Hemisphere: Organic Cognitive Brain -->
             <path d="M20.5 7.5C16.2 7.5 13.4 10.1 13.4 13.1C11.1 13.6 9.5 15.6 9.5 18.1C9.5 19.6 10.1 20.9 11.1 21.8C10.1 22.9 9.5 24.4 9.5 26C9.5 29.1 11.8 31.6 14.8 32C15.6 33.9 17.7 35.2 20.5 35.2V7.5Z" fill="#64748B" />
             <path d="M18.5 12.5C16.2 12.5 14.8 13.9 14.8 15.6M18.5 18.2C15.5 18.2 13.2 19.4 12.4 21.1M18.5 24.2C15.8 24.2 13.8 25.5 13.3 27.4M18.5 29.5C16.8 29.5 15.6 30.3 15.2 31.4" stroke="#F8FAFC" stroke-width="1.35" stroke-linecap="round"/>
-            <!-- Right Hemisphere: Semantic Knowledge Graph Network -->
             <path d="M23.5 8.5L30.2 12.2L34.5 18.8L32.8 26.8L27.2 33.2L23.5 34.5" stroke="#64748B" stroke-width="1.2" stroke-linejoin="round"/>
             <line x1="23.5" y1="8.5" x2="23.5" y2="34.5" stroke="#64748B" stroke-width="1.3"/>
             <line x1="23.5" y1="14.5" x2="30.2" y2="12.2" stroke="#64748B" stroke-width="1.2"/>
@@ -163,18 +190,15 @@
             <line x1="23.5" y1="24.5" x2="30.5" y2="27.2" stroke="#0284C7" stroke-width="1.6"/>
             <line x1="30.5" y1="27.2" x2="32.8" y2="26.8" stroke="#64748B" stroke-width="1.2"/>
             <line x1="23.5" y1="29.5" x2="30.5" y2="27.2" stroke="#64748B" stroke-width="1.2"/>
-            <!-- Graph Nodes -->
             <circle cx="23.5" cy="8.5" r="2.1" fill="#64748B"/>
             <circle cx="30.2" cy="12.2" r="2.1" fill="#64748B"/>
             <circle cx="34.5" cy="18.8" r="2.1" fill="#64748B"/>
             <circle cx="32.8" cy="26.8" r="1.9" fill="#64748B"/>
             <circle cx="27.2" cy="33.2" r="2.0" fill="#64748B"/>
             <circle cx="23.5" cy="34.5" r="2.0" fill="#64748B"/>
-            <!-- Highlighted Semantic Triad Nodes -->
             <circle cx="28.8" cy="19.5" r="2.6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
             <circle cx="23.5" cy="24.5" r="2.4" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
             <circle cx="30.5" cy="27.2" r="2.5" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.6"/>
-            <!-- Bottom Micro Caption -->
             <text x="22" y="41.8" text-anchor="middle" fill="#64748B" font-family="Inter, sans-serif" font-size="5.6" font-weight="800" letter-spacing="0.4">EKA BPMN</text>
           </svg>
         </div>
@@ -185,7 +209,7 @@
               Enterprise Process Ontology Studio
             </span>
             <span class="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
-              v4.3
+              v4.4
             </span>
           </div>
           <div class="text-[10px] text-slate-500 dark:text-slate-400 hidden sm:block">
@@ -206,7 +230,7 @@
               <span>New Project</span><span class="text-slate-400 font-mono text-[10px]">Reset</span>
             </button>
             <button type="button" onclick="closeAllMenus(); loadSampleProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
-              <span>Load v4.3 Sample Project</span><span class="text-sky-500 text-[10px]">Demo</span>
+              <span>Load v4.4 Sample Project</span><span class="text-sky-500 text-[10px]">Demo</span>
             </button>
             <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
             <button type="button" onclick="closeAllMenus(); saveProjectJson();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
@@ -234,7 +258,7 @@
             Edit
           </button>
           <div class="studio-dropdown-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
-            <button type="button" onclick="closeAllMenus(); performUndo();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-80 flex justify-between">
+            <button type="button" onclick="closeAllMenus(); performUndo();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
               <span>Undo</span><span class="text-slate-400 font-mono text-[10px]">Ctrl+Z</span>
             </button>
             <button type="button" onclick="closeAllMenus(); performRedo();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
@@ -320,7 +344,10 @@
           </button>
           <div class="studio-dropdown-panel bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
             <button type="button" onclick="closeAllMenus(); openHelpModal();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">
-              v4.3 Guide, Shortcuts &amp; EKA/SKDL
+              v4.4 Guide, Shortcuts &amp; EKA/SKDL
+            </button>
+            <button type="button" onclick="closeAllMenus(); openLicensesModal();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex justify-between">
+              <span>Open Source Licenses &amp; Attributions</span><span class="text-emerald-500 font-mono text-[10px]">GPL-3.0</span>
             </button>
             <button type="button" onclick="closeAllMenus(); loadSampleProject();" class="w-full text-left px-3 py-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800">
               Load Multi-Process Demo
@@ -421,7 +448,7 @@
         </div>
       </section>
 
-      <!-- 2. Process Hierarchy (with Rename & Delete Process + Full IRI/Ontology Sync) -->
+      <!-- 2. Process Hierarchy -->
       <section class="p-3 border-b border-slate-200 dark:border-slate-800">
         <div class="flex items-center justify-between mb-2">
           <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -435,9 +462,7 @@
             + Process
           </button>
         </div>
-        <div id="process-hierarchy-list" class="space-y-1.5">
-          <!-- Rendered dynamically with Rename (✎) & Delete (🗑) actions -->
-        </div>
+        <div id="process-hierarchy-list" class="space-y-1.5"></div>
         <p id="linked-target-hint" class="mt-2 text-[10px] text-amber-600 dark:text-amber-400 hidden">
           Amber border marks processes linked by the active Call Activity.
         </p>
@@ -451,9 +476,7 @@
           </span>
           <span id="active-elements-count" class="text-[10px] font-mono text-slate-400">0</span>
         </div>
-        <div id="active-elements-list" class="max-h-36 overflow-y-auto space-y-1 pr-0.5">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="active-elements-list" class="max-h-36 overflow-y-auto space-y-1 pr-0.5"></div>
       </section>
 
       <!-- 4. Domain Ontology Classes -->
@@ -470,9 +493,7 @@
             + Class
           </button>
         </div>
-        <div id="domain-classes-list" class="flex flex-wrap gap-1">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="domain-classes-list" class="flex flex-wrap gap-1"></div>
       </section>
 
       <!-- 5. Ontology Model Tree -->
@@ -483,9 +504,7 @@
           </span>
           <span class="text-[10px] text-slate-400">Click / Drag</span>
         </div>
-        <div id="ontology-model-tree" class="space-y-1.5 text-xs">
-          <!-- Rendered dynamically -->
-        </div>
+        <div id="ontology-model-tree" class="space-y-1.5 text-xs"></div>
       </section>
     </aside>
 
@@ -498,7 +517,6 @@
       <section id="diagram-split-wrapper" class="flex-1 min-w-0 flex overflow-hidden">
         <!-- BPMN 2.0 Canvas Pane -->
         <div id="center-canvas-pane" class="flex-1 min-w-0 flex flex-col bg-slate-50 dark:bg-slate-950 relative">
-          <!-- Canvas Top Toolbar -->
           <div class="h-10 shrink-0 px-3 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs flex items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-2 min-w-0">
               <span class="font-semibold text-slate-700 dark:text-slate-200 truncate" id="active-diagram-title">
@@ -508,7 +526,6 @@
               </span>
             </div>
 
-            <!-- Quick Element Palette Strip -->
             <div class="flex items-center gap-1 overflow-x-auto">
               <button type="button" onclick="quickCreateShape('bpmn:StartEvent', 'Start')" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Create Start Event">◯ Start</button>
               <button type="button" onclick="quickCreateShape('bpmn:Task', 'Task')" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Create Task">▭ Task</button>
@@ -519,14 +536,12 @@
             </div>
           </div>
 
-          <!-- Canvas Drop Target & bpmn-js Container -->
           <div
             id="canvas-container"
             ondragover="handleCanvasDragOver(event)"
             ondrop="handleCanvasDrop(event)"
           >
             <div id="bpmn-canvas"></div>
-            <!-- Dynamic SubProcess + / - Toggle Buttons Overlay -->
             <div id="subprocess-overlays" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
           </div>
         </div>
@@ -570,9 +585,8 @@
         </div>
       </section>
 
-      <!-- B. INTERACTIVE VISUALIZED ONTOLOGY KNOWLEDGE GRAPH CANVAS (Shown in Ontology Mode) -->
+      <!-- B. INTERACTIVE VISUALIZED ONTOLOGY KNOWLEDGE GRAPH CANVAS -->
       <section id="ontology-graph-pane" class="hidden flex-1 min-w-0 flex flex-col bg-slate-50 dark:bg-slate-950 relative">
-        <!-- Knowledge Graph Toolbar & Filters -->
         <div class="min-h-10 shrink-0 px-3 py-1.5 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2">
             <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
@@ -581,7 +595,6 @@
             <span class="font-semibold text-slate-700 dark:text-slate-200">OWL / RDF Semantic Graph</span>
           </div>
 
-          <!-- Filter Pills & Search -->
           <div class="flex flex-wrap items-center gap-1.5">
             <button
               id="kg-filter-scope"
@@ -634,7 +647,6 @@
           </div>
         </div>
 
-        <!-- SVG Knowledge Graph Viewport -->
         <div id="kg-canvas-wrapper" class="flex-1 min-h-0 relative overflow-hidden">
           <svg id="kg-svg" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -654,7 +666,6 @@
             </g>
           </svg>
 
-          <!-- Legend Overlay -->
           <div class="absolute bottom-3 left-3 p-2.5 rounded-lg bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 backdrop-blur-xs text-[10px] space-y-1 shadow-md pointer-events-none">
             <div class="font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-1">OWL / RDF Graph Legend</div>
             <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span><span>ex:Project (Root)</span></div>
@@ -665,7 +676,6 @@
             <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block"></span><span>Domain Ontology Class (rdf:type)</span></div>
           </div>
 
-          <!-- Hover IRI Tooltip -->
           <div id="kg-tooltip" class="hidden absolute z-30 pointer-events-none px-2.5 py-1.5 rounded-md bg-slate-900/95 text-slate-100 border border-slate-700 text-[11px] shadow-xl max-w-sm">
           </div>
         </div>
@@ -698,7 +708,6 @@
       </div>
 
       <div id="inspector-form" class="p-3 space-y-3.5 text-xs hidden">
-        <!-- BPMN Label / rdfs:label -->
         <div>
           <label class="block text-[11px] font-semibold mb-1">
             Label &amp; <span class="font-mono text-emerald-600 dark:text-emerald-400">rdfs:label</span>
@@ -711,7 +720,6 @@
           />
         </div>
 
-        <!-- IRI Scope Selector: Process Specific vs Ontology Global Element -->
         <div id="insp-scope-container">
           <label class="block text-[11px] font-semibold mb-1">IRI Scope</label>
           <div class="grid grid-cols-2 gap-1.5">
@@ -734,14 +742,12 @@
           </div>
         </div>
 
-        <!-- Live Computed IRI Preview -->
         <div>
           <label class="block text-[11px] font-semibold mb-1">Computed OWL/RDF IRI</label>
           <div id="insp-computed-iri" class="p-2 rounded-md bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 font-mono text-[10px] break-all text-sky-700 dark:text-sky-300">
           </div>
         </div>
 
-        <!-- v4.3 SubProcess Controls -->
         <div id="insp-subprocess-box" class="hidden p-2.5 rounded-lg border border-sky-500/40 bg-sky-500/10 space-y-2">
           <div class="flex items-center justify-between">
             <span class="font-semibold text-sky-700 dark:text-sky-300">⊞ Embedded SubProcess (ex:SubProcess)</span>
@@ -761,7 +767,6 @@
           </button>
         </div>
 
-        <!-- v4.3 CallActivity Controls -->
         <div id="insp-callactivity-box" class="hidden p-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 space-y-2">
           <div class="flex items-center justify-between">
             <span class="font-semibold text-amber-700 dark:text-amber-300">⇄ Call Activity (ex:CallActivity)</span>
@@ -800,7 +805,6 @@
           </div>
         </div>
 
-        <!-- Domain Ontology Class Assignment -->
         <div id="insp-domain-class-container">
           <label class="block text-[11px] font-semibold mb-1">Domain Ontology Class</label>
           <select
@@ -812,7 +816,6 @@
           </select>
         </div>
 
-        <!-- rdfs:comment -->
         <div id="insp-comment-container">
           <label class="block text-[11px] font-semibold mb-1">
             Semantic Note &amp; <span class="font-mono text-emerald-600 dark:text-emerald-400">rdfs:comment</span>
@@ -826,7 +829,6 @@
           ></textarea>
         </div>
 
-        <!-- Custom Semantic Properties -->
         <div id="insp-custom-props-container" class="pt-1 border-t border-slate-200 dark:border-slate-800">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-[11px] font-semibold">Custom Properties</span>
@@ -834,16 +836,14 @@
               + Add Property
             </button>
           </div>
-          <div id="insp-custom-props" class="space-y-1.5">
-            <!-- Rendered dynamically -->
-          </div>
+          <div id="insp-custom-props" class="space-y-1.5"></div>
         </div>
       </div>
     </aside>
   </main>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: SAVE PROJECT AS... (FALLBACK WHEN FILE SYSTEM PICKER ABSENT)   -->
+  <!-- MODAL: SAVE PROJECT AS...                                             -->
   <!-- ===================================================================== -->
   <div id="save-as-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
@@ -853,7 +853,7 @@
       </div>
       <div class="p-4 space-y-3 text-xs">
         <p class="text-slate-500 dark:text-slate-400">
-          Enter an alternative project file name to download your `.proj.json` workspace:
+          Enter an alternative project file name to download your <span class="font-mono">.proj.json</span> workspace:
         </p>
         <div>
           <label class="block font-semibold mb-1">Project File Name</label>
@@ -876,7 +876,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: RENAME PROCESS (WITH FULL IRI & CALLACTIVITY CASCADE UPDATE)   -->
+  <!-- MODAL: RENAME PROCESS                                                 -->
   <!-- ===================================================================== -->
   <div id="rename-process-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
@@ -922,7 +922,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: DELETE PROCESS CONFIRMATION (CLEANUP ONTOLOGY & LINKS)         -->
+  <!-- MODAL: DELETE PROCESS CONFIRMATION                                    -->
   <!-- ===================================================================== -->
   <div id="delete-process-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
@@ -950,7 +950,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: CALL ACTIVITY PROCESS LINKER (INSPIRED BY CAMUNDA)            -->
+  <!-- MODAL: CALL ACTIVITY PROCESS LINKER                                   -->
   <!-- ===================================================================== -->
   <div id="call-link-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-md rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
@@ -961,9 +961,7 @@
         </div>
         <button type="button" onclick="closeCallActivityLinkModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
       </div>
-      <div class="p-4 space-y-2 max-h-80 overflow-y-auto" id="call-link-process-options">
-        <!-- Populated dynamically -->
-      </div>
+      <div class="p-4 space-y-2 max-h-80 overflow-y-auto" id="call-link-process-options"></div>
       <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-end">
         <button type="button" onclick="closeCallActivityLinkModal()" class="px-3 py-1.5 text-xs rounded-md bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 font-medium">
           Cancel
@@ -973,7 +971,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: OWL / RDF INSPECTOR & EXPORTER (TURTLE & RDF/XML)            -->
+  <!-- MODAL: OWL / RDF INSPECTOR & EXPORTER                                 -->
   <!-- ===================================================================== -->
   <div id="rdf-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-4xl max-h-[85vh] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
@@ -1007,29 +1005,83 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL: v4.3 HELP & GUIDE                                              -->
+  <!-- MODAL: OPEN SOURCE LICENSES & ATTRIBUTION NOTICES (v4.4)              -->
+  <!-- ===================================================================== -->
+  <div id="licenses-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl max-h-[85vh] rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            GPL-3.0 + ATTRIBUTION
+          </span>
+          <h3 class="text-sm font-bold">Open Source Licenses &amp; Third-Party Notices</h3>
+        </div>
+        <button type="button" onclick="closeLicensesModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <div class="p-3 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <h4 class="font-bold text-slate-900 dark:text-white mb-1">Enterprise Process Ontology Studio v4.4</h4>
+          <p>Licensed under the <strong>GNU General Public License v3.0 (GPL-3.0-or-later)</strong>. User-created BPMN 2.0 diagrams (<span class="font-mono">.bpmn</span>), project files (<span class="font-mono">.proj.json</span>), exported graphics (<span class="font-mono">.svg</span>, <span class="font-mono">.png</span>), and generated OWL/RDF ontologies (<span class="font-mono">.ttl</span>, <span class="font-mono">.rdf</span>) are user-generated artifacts and are <strong>not</strong> restricted by GPL-3.0.</p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-900 dark:text-white">Third-Party Components</h4>
+          <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <div class="font-semibold text-slate-900 dark:text-white">bpmn-js v17.11.1 — bpmn.io License</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Copyright (c) 2014-present Camunda Services GmbH. Licensed under the bpmn.io License (MIT with visual <a href="https://bpmn.io" target="_blank" rel="noopener" class="underline text-sky-500">bpmn.io</a> canvas attribution preserved).</p>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <div class="font-semibold text-slate-900 dark:text-white">diagram-js, bpmn-moddle, moddle &amp; moddle-xml — MIT License</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Copyright (c) 2014-present Camunda Services GmbH. Licensed under the MIT License.</p>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <div class="font-semibold text-slate-900 dark:text-white">bpmn-font — SIL Open Font License 1.1 &amp; MIT License</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Copyright (c) 2014-present Camunda Services GmbH / bpmn.io. Webfonts licensed under SIL OFL 1.1; CSS mappings under MIT.</p>
+          </div>
+          <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
+            <div class="font-semibold text-slate-900 dark:text-white">Tailwind CSS — MIT License</div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Copyright (c) Tailwind Labs, Inc. Licensed under the MIT License.</p>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+          Complete license texts are distributed in <span class="font-mono">THIRD-PARTY-LICENSES.md</span> and <span class="font-mono">LICENSE</span> in the repository.
+        </p>
+      </div>
+      <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button type="button" onclick="closeLicensesModal()" class="px-3 py-1.5 text-xs rounded-md bg-sky-600 hover:bg-sky-500 text-white font-medium">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: v4.4 HELP & GUIDE                                              -->
   <!-- ===================================================================== -->
   <div id="help-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="w-full max-w-xl rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <h3 class="text-sm font-bold">Enterprise Process Ontology Studio v4.3 — Quick Guide</h3>
+        <h3 class="text-sm font-bold">Enterprise Process Ontology Studio v4.4 — Quick Guide</h3>
         <button type="button" onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-200 text-lg leading-none">&times;</button>
       </div>
       <div class="p-4 space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
         <div>
           <h4 class="font-bold text-slate-900 dark:text-white">1. Classic Diagram | Split (Diagram + XML) | Ontology Modes</h4>
-          <p><strong>Diagram</strong> gives full-canvas BPMN 2.0 modeling; <strong>Split</strong> restores the two-way side-by-side Diagram + live BPMN 2.0 XML editor (<span class="font-mono">Ctrl/Cmd+Enter</span> applies XML edits); <strong>Ontology</strong> renders an interactive Knowledge Graph of all <span class="font-mono">ex:Project</span>, <span class="font-mono">ex:Process</span>, <span class="font-mono">ex:SubProcess</span>, <span class="font-mono">ex:CallActivity</span> (<span class="font-mono">ex:callsProcess</span>), and Domain Ontology Class triples.</p>
+          <p><strong>Diagram</strong> gives full-canvas BPMN 2.0 modeling; <strong>Split</strong> provides two-way side-by-side Diagram + live BPMN 2.0 XML editing (<span class="font-mono">Ctrl/Cmd+Enter</span> applies XML edits); <strong>Ontology</strong> renders an interactive Knowledge Graph of all <span class="font-mono">ex:Project</span>, <span class="font-mono">ex:Process</span>, <span class="font-mono">ex:SubProcess</span>, <span class="font-mono">ex:CallActivity</span> (<span class="font-mono">ex:callsProcess</span>), and Domain Ontology Class triples.</p>
         </div>
         <div>
           <h4 class="font-bold text-slate-900 dark:text-white">2. Process Rename &amp; Delete with Full Ontology Synchronization</h4>
           <p>Use <strong>✎</strong> and <strong>🗑</strong> on any process card in <strong>Process Hierarchy</strong>. Renaming cascades across all scoped element IRIs, XML process names, and linked Call Activities; deleting cleans up all owned ontology individuals and <span class="font-mono">ex:callsProcess</span> links.</p>
         </div>
         <div>
-          <h4 class="font-bold text-slate-900 dark:text-white">3. Save Project As... &amp; Hierarchical BPMN Modeling</h4>
-          <p>Use <strong>File → Save Project As...</strong> to pick a folder and custom filename via the File System Access API (with automatic download fallback). Toggle embedded <span class="font-mono">bpmn:SubProcess</span> shapes via <strong>+ / −</strong> and bind <span class="font-mono">bpmn:CallActivity</span> shapes via <strong>🔗 Link</strong>.</p>
+          <h4 class="font-bold text-slate-900 dark:text-white">3. Open-Source License Compliance &amp; Output Freedom (v4.4)</h4>
+          <p>Licensed under <strong>GPL-3.0-or-later</strong> with full third-party attributions (<span class="font-mono">bpmn-js</span>, <span class="font-mono">diagram-js</span>, <span class="font-mono">bpmn-font</span>, Tailwind CSS) accessible under <strong>Help → Open Source Licenses &amp; Attributions</strong>. Exported <span class="font-mono">.bpmn</span>, <span class="font-mono">.proj.json</span>, <span class="font-mono">.ttl</span>, and <span class="font-mono">.rdf</span> artifacts belong to you with zero copyleft encumbrance.</p>
         </div>
       </div>
-      <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+      <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+        <button type="button" onclick="closeHelpModal(); openLicensesModal();" class="text-xs text-sky-600 dark:text-sky-400 hover:underline font-medium">
+          View Third-Party Licenses →
+        </button>
         <button type="button" onclick="closeHelpModal()" class="px-3 py-1.5 text-xs rounded-md bg-sky-600 hover:bg-sky-500 text-white font-medium">
           Got it
         </button>
@@ -1041,9 +1093,6 @@
   <!-- APPLICATION LOGIC                                                     -->
   <!-- ===================================================================== -->
   <script>
-    // -----------------------------------------------------------------------
-    // UTILITIES
-    // -----------------------------------------------------------------------
     let toastTimer = null;
     function showToast(message) {
       const el = document.getElementById('studio-toast');
@@ -1085,9 +1134,6 @@
       return trimmed.endsWith('#') || trimmed.endsWith('/') ? trimmed : trimmed + '#';
     }
 
-    // -----------------------------------------------------------------------
-    // SAMPLE MULTI-PROCESS PROJECT DATA (v4.3)
-    // -----------------------------------------------------------------------
     const DEFAULT_XML_MAIN = `<?xml version="1.0" encoding="UTF-8"?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
                   xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
@@ -1232,7 +1278,7 @@
         activeDiagramId: 'diag-o2c',
         selectedElementId: 'CallActivity_TaxCalculation',
         selectedGraphNodeId: null,
-        viewMode: 'diagram', // 'diagram' | 'split' | 'ontology'
+        viewMode: 'diagram',
         domainClasses: ['OrderEntity', 'FulfillmentStage', 'RegionalTaxRule', 'CreditAssessment'],
         diagrams: [
           {
@@ -1292,11 +1338,10 @@
     let bpmnModeler = null;
     let currentRdfFormat = 'turtle';
     let isLoadingDiagram = false;
-    let savedFileHandle = null; // FileSystemFileHandle when supported
+    let savedFileHandle = null;
     let pendingRenameDiagramId = null;
     let pendingDeleteDiagramId = null;
 
-    // Knowledge Graph state
     let kgState = {
       activeProcessOnly: false,
       showDomainClasses: true,
@@ -1355,9 +1400,6 @@
       return `${base}${scopePrefix}_${localName}`;
     }
 
-    // -----------------------------------------------------------------------
-    // UNDO / REDO SNAPSHOTS
-    // -----------------------------------------------------------------------
     function pushUndoSnapshot() {
       if (isLoadingDiagram) return;
       try {
@@ -1424,12 +1466,10 @@
       showToast('Redid action');
     }
 
-    // -----------------------------------------------------------------------
-    // SAVE PROJECT & SAVE PROJECT AS... (v4.3 FEATURE #2)
-    // -----------------------------------------------------------------------
     function buildProjectJsonString() {
       return JSON.stringify({
-        version: '4.3',
+        version: '4.4',
+        license: 'GPL-3.0-or-later (User-generated project data is not restricted by GPL-3.0)',
         projectName: state.projectName,
         baseIri: state.baseIri,
         domainClasses: state.domainClasses,
@@ -1441,7 +1481,6 @@
       await captureCurrentDiagramXml();
       const jsonStr = buildProjectJsonString();
 
-      // If user previously chose a file via File System Access API, write directly to it
       if (savedFileHandle && typeof savedFileHandle.createWritable === 'function') {
         try {
           const writable = await savedFileHandle.createWritable();
@@ -1464,7 +1503,6 @@
       await captureCurrentDiagramXml();
       const defaultName = state.savedFileName || `${toIriToken(state.projectName, 'Project')}.proj.json`;
 
-      // Try native File System Access API (showSaveFilePicker) first
       if (typeof window.showSaveFilePicker === 'function') {
         try {
           const handle = await window.showSaveFilePicker({
@@ -1486,12 +1524,11 @@
           showToast(`Saved project as "${state.savedFileName}"`);
           return;
         } catch (err) {
-          if (err && err.name === 'AbortError') return; // User canceled picker
+          if (err && err.name === 'AbortError') return;
           console.warn('showSaveFilePicker unavailable/restricted, opening Save As dialog:', err);
         }
       }
 
-      // Clean fallback modal for sandboxed iframes / unsupported browsers
       const input = document.getElementById('save-as-filename-input');
       if (input) input.value = defaultName;
       document.getElementById('save-as-modal').classList.remove('hidden');
@@ -1504,9 +1541,7 @@
     async function confirmSaveAsFallback() {
       const input = document.getElementById('save-as-filename-input');
       let rawName = (input && input.value.trim()) || `${toIriToken(state.projectName, 'Project')}.proj.json`;
-      if (!rawName.endsWith('.json')) {
-        rawName += '.proj.json';
-      }
+      if (!rawName.endsWith('.json')) rawName += '.proj.json';
       state.savedFileName = rawName;
       savedFileHandle = null;
       updateSavedFilenameBadge();
@@ -1519,14 +1554,9 @@
 
     function updateSavedFilenameBadge() {
       const badge = document.getElementById('saved-filename-badge');
-      if (badge) {
-        badge.textContent = state.savedFileName || `${toIriToken(state.projectName)}.proj.json`;
-      }
+      if (badge) badge.textContent = state.savedFileName || `${toIriToken(state.projectName)}.proj.json`;
     }
 
-    // -----------------------------------------------------------------------
-    // RENAME PROCESS & DELETE PROCESS WITH FULL ONTOLOGY/IRI SYNC (v4.3 #3)
-    // -----------------------------------------------------------------------
     function openRenameProcessModal(diagramId, event) {
       if (event) event.stopPropagation();
       const diag = state.diagrams.find(d => d.id === diagramId);
@@ -1560,9 +1590,7 @@
         return;
       }
 
-      if (diag.id === state.activeDiagramId) {
-        await captureCurrentDiagramXml();
-      }
+      if (diag.id === state.activeDiagramId) await captureCurrentDiagramXml();
 
       pushUndoSnapshot();
       const oldName = diag.name;
@@ -1576,27 +1604,21 @@
       diag.group = newGroup;
       diag.processIri = newProcessIri;
 
-      // 1. Update <bpmn:process name="..."> inside the diagram's XML
       try {
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(diag.xml, 'text/xml');
+        const xmlDoc = new DOMParser().parseFromString(diag.xml, 'text/xml');
         const procNodes = xmlDoc.getElementsByTagNameNS('*', 'process');
-        if (procNodes.length > 0) {
-          procNodes[0].setAttribute('name', newName);
-        }
+        if (procNodes.length > 0) procNodes[0].setAttribute('name', newName);
         diag.xml = new XMLSerializer().serializeToString(xmlDoc);
       } catch (err) {
         console.warn('XML process name sync warning:', err);
       }
 
-      // 2. Recompute / cascade IRIs for elements within this renamed process
       Object.entries(diag.annotations || {}).forEach(([elId, ann]) => {
         if (ann.customIri && ann.customIri.startsWith(`${base}${oldPrefix}_`)) {
           ann.customIri = ann.customIri.replace(`${base}${oldPrefix}_`, `${base}${newPrefix}_`);
         }
       });
 
-      // 3. Cascade updates to any CallActivity in OTHER (or same) processes linking to this process
       state.diagrams.forEach(otherDiag => {
         let xmlChanged = false;
         let otherXmlDoc = null;
@@ -1606,10 +1628,7 @@
             ann.calledProcessId = diag.id;
             ann.calledProcessIri = newProcessIri;
 
-            // Update XML label if it matched default "Call: <OldProcessName>"
-            if (!otherXmlDoc) {
-              otherXmlDoc = new DOMParser().parseFromString(otherDiag.xml, 'text/xml');
-            }
+            if (!otherXmlDoc) otherXmlDoc = new DOMParser().parseFromString(otherDiag.xml, 'text/xml');
             const allElems = Array.from(otherXmlDoc.getElementsByTagName('*'));
             const callNode = allElems.find(n => n.getAttribute('id') === elId);
             if (callNode) {
@@ -1660,11 +1679,8 @@
 
       pushUndoSnapshot();
       const deletedProcessIri = targetDiag.processIri;
-
-      // 1. Remove process and all its owned ontology annotations
       state.diagrams = state.diagrams.filter(d => d.id !== targetId);
 
-      // 2. Clean up any CallActivity references in remaining processes pointing to deleted process
       state.diagrams.forEach(remDiag => {
         Object.entries(remDiag.annotations || {}).forEach(([elId, ann]) => {
           if (ann.calledDiagramId === targetId || ann.calledProcessId === targetId || ann.calledProcessIri === deletedProcessIri) {
@@ -1676,8 +1692,6 @@
       });
 
       closeDeleteProcessModal();
-
-      // 3. Switch active diagram if needed and refresh everything
       if (state.activeDiagramId === targetId) {
         state.activeDiagramId = state.diagrams[0].id;
         state.selectedElementId = null;
@@ -1686,9 +1700,6 @@
       showToast(`Deleted "${targetDiag.name}" & cleaned ontology links`);
     }
 
-    // -----------------------------------------------------------------------
-    // WORKSPACE VIEW MODES: DIAGRAM | SPLIT (DIAGRAM+XML) | ONTOLOGY (v4.3 #4)
-    // -----------------------------------------------------------------------
     async function setViewMode(mode) {
       state.viewMode = mode;
       const diagramSplitWrapper = document.getElementById('diagram-split-wrapper');
@@ -1718,7 +1729,6 @@
         renderOntologyKnowledgeGraph(true);
       }
 
-      // Update checkmarks & segmented buttons
       document.getElementById('view-check-diagram').classList.toggle('hidden', mode !== 'diagram');
       document.getElementById('view-check-split').classList.toggle('hidden', mode !== 'split');
       document.getElementById('view-check-ontology').classList.toggle('hidden', mode !== 'ontology');
@@ -1743,9 +1753,7 @@
     function syncXmlTextareaFromActiveDiagram() {
       const ta = document.getElementById('bpmn-xml-textarea');
       const diag = getActiveDiagram();
-      if (ta && diag) {
-        ta.value = diag.xml;
-      }
+      if (ta && diag) ta.value = diag.xml;
     }
 
     async function applyXmlEditorToCanvas() {
@@ -1755,11 +1763,9 @@
       pushUndoSnapshot();
       diag.xml = ta.value;
 
-      // Sync process name if modified in XML
       try {
         const doc = new DOMParser().parseFromString(diag.xml, 'text/xml');
-        const parseErr = doc.getElementsByTagName('parsererror');
-        if (parseErr.length > 0) {
+        if (doc.getElementsByTagName('parsererror').length > 0) {
           showToast('Invalid XML syntax — please check tags');
           return;
         }
@@ -1808,7 +1814,6 @@
       }
     }
 
-    // Initialize draggable splitter between Diagram and XML editor
     function initSplitResizer() {
       const splitter = document.getElementById('xml-splitter');
       const xmlPane = document.getElementById('xml-editor-pane');
@@ -1838,9 +1843,6 @@
       });
     }
 
-    // -----------------------------------------------------------------------
-    // INTERACTIVE VISUALIZED ONTOLOGY KNOWLEDGE GRAPH (v4.3 FEATURE #5)
-    // -----------------------------------------------------------------------
     function toggleKgFilter(key) {
       kgState[key] = !kgState[key];
       updateKgFilterButtons();
@@ -1853,9 +1855,7 @@
       const spBtn = document.getElementById('kg-filter-subproc');
       const flowBtn = document.getElementById('kg-filter-flows');
 
-      if (scopeBtn) {
-        scopeBtn.textContent = kgState.activeProcessOnly ? 'Scope: Active Process' : 'Scope: Entire Project';
-      }
+      if (scopeBtn) scopeBtn.textContent = kgState.activeProcessOnly ? 'Scope: Active Process' : 'Scope: Entire Project';
       if (clsBtn) {
         clsBtn.textContent = `${kgState.showDomainClasses ? '✓ ' : ''}Domain Classes`;
         clsBtn.className = `px-2 py-1 rounded-md text-[11px] font-medium border transition ${
@@ -1896,9 +1896,7 @@
 
     function applyKgTransform() {
       const g = document.getElementById('kg-viewport-group');
-      if (g) {
-        g.setAttribute('transform', `translate(${kgState.panX}, ${kgState.panY}) scale(${kgState.zoom})`);
-      }
+      if (g) g.setAttribute('transform', `translate(${kgState.panX}, ${kgState.panY}) scale(${kgState.zoom})`);
     }
 
     function buildKnowledgeGraphData() {
@@ -1908,13 +1906,10 @@
       const edges = [];
 
       const addNode = (node) => {
-        if (!nodesMap.has(node.id)) {
-          nodesMap.set(node.id, node);
-        }
+        if (!nodesMap.has(node.id)) nodesMap.set(node.id, node);
         return nodesMap.get(node.id);
       };
 
-      // Root Project Node
       addNode({
         id: 'kg-project',
         label: state.projectName,
@@ -1926,7 +1921,6 @@
         bpmnElementId: null
       });
 
-      // Domain Class Nodes
       if (kgState.showDomainClasses) {
         state.domainClasses.forEach(cls => {
           const token = toIriToken(cls);
@@ -1943,10 +1937,7 @@
         });
       }
 
-      const diagramsToRender = kgState.activeProcessOnly
-        ? [getActiveDiagram()]
-        : state.diagrams;
-
+      const diagramsToRender = kgState.activeProcessOnly ? [getActiveDiagram()] : state.diagrams;
       const parser = new DOMParser();
 
       diagramsToRender.forEach(diag => {
@@ -1961,12 +1952,7 @@
           diagramId: diag.id,
           bpmnElementId: null
         });
-        edges.push({
-          source: 'kg-project',
-          target: procNodeId,
-          label: 'ex:hasProcess',
-          style: 'default'
-        });
+        edges.push({ source: 'kg-project', target: procNodeId, label: 'ex:hasProcess', style: 'default' });
 
         const xmlDoc = parser.parseFromString(diag.xml, 'text/xml');
         const allNodes = Array.from(xmlDoc.getElementsByTagName('*'));
@@ -2015,40 +2001,22 @@
             bpmnElementId: bpmnId
           });
 
-          edges.push({
-            source: procNodeId,
-            target: nodeKey,
-            label: 'ex:hasElement',
-            style: 'default'
-          });
+          edges.push({ source: procNodeId, target: nodeKey, label: 'ex:hasElement', style: 'default' });
 
-          // CallActivity -> Target Process (ex:callsProcess)
           if (localName === 'callActivity' && ann.calledDiagramId) {
             const targetProcNodeId = `kg-proc-${ann.calledDiagramId}`;
             if (nodesMap.has(targetProcNodeId)) {
-              edges.push({
-                source: nodeKey,
-                target: targetProcNodeId,
-                label: 'ex:callsProcess',
-                style: 'call'
-              });
+              edges.push({ source: nodeKey, target: targetProcNodeId, label: 'ex:callsProcess', style: 'call' });
             }
           }
 
-          // rdf:type -> Domain Ontology Class
           if (kgState.showDomainClasses && ann.domainClass) {
             const clsNodeId = `kg-class-${toIriToken(ann.domainClass)}`;
             if (nodesMap.has(clsNodeId)) {
-              edges.push({
-                source: nodeKey,
-                target: clsNodeId,
-                label: 'rdf:type',
-                style: 'type'
-              });
+              edges.push({ source: nodeKey, target: clsNodeId, label: 'rdf:type', style: 'type' });
             }
           }
 
-          // SequenceFlow source -> target edge
           if (localName === 'sequenceFlow' && kgState.showSequenceFlows) {
             const srcRef = node.getAttribute('sourceRef');
             const tgtRef = node.getAttribute('targetRef');
@@ -2079,14 +2047,13 @@
       const prevPositions = new Map(kgState.nodes.map(n => [n.id, { x: n.x, y: n.y }]));
       const { nodes, edges } = buildKnowledgeGraphData();
 
-      // Layered radial + semantic force relaxation layout
       const cx = width / 2;
       const cy = height / 2;
       const procNodes = nodes.filter(n => n.kind === 'Process');
       const classNodes = nodes.filter(n => n.kind === 'DomainClass');
       const elemNodes = nodes.filter(n => !['Project', 'Process', 'DomainClass'].includes(n.kind));
 
-      nodes.forEach((n, idx) => {
+      nodes.forEach((n) => {
         if (!relayout && prevPositions.has(n.id)) {
           Object.assign(n, prevPositions.get(n.id));
           return;
@@ -2114,7 +2081,6 @@
         }
       });
 
-      // Run light spring-repulsion iterations for clean spacing
       if (relayout && nodes.length > 1) {
         for (let iter = 0; iter < 55; iter++) {
           for (let i = 0; i < nodes.length; i++) {
@@ -2151,7 +2117,6 @@
       edgesLayer.innerHTML = '';
       nodesLayer.innerHTML = '';
 
-      // Draw edges
       kgState.edges.forEach(edge => {
         const src = nodeMap.get(edge.source);
         const tgt = nodeMap.get(edge.target);
@@ -2186,7 +2151,6 @@
         edgesLayer.appendChild(lbl);
       });
 
-      // Draw nodes
       kgState.nodes.forEach(node => {
         const matchesSearch = !kgState.searchQuery ||
           node.label.toLowerCase().includes(kgState.searchQuery) ||
@@ -2225,8 +2189,7 @@
         text.textContent = node.label.length > 26 ? node.label.slice(0, 24) + '…' : node.label;
         g.appendChild(text);
 
-        // Hover IRI tooltip
-        g.addEventListener('mouseenter', (ev) => {
+        g.addEventListener('mouseenter', () => {
           const tip = document.getElementById('kg-tooltip');
           if (!tip) return;
           tip.innerHTML = `<div class="font-bold text-sky-400">${escapeXml(node.kind)}: ${escapeXml(node.label)}</div><div class="font-mono text-[10px] text-slate-300 break-all">${escapeXml(node.iri)}</div>`;
@@ -2245,7 +2208,6 @@
           if (tip) tip.classList.add('hidden');
         });
 
-        // Node Drag & Selection Sync with Inspector + Model Tree
         g.addEventListener('mousedown', (ev) => {
           ev.stopPropagation();
           kgState.draggingNodeId = node.id;
@@ -2274,9 +2236,7 @@
         state.selectedElementId = null;
       }
       refreshAllStudioPanels();
-      if (!node.bpmnElementId) {
-        renderGraphOnlyInspector(node);
-      }
+      if (!node.bpmnElementId) renderGraphOnlyInspector(node);
     }
 
     function renderGraphOnlyInspector(node) {
@@ -2330,9 +2290,6 @@
       }, { passive: false });
     }
 
-    // -----------------------------------------------------------------------
-    // CLIPBOARD, DELETE, SUBPROCESS & CALLACTIVITY OPERATIONS
-    // -----------------------------------------------------------------------
     function performCopy() {
       if (!bpmnModeler || !state.selectedElementId) return;
       const el = bpmnModeler.get('elementRegistry').get(state.selectedElementId);
@@ -2553,9 +2510,6 @@
       await switchActiveDiagram(ann.calledDiagramId);
     }
 
-    // -----------------------------------------------------------------------
-    // OWL / RDF (TURTLE & RDF/XML) GENERATION ENGINE
-    // -----------------------------------------------------------------------
     function generateOntologyGraphs() {
       const base = ensureBaseIri(state.baseIri);
       const projIri = `${base}${toIriToken(state.projectName, 'Project')}`;
@@ -2722,9 +2676,6 @@
       return { turtle: ttlLines.join('\n'), rdfxml: rdfXml };
     }
 
-    // -----------------------------------------------------------------------
-    // SIDEBAR & INSPECTOR RENDERING
-    // -----------------------------------------------------------------------
     function refreshAllStudioPanels() {
       renderProcessHierarchy();
       renderActiveElementsList();
@@ -2733,11 +2684,8 @@
       renderInspector();
       renderSubProcessOverlays();
       updateActiveDiagramHeader();
-      if (state.viewMode === 'split') {
-        syncXmlTextareaFromActiveDiagram();
-      } else if (state.viewMode === 'ontology') {
-        renderOntologyKnowledgeGraph(false);
-      }
+      if (state.viewMode === 'split') syncXmlTextareaFromActiveDiagram();
+      else if (state.viewMode === 'ontology') renderOntologyKnowledgeGraph(false);
     }
 
     function updateActiveDiagramHeader() {
@@ -3049,9 +2997,6 @@
       });
     }
 
-    // -----------------------------------------------------------------------
-    // INSPECTOR & PROJECT MUTATORS
-    // -----------------------------------------------------------------------
     function handleInspectorLabelChange(val) {
       if (!bpmnModeler || !state.selectedElementId) return;
       const shape = bpmnModeler.get('elementRegistry').get(state.selectedElementId);
@@ -3116,9 +3061,7 @@
       const iriInput = document.getElementById('project-base-iri-input');
       if (nameInput) state.projectName = nameInput.value.trim() || 'EnterpriseProject';
       if (iriInput) state.baseIri = ensureBaseIri(iriInput.value);
-      state.diagrams.forEach(d => {
-        d.processIri = computeProcessIri(d.name);
-      });
+      state.diagrams.forEach(d => { d.processIri = computeProcessIri(d.name); });
       refreshAllStudioPanels();
     }
 
@@ -3183,9 +3126,6 @@
       await loadDiagramIntoCanvas(diagramId, false);
     }
 
-    // -----------------------------------------------------------------------
-    // CANVAS CREATION, DRAG-AND-DROP & SELECTION
-    // -----------------------------------------------------------------------
     function quickCreateShape(bpmnType, defaultName) {
       if (!bpmnModeler) return;
       pushUndoSnapshot();
@@ -3254,9 +3194,6 @@
       }
     }
 
-    // -----------------------------------------------------------------------
-    // FILE I/O: OPEN PROJECT, IMPORT BPMN, EXPORT SVG/PNG/OWL
-    // -----------------------------------------------------------------------
     async function captureCurrentDiagramXml() {
       if (!bpmnModeler) return;
       try {
@@ -3439,12 +3376,9 @@
       savedFileHandle = null;
       syncProjectInputsFromState();
       await loadDiagramIntoCanvas(state.activeDiagramId, false);
-      showToast('Loaded v4.3 Multi-Process Sample');
+      showToast('Loaded v4.4 Multi-Process Sample');
     }
 
-    // -----------------------------------------------------------------------
-    // MODALS, MENUS & THEME
-    // -----------------------------------------------------------------------
     function toggleMenu(menuKey) {
       document.querySelectorAll('.studio-dropdown').forEach(dd => {
         if (dd.dataset.menu === menuKey) dd.classList.toggle('open');
@@ -3503,6 +3437,14 @@
       document.body.removeChild(ta);
     }
 
+    function openLicensesModal() {
+      document.getElementById('licenses-modal').classList.remove('hidden');
+    }
+
+    function closeLicensesModal() {
+      document.getElementById('licenses-modal').classList.add('hidden');
+    }
+
     function openHelpModal() {
       document.getElementById('help-modal').classList.remove('hidden');
     }
@@ -3529,9 +3471,7 @@
     function fitViewport() {
       if (!bpmnModeler) return;
       const container = document.getElementById('bpmn-canvas');
-      if (!container || container.clientWidth === 0 || container.clientHeight === 0) {
-        return;
-      }
+      if (!container || container.clientWidth === 0 || container.clientHeight === 0) return;
       try {
         bpmnModeler.get('canvas').zoom('fit-viewport', 'auto');
       } catch (err) {
@@ -3540,9 +3480,6 @@
       renderSubProcessOverlays();
     }
 
-    // -----------------------------------------------------------------------
-    // BPMN-JS INITIALIZATION & EVENT WIRING
-    // -----------------------------------------------------------------------
     async function loadDiagramIntoCanvas(diagramId, recordUndo = false) {
       if (!bpmnModeler) return;
       const diag = state.diagrams.find(d => d.id === diagramId) || state.diagrams[0];
