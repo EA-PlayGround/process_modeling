@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1ksue5u" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.22.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:collaboration id="Collaboration_0jtbh2o">
+    <bpmn:participant id="Participant_1lei4w9" name="Customer" processRef="Process_0vf1lkj" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_0vf1lkj" isExecutable="true">
+    <bpmn:sequenceFlow id="Flow_0iow1a8" sourceRef="StartEvent_1" targetRef="Activity_147pj1b" />
+    <bpmn:sendTask id="Activity_0hziqtn" name="Order Pizza">
+      <bpmn:incoming>Flow_1yv2d1d</bpmn:incoming>
+      <bpmn:outgoing>Flow_00ir9j0</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:sequenceFlow id="Flow_1yv2d1d" sourceRef="Activity_147pj1b" targetRef="Activity_0hziqtn" />
+    <bpmn:intermediateCatchEvent id="Event_1xftgql" name="Pizza received">
+      <bpmn:extensionElements>
+        <zeebe:executionListeners>
+          <zeebe:executionListener eventType="start" />
+        </zeebe:executionListeners>
+        <zeebe:properties>
+          <zeebe:property />
+        </zeebe:properties>
+        <zeebe:ioMapping>
+          <zeebe:output target="OutputVariable_38621q8" />
+          <zeebe:output target="OutputVariable_09npueh" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_00ir9j0</bpmn:incoming>
+      <bpmn:outgoing>Flow_01pfxtz</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_15uh1hl" />
+    </bpmn:intermediateCatchEvent>
+    <bpmn:sequenceFlow id="Flow_00ir9j0" sourceRef="Activity_0hziqtn" targetRef="Event_1xftgql" />
+    <bpmn:userTask id="Activity_05eqkx8" name="Eat pizza">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_01pfxtz</bpmn:incoming>
+      <bpmn:outgoing>Flow_1nzin6a</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_01pfxtz" sourceRef="Event_1xftgql" targetRef="Activity_05eqkx8" />
+    <bpmn:sequenceFlow id="Flow_1nzin6a" sourceRef="Activity_05eqkx8" targetRef="Event_1aoja35" />
+    <bpmn:startEvent id="StartEvent_1" name="Hunger noticed">
+      <bpmn:outgoing>Flow_0iow1a8</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Activity_147pj1b" name="Choose pizza">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_0iow1a8</bpmn:incoming>
+      <bpmn:outgoing>Flow_1yv2d1d</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="Event_1aoja35" name="Hunzer satisfied">
+      <bpmn:incoming>Flow_1nzin6a</bpmn:incoming>
+    </bpmn:endEvent>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_0jtbh2o">
+      <bpmndi:BPMNShape id="Participant_1lei4w9_di" bpmnElement="Participant_1lei4w9" isHorizontal="true">
+        <dc:Bounds x="-60" y="90" width="790" height="130" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0hziqtn_di" bpmnElement="Activity_0hziqtn">
+        <dc:Bounds x="240" y="120" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1xftgql_di" bpmnElement="Event_1xftgql">
+        <dc:Bounds x="402" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="384" y="185" width="72" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_05eqkx8_di" bpmnElement="Activity_05eqkx8">
+        <dc:Bounds x="500" y="120" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="2" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-17" y="185" width="75" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0obk4c5_di" bpmnElement="Activity_147pj1b">
+        <dc:Bounds x="90" y="120" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1aoja35_di" bpmnElement="Event_1aoja35">
+        <dc:Bounds x="652" y="142" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="631" y="185" width="79" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0iow1a8_di" bpmnElement="Flow_0iow1a8">
+        <di:waypoint x="38" y="160" />
+        <di:waypoint x="90" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1yv2d1d_di" bpmnElement="Flow_1yv2d1d">
+        <di:waypoint x="190" y="160" />
+        <di:waypoint x="240" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_00ir9j0_di" bpmnElement="Flow_00ir9j0">
+        <di:waypoint x="340" y="160" />
+        <di:waypoint x="402" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_01pfxtz_di" bpmnElement="Flow_01pfxtz">
+        <di:waypoint x="438" y="160" />
+        <di:waypoint x="500" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1nzin6a_di" bpmnElement="Flow_1nzin6a">
+        <di:waypoint x="600" y="160" />
+        <di:waypoint x="652" y="160" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

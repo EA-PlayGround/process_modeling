@@ -1,0 +1,99 @@
+@prefix ex: <http://example.org/eka/process#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://example.org/eka/process> a owl:Ontology ;
+  rdfs:label "GlobalOrderFulfillment Ontology" .
+
+ex:Project a owl:Class .
+ex:Process a owl:Class .
+ex:Activity a owl:Class .
+ex:SubProcess a owl:Class ; rdfs:subClassOf ex:Activity .
+ex:CallActivity a owl:Class ; rdfs:subClassOf ex:Activity .
+ex:Participant a owl:Class .
+ex:Lane a owl:Class .
+ex:Event a owl:Class .
+ex:Gateway a owl:Class .
+ex:FlowNode a owl:Class .
+ex:SequenceFlow a owl:Class .
+
+ex:hasProcess a owl:ObjectProperty ; rdfs:domain ex:Project ; rdfs:range ex:Process .
+ex:hasElement a owl:ObjectProperty ; rdfs:domain ex:Process ; rdfs:range owl:Thing .
+ex:callsProcess a owl:ObjectProperty ; rdfs:domain ex:CallActivity ; rdfs:range ex:Process .
+ex:includesLane a owl:ObjectProperty ; rdfs:domain ex:Participant ; rdfs:range ex:Lane .
+ex:isAssignedTo a owl:ObjectProperty ; rdfs:domain ex:Activity ; rdfs:range ex:Lane .
+
+ex:OrderEntity a owl:Class ; rdfs:label "OrderEntity" .
+ex:FulfillmentStage a owl:Class ; rdfs:label "FulfillmentStage" .
+ex:RegionalTaxRule a owl:Class ; rdfs:label "RegionalTaxRule" .
+ex:CreditAssessment a owl:Class ; rdfs:label "CreditAssessment" .
+
+<http://example.org/eka/process#GlobalOrderFulfillment> a ex:Project ;
+  rdfs:label "GlobalOrderFulfillment" ;
+  ex:hasProcess <http://example.org/eka/process#OrderToCashOrchestration_Process>, <http://example.org/eka/process#RegionalTaxInvoicing_Process>
+  .
+
+<http://example.org/eka/process#OrderToCashOrchestration_CommerceDivision> a ex:Participant ;
+  rdfs:label "Commerce Division" .
+
+<http://example.org/eka/process#OrderToCashOrchestration_Process> a ex:Process ;
+  rdfs:label "Order-to-Cash Orchestration" .
+
+<http://example.org/eka/process#OrderToCashOrchestration_OrderOperations> a ex:Lane ;
+  rdfs:label "Order Operations" .
+
+<http://example.org/eka/process#OrderToCashOrchestration_OrderReceived> a ex:Event ;
+  rdfs:label "Order Received" .
+
+<http://example.org/eka/process#GlobalOrderFulfillment_ValidateCustomerCredit> a ex:FlowNode, ex:CreditAssessment ;
+  rdfs:label "Validate Customer Credit" ;
+  rdfs:comment "Shared credit risk assessment step." .
+
+<http://example.org/eka/process#OrderToCashOrchestration_SubProcess_FulfillmentPackaging> a ex:SubProcess, ex:FulfillmentStage ;
+  rdfs:label "Fulfillment & Packaging" ;
+  rdfs:comment "Embedded subprocess grouping picking, packing, and labeling." .
+
+<http://example.org/eka/process#OrderToCashOrchestration_Call_CallRegionalTaxInvoicing> a ex:CallActivity, ex:RegionalTaxRule ;
+  rdfs:label "Call: Regional Tax & Invoicing" ;
+  rdfs:comment "Invokes reusable Regional Tax & Invoicing process via ex:callsProcess." ;
+  ex:callsProcess <http://example.org/eka/process#RegionalTaxInvoicing_Process> ;
+  ex:InvocationMode "synchronous" .
+
+<http://example.org/eka/process#OrderToCashOrchestration_OrderCompleted> a ex:Event ;
+  rdfs:label "Order Completed" .
+
+<http://example.org/eka/process#OrderToCashOrchestration_Flow1> a ex:SequenceFlow ;
+  rdfs:label "Flow_1" .
+
+<http://example.org/eka/process#OrderToCashOrchestration_Flow2> a ex:SequenceFlow ;
+  rdfs:label "Flow_2" .
+
+<http://example.org/eka/process#OrderToCashOrchestration_Flow3> a ex:SequenceFlow ;
+  rdfs:label "Flow_3" .
+
+<http://example.org/eka/process#OrderToCashOrchestration_Flow4> a ex:SequenceFlow ;
+  rdfs:label "Flow_4" .
+
+<http://example.org/eka/process#OrderToCashOrchestration_Process> ex:hasElement <http://example.org/eka/process#OrderToCashOrchestration_CommerceDivision>, <http://example.org/eka/process#OrderToCashOrchestration_OrderOperations>, <http://example.org/eka/process#OrderToCashOrchestration_OrderReceived>, <http://example.org/eka/process#GlobalOrderFulfillment_ValidateCustomerCredit>, <http://example.org/eka/process#OrderToCashOrchestration_SubProcess_FulfillmentPackaging>, <http://example.org/eka/process#OrderToCashOrchestration_Call_CallRegionalTaxInvoicing>, <http://example.org/eka/process#OrderToCashOrchestration_OrderCompleted>, <http://example.org/eka/process#OrderToCashOrchestration_Flow1>, <http://example.org/eka/process#OrderToCashOrchestration_Flow2>, <http://example.org/eka/process#OrderToCashOrchestration_Flow3>, <http://example.org/eka/process#OrderToCashOrchestration_Flow4> .
+
+<http://example.org/eka/process#RegionalTaxInvoicing_Process> a ex:Process ;
+  rdfs:label "Regional Tax & Invoicing" .
+
+<http://example.org/eka/process#RegionalTaxInvoicing_TaxCalculationRequested> a ex:Event ;
+  rdfs:label "Tax Calculation Requested" .
+
+<http://example.org/eka/process#GlobalOrderFulfillment_ApplyJurisdictionTaxRule> a ex:FlowNode, ex:RegionalTaxRule ;
+  rdfs:label "Apply Jurisdiction Tax Rule" ;
+  rdfs:comment "Evaluates regional VAT/GST rules and generates compliant tax invoice." .
+
+<http://example.org/eka/process#RegionalTaxInvoicing_TaxInvoiceIssued> a ex:Event ;
+  rdfs:label "Tax Invoice Issued" .
+
+<http://example.org/eka/process#RegionalTaxInvoicing_FlowT1> a ex:SequenceFlow ;
+  rdfs:label "Flow_T1" .
+
+<http://example.org/eka/process#RegionalTaxInvoicing_FlowT2> a ex:SequenceFlow ;
+  rdfs:label "Flow_T2" .
+
+<http://example.org/eka/process#RegionalTaxInvoicing_Process> ex:hasElement <http://example.org/eka/process#RegionalTaxInvoicing_TaxCalculationRequested>, <http://example.org/eka/process#GlobalOrderFulfillment_ApplyJurisdictionTaxRule>, <http://example.org/eka/process#RegionalTaxInvoicing_TaxInvoiceIssued>, <http://example.org/eka/process#RegionalTaxInvoicing_FlowT1>, <http://example.org/eka/process#RegionalTaxInvoicing_FlowT2> .
