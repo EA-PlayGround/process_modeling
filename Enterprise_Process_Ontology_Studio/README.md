@@ -1,4 +1,4 @@
-# Enterprise Process Ontology Studio (by Yasen)
+# Enterprise Process Ontology Studio -- EPOS (by Yasen)
 
 **An Open-Source Semantic Process Engineering Workbench**
 
@@ -192,4 +192,4 @@ As we continue learning BPMN 2.0 deeply and evolving the studio beyond `v5.0`, p
 
 ---
 
-Last updated at 2026-12-11
+Last updated at 2026-12-13
