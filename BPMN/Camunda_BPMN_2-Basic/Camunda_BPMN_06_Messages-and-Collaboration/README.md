@@ -13,6 +13,7 @@
       - [1.2.1.2 Using Message Events](#1212-using-message-events)
       - [1.2.1.3 Best Practice](#1213-best-practice)
   - [2. Orchestration and Collaboration](#2-orchestration-and-collaboration)
+    - [2.1 Pizza Order Process -- Collaboration Example](#21-pizza-order-process----collaboration-example)
     - [2.1 Orchestration and Collaboration Diagrams](#21-orchestration-and-collaboration-diagrams)
     - [2.2 Exercise - Self Service Restaurant](#22-exercise---self-service-restaurant)
   - [3. Communication Patterns in Collaboration](#3-communication-patterns-in-collaboration)
@@ -140,7 +141,15 @@ BPMN file: [orchestration_diagram.bpmn](bpmn/orchestration_diagram.bpmn)
 
 Collaboration diagram: in collaboration, each participant manage their own tasks. Participant are represented in separate pools, as below sample. Interactions between participants are modeled using **message flows**.
 
-> **Message flows** are arrows that connect message events an tasks. These arrows indicate how messages 
+> **Message flows** are arrows that connect message events an tasks. These arrows indicate how messages move between participants in a process and show the direction in which messages are exchanged.
+
+![collaboration_diagram](img/collaboration_diagram.png)
+
+BPMN file: [collaboration_diagram.bpmn](bpmn/collaboration_diagram.bpmn)
+
+### 2.1 Pizza Order Process -- Collaboration Example
+
+![pizza_order_collaboration](img/pizza_order_collaboration.png)
 
 ### 2.1 Orchestration and Collaboration Diagrams
 
