@@ -4,7 +4,23 @@
 
 ---
 
-## 1. What's New in v1.2 (Upgrade Highlights from v1.1)
+## 1. Version Introduction & Journey from EKA to `v1.2`
+
+### 1.1 Why `v1.2` Was Built
+Visual diagrams hide exact element IDs, XML namespace declarations, and attribute names until export time. Architects debugging execution engines or comparing revisions in Git needed to see and edit the underlying BPMN 2.0 XML side by side with the visual canvas.
+
+### 1.2 The Journey from EKA ($EKA = (K, R, \Theta, \Phi, \Gamma)$) to `v1.2`
+In **Executable Knowledge Architecture** ($EKA = (K, R, \Theta, \Phi, \Gamma)$), `v1.2` is the first step toward **dual-projection modeling** (connecting visual capture with **SKDL Stage 5 — Validation & Integrity**): the diagram and its machine-readable serialization ($\Phi$) are treated as two synchronized views of one model rather than a one-way export.
+
+| Step | Milestone | How It Advances EKA |
+| :--- | :--- | :--- |
+| **`v1.0`** | Zero-install BPMN 2.0 canvas + `.bpmn` / `.svg` / `.png` | Visual capture and file export ($\Phi$) |
+| **`v1.1`** | Searchable **`•••` / `A` Quick-Append** + **Light / Dark** themes | Rapid workshop capture of $K$, $R$, and $\Theta$ |
+| **`v1.2`** | **`Diagram` / `Split` / `XML`** modes + `Ctrl/Cmd+Enter` sync | Live two-way integrity between visual model and BPMN 2.0 XML ($\Phi, \Gamma$) |
+
+---
+
+## 2. What's New in v1.2 (Upgrade Highlights from v1.1)
 
 | Capability | v1.1 Behavior | v1.2 Upgrade |
 | :--- | :--- | :--- |
@@ -14,15 +30,11 @@
 
 ---
 
-## 2. Workspace Architecture & View Modes (`v1.2`)
+## 3. Workspace Architecture & Keyboard Shortcuts (`v1.2`)
 
 1. **`Diagram` Mode:** Full-width visual BPMN 2.0 canvas with Quick-Append (`•••` / `A`) and Light/Dark styling.
 2. **`Split` Mode:** Side-by-side visual BPMN 2.0 canvas and live BPMN 2.0 XML editor for inspecting tag structure as you draw.
 3. **`XML` Mode:** Full-width BPMN 2.0 XML view for reviewing or editing element IDs, names, and XML attributes directly.
-
----
-
-## 3. Keyboard Shortcuts (`v1.2`)
 
 | Shortcut | Context | Action |
 | :--- | :--- | :--- |
@@ -30,12 +42,17 @@
 
 ---
 
-## 4. End-to-End Two-Way XML Tutorial (`v1.2`)
+## 4. Usage & Process Sample: *Expense Reimbursement Check*
 
-1. **Open `v1.2`:** Load the `v1.2` standalone HTML file from the [GitHub Archive Folder](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive) or [SourceForge Files](https://sourceforge.net/projects/bpmn-modeling-playground/files/).
-2. **Switch to `Split` View:** Draw or rename tasks on the canvas and watch the underlying BPMN 2.0 XML update alongside it.
-3. **Edit XML Directly:** Adjust an element's `name` attribute or XML structure in the editor and press **`Ctrl+Enter` / `Cmd+Enter`** to re-render the diagram on the canvas.
-4. **Export Artifacts:** Export `.bpmn`, `.svg`, or `.png` once validated.
+This compact process makes XML IDs, `name` attributes, and gateway branch tags immediately legible in **`Split`** view:
+
+* **Process Goal:** Validate a submitted expense report, auto-approve small receipts, and route larger claims to a manager.
+* **Exact Nodes & Labels:**
+  1. `StartEvent` (`id="StartEvent_Expense"`): `Receipt Uploaded`
+  2. `BusinessRuleTask` (`id="Task_CheckPolicy"`): `Validate Policy Cap`
+  3. `ExclusiveGateway` (`id="Gateway_OverLimit"`): `Amount > $250?`
+  4. Branch **`No`** $\rightarrow$ `ServiceTask` (`id="Task_AutoPay"`): `Queue Direct Deposit` $\rightarrow$ `EndEvent`: `Reimbursed`
+  5. Branch **`Yes`** $\rightarrow$ `UserTask` (`id="Task_ManagerSignoff"`): `Manager Review` $\rightarrow$ `EndEvent`: `Reviewed`
 
 ---
 

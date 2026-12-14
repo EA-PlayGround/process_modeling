@@ -4,7 +4,24 @@
 
 ---
 
-## 1. What's New in v4.0 (Upgrade Highlights from v3.0)
+## 1. Version Introduction & Journey from EKA to `v4.0`
+
+### 1.1 Why `v4.0` Was a Turning Point
+Up through `v3.0`, the Enterprise Ontology anchor lived inside the studio's proprietary `.proj` JSON format. To interoperate with Protégé, triple stores, and SPARQL reasoners, process models needed to compile directly into W3C **OWL / RDF** standards with unambiguous IRIs distinguishing process-local steps from enterprise-wide reusable concepts. That leap earned the tool its new name: **Enterprise Process Ontology Studio**.
+
+### 1.2 The Journey from EKA ($EKA = (K, R, \Theta, \Phi, \Gamma)$) to `v4.0`
+In **Executable Knowledge Architecture** ($EKA = (K, R, \Theta, \Phi, \Gamma)$), `v4.0` brings **SKDL Stage 6 (Semantic Reasoning, $R$)** online alongside earlier stages:
+
+| Step | Milestone | How It Advances EKA |
+| :--- | :--- | :--- |
+| **`v1.0`–`v1.2`** | Zero-install canvas, Quick-Append, Light/Dark, `Diagram`/`Split`/`XML` | Visual and XML process capture ($\Phi$) |
+| **`v2.0`** | Semantic model tree, metadata inspector, overwrite safeguards | Typed entries and descriptive metadata ($K$) |
+| **`v3.0`** | Project umbrella, multi-process tabs, `.proj` JSON, Enterprise Ontology anchor | Multi-process governance ($\Gamma$) and shared project scope |
+| **`v4.0`** | Formal rename, **RDF / OWL** export, **Ontology Model Tree**, **Domain Ontology Classes**, **Process vs. Global** IRI scopes, **Edit** menu | W3C OWL/RDF compilation ($K, R$), cross-process reuse, and full undo/redo/clipboard governance ($\Gamma$) |
+
+---
+
+## 2. What's New in v4.0 (Upgrade Highlights from v3.0)
 
 | Capability | v3.0 Behavior | v4.0 Upgrade |
 | :--- | :--- | :--- |
@@ -16,7 +33,7 @@
 
 ---
 
-## 2. Workspace Architecture (`v4.0`)
+## 3. Workspace Architecture & Keyboard Shortcuts (`v4.0`)
 
 * **Top Menu Bar:** Features the **Edit** menu (`Undo`, `Redo`, `Copy`, `Cut`, `Paste`, `Delete`) alongside project file actions and **RDF / OWL** inspection/export controls.
 * **Left Sidebar:**
@@ -24,10 +41,6 @@
   * **Domain Ontology Classes:** Manages domain classes assignable to BPMN elements.
   * **Ontology Model Tree:** Categorizes typed ontology individuals and highlights cross-process element reuse.
 * **Right Sidebar (Element & Semantics Inspector):** Controls `RDFS:LABEL`, `RDFS:COMMENT`, assigned **Domain Ontology Class**, custom properties, and the **Process Specific** vs. **Ontology Global Element** IRI scope toggle.
-
----
-
-## 3. Keyboard Shortcuts (`v4.0`)
 
 | Shortcut | Context | Action |
 | :--- | :--- | :--- |
@@ -41,12 +54,22 @@
 
 ---
 
-## 4. End-to-End Semantic Mapping Tutorial (`v4.0`)
+## 4. Usage & Process Sample: *Digital Lending & Credit Reuse*
 
-1. **Launch `v4.0`:** Open the `v4.0` standalone HTML file from the [GitHub Archive Folder](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive) or [SourceForge Files](https://sourceforge.net/projects/bpmn-modeling-playground/files/).
-2. **Define Domain Ontology Classes:** Add domain concepts in the **Domain Ontology Classes** section of the left sidebar.
-3. **Map Elements & Transition IRI Scopes:** Select a BPMN task, assign a domain class, add semantic labels/comments, and switch between **Process Specific** (`ProcessName_Element`) and **Ontology Global Element** (`ProjectName_Element`) to share reusable elements across processes.
-4. **Inspect & Export RDF / OWL:** Open the **RDF / OWL** viewer to review the generated ontology graph and export it alongside your `.proj` project and `.bpmn` / `.svg` / `.png` deliverables.
+This two-process project showcases **Process Specific** vs. **Ontology Global Element** IRI scope transitions, Domain Ontology Class typing, and **Edit** menu clipboard reuse:
+
+* **Project Name:** `DigitalLending`
+* **Domain Ontology Classes:** `LoanApplication`, `CreditCheck`, `SanctionsScreening`
+* **Process 1 — `Personal Loan Origination`:**
+  * `StartEvent`: `Loan Application Received` (`LoanApplication`)
+  * `ServiceTask`: `Verify Identity & Sanctions` (`SanctionsScreening` — **Ontology Global Element** $\rightarrow$ `DigitalLending_VerifyIdentitySanctions`)
+  * `BusinessRuleTask`: `Score Personal Credit` (`CreditCheck` — **Process Specific** $\rightarrow$ `PersonalLoanOrigination_ScorePersonalCredit`)
+  * `EndEvent`: `Loan Decision Issued`
+* **Process 2 — `Small Business Credit Line`:**
+  * `StartEvent`: `Credit Line Requested` (`LoanApplication`)
+  * `ServiceTask`: `Verify Identity & Sanctions` (reused global element across processes)
+  * `BusinessRuleTask`: `Score Business Financials` (`CreditCheck` — **Process Specific**)
+  * `EndEvent`: `Facility Approved`
 
 ---
 

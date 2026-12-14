@@ -4,7 +4,23 @@
 
 ---
 
-## 1. What's New in v2.0 (Upgrade Highlights from v1.2)
+## 1. Version Introduction & Journey from EKA to `v2.0`
+
+### 1.1 Why `v2.0` Was Built
+Once diagrams grew beyond a dozen shapes, scanning a flat canvas or raw XML tags stopped scaling. More importantly, boxes only had a single text label—there was no structured place to inspect typed elements or enrich them with semantic notes and metadata.
+
+### 1.2 The Journey from EKA ($EKA = (K, R, \Theta, \Phi, \Gamma)$) to `v2.0`
+In **Executable Knowledge Architecture** ($EKA = (K, R, \Theta, \Phi, \Gamma)$), `v2.0` inaugurates **Stage 2 of SKDL (Semantic Description & Typing)**: shapes are lifted out of pure geometry into typed model entries inside a semantic tree, paired with a dedicated metadata inspector ($K$) and overwrite safeguards ($\Gamma$).
+
+| Step | Milestone | How It Advances EKA |
+| :--- | :--- | :--- |
+| **`v1.0`–`v1.1`** | Zero-install canvas, Quick-Append, Light/Dark themes | Fast visual capture of workflows |
+| **`v1.2`** | `Diagram` / `Split` / `XML` with `Ctrl/Cmd+Enter` | Dual visual + XML synchronization ($\Phi$) |
+| **`v2.0`** | Collapsible semantic model tree, metadata inspector, overwrite safeguards | Typed model entries, structured descriptions ($K$), and safe editing ($\Gamma$) |
+
+---
+
+## 2. What's New in v2.0 (Upgrade Highlights from v1.2)
 
 | Capability | v1.2 Behavior | v2.0 Upgrade |
 | :--- | :--- | :--- |
@@ -15,27 +31,26 @@
 
 ---
 
-## 2. Workspace Architecture (`v2.0`)
+## 3. Workspace Architecture & Detailed Usage (`v2.0`)
 
-* **Collapsible Left Sidebar (Semantic Model Tree):** Lists typed BPMN elements from the active diagram so modelers can locate and select nodes without panning across large canvases.
+* **Collapsible Left Sidebar (Semantic Model Tree):** Groups and lists typed BPMN elements from the active diagram so modelers can jump directly to any event, task, gateway, or flow without panning across large canvases.
 * **Center Workspace (`Diagram` | `Split` | `XML`):** Retains full canvas modeling, side-by-side XML inspection, and `Ctrl/Cmd+Enter` XML-to-canvas updates.
-* **Right Sidebar (Metadata & Properties Inspector):** Displays and edits metadata and properties for the currently selected model entry.
+* **Right Sidebar (Metadata & Properties Inspector):** Displays and edits structured metadata and properties for the selected model entry in sync with canvas and tree clicks.
+* **Overwrite Safeguards:** Protects unsaved work by guarding destructive reset or file-replacement actions.
 
 ---
 
-## 3. Data Safety & Artifact Exports
+## 4. Usage & Process Sample: *Vendor Security Onboarding*
 
-* **Overwrite Safeguards:** Prompts/guards against accidental loss of unsaved diagram edits during destructive workspace actions.
-* **Exports:** Continues supporting `.bpmn`, `.svg`, and `.png` output.
+This multi-step review process highlights tree navigation across distinct BPMN types and metadata enrichment in the right-hand inspector:
 
----
-
-## 4. End-to-End Structured Modeling Tutorial (`v2.0`)
-
-1. **Launch `v2.0`:** Open the `v2.0` HTML release from the [GitHub Archive Folder](https://github.com/EA-PlayGround/process_modeling/tree/main/BPMN/BPMN_Modeling_Tool/archive) or [SourceForge Files](https://sourceforge.net/projects/bpmn-modeling-playground/files/).
-2. **Navigate via the Semantic Model Tree:** Expand the left-hand tree to inspect typed elements across your diagram and click entries to focus them.
-3. **Enrich Element Metadata:** Use the right-hand inspector to maintain element metadata and properties, verifying changes in `Split` XML view when needed.
-4. **Export Deliverables:** Save `.bpmn`, `.svg`, and `.png` files safely with overwrite protections active.
+* **Process Goal:** Screen a new SaaS vendor for SOC 2 compliance and legal approval before activating procurement.
+* **Exact Nodes & Metadata to Populate:**
+  1. `StartEvent`: `Vendor Intake Submitted` — Note: `Triggered by Procurement intake form`
+  2. `UserTask`: `Review SOC 2 Type II Report` — Note: `Verify encryption at rest and incident SLA`
+  3. `ExclusiveGateway`: `Security Findings?` — Note: `Escalate high/critical gaps to InfoSec Lead`
+  4. Branch **`Yes`** $\rightarrow$ `UserTask`: `Track Remediation Plan` $\rightarrow$ loops back to `Review SOC 2 Type II Report`
+  5. Branch **`No`** $\rightarrow$ `ServiceTask`: `Register Approved Vendor in ERP` $\rightarrow$ `EndEvent`: `Vendor Active`
 
 ---
 
