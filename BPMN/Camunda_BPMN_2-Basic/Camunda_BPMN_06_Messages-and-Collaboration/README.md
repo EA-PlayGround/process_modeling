@@ -13,11 +13,13 @@
       - [1.2.1.2 Using Message Events](#1212-using-message-events)
       - [1.2.1.3 Best Practice](#1213-best-practice)
   - [2. Orchestration and Collaboration](#2-orchestration-and-collaboration)
-    - [2.1 Pizza Order Process -- Collaboration Example](#21-pizza-order-process----collaboration-example)
     - [2.1 Orchestration and Collaboration Diagrams](#21-orchestration-and-collaboration-diagrams)
+      - [2.1.1 Pizza Order Process -- Collaboration Example](#211-pizza-order-process----collaboration-example)
+      - [2.1.2 Collaboration Diagram with Collapsed Pool](#212-collaboration-diagram-with-collapsed-pool)
     - [2.2 Exercise - Self Service Restaurant](#22-exercise---self-service-restaurant)
   - [3. Communication Patterns in Collaboration](#3-communication-patterns-in-collaboration)
-    - [3.1 Synchronous and Asynchronous Communication](#31-synchronous-and-asynchronous-communication)
+    - [3.1 Synchronous Communication](#31-synchronous-communication)
+    - [3.2 Asynchronous Communication](#32-asynchronous-communication)
   - [4. Wrap Up - Key Takeaways](#4-wrap-up---key-takeaways)
 
 ## 1. Introduction
@@ -133,6 +135,8 @@ Furthermore:
 
 ## 2. Orchestration and Collaboration
 
+### 2.1 Orchestration and Collaboration Diagrams
+
 Orchestration diagram: in orchestration, all tasks are included in a single pool. The orchestrator makes sure you assign tasks correctly in each participant lane, as below:
 
 ![orchestration_diagram](img/orchestration_diagram.png)
@@ -147,20 +151,89 @@ Collaboration diagram: in collaboration, each participant manage their own tasks
 
 BPMN file: [collaboration_diagram.bpmn](bpmn/collaboration_diagram.bpmn)
 
-### 2.1 Pizza Order Process -- Collaboration Example
+#### 2.1.1 Pizza Order Process -- Collaboration Example
 
 ![pizza_order_collaboration](img/pizza_order_collaboration.png)
 
-### 2.1 Orchestration and Collaboration Diagrams
+BPMN file: [pizza_order_collaboration.bpmn](bpmn/pizza_order_collaboration.bpmn)
+
+1. When the customer orders a pizza, the restaurant receives the request (message start event).
+2. When the customer is inquiring about the pizza, the message flows end at the side of the pool. This means that the customer interacts with the restaurant at this point. The diagram does not show how the restaurant responds, either because there is no standard process or the interaction is outside the diagram's scope.
+3. When the restaurant delivers the pizza, the customer receives a message. In the diagram, you recognize this as the "Pizza arrived" message event.
+4. You can connect two tasks with two message flows, such as "Collect money" and "Pay for pizza." This shows the customer and the delivery person interact directly: the customer provides payment and the delivery person gives them the bill.
+
+#### 2.1.2 Collaboration Diagram with Collapsed Pool
+
+BPMN file: [pizza_order_collaboration_collapsed_pool.bpmn](bpmn/pizza_order_collaboration_collapsed_pool.bpmn)
+
+![pizza_order_collaboration_collapsed_pool](img/pizza_order_collaboration_collapsed_pool.png)
+
+This gives a clear, **one-perspective view** of the collaboration diagram.
+
+> [!note]
+> Collapsed Pools are commonly used to show the different services or processes that connect to the expanded process.
 
 ### 2.2 Exercise - Self Service Restaurant
 
+In this exercise you will create a new, improved process for a self service restaurant for handling orders.
+
+Currently, guests place their order at the cashier and receive their meals on call from the kitchen. This needs to be adapted to handle the increasing demand.
+
+Different roles' activities:
+
+- The Guest
+  - Chooses a dish from the changing menu.
+  - Places the order with an employee.
+  - Waits until it is their turn to pick up the order.
+- The Employee
+  - Enters the order into the Point of Sale (POS) and collects the money from the guest.
+  - Sets up a buzzer and gives it to the guest ("When the buzzer rings, your order is ready").
+  - Informs the chef about the order.
+  - Triggers the guest's buzzer when the meal is ready and then hands over the meal to the guest when they come to collect it.
+  - If the guest does not respond in five minutes, they will call the guest over the PA system. They will repeat this until the guest responds.
+- The Chef
+  - Prepares the meal and places it on the serving shelf.
+  - Informs the employee when the meal is ready.
+
+![exercise2_2](img/exercise2_2.png)
+
+BPMN file: [exercise2_2.bpmn](bpmn/exercise2_2.bpmn)
+
+Solution file: [Self-service-restaurant process.bpmn](bpmn/Self-service-restaurant%20process.bpmn)
+
 ## 3. Communication Patterns in Collaboration
 
-### 3.1 Synchronous and Asynchronous Communication
+How messages are exchanged between elements in a BPMN collaboration diagram determines if the communication is synchronous or asynchronous.
+
+### 3.1 Synchronous Communication
+
+The sender of a message expects an immediate response from the receiver before processing with the next activity.
+
+As below example, a customer orders a book in an online store where they directly handle and confirm the order (typically a couple of seconds, so the customer can wait for the answer).
+
+![book_order_synchronous](img/book_order_synchronous.png)
+
+BPMN file: [book_order_synchronous.bpmn](bpmn/book_order_synchronous.bpmn)
+
+### 3.2 Asynchronous Communication
+
+The sender of a message does not wait for an immediate response from the receiver. They can continue with other activities while waiting for the response asynchronously.
+
+![book_order_asynchronous](img/book_order_asynchronous.png)
+
+BPMN file: [book_order_asynchronous.bpmn](bpmn/book_order_asynchronous.bpmn)
+
+> [!tip]
+> For asynchronous request/response calls, you can use a send task for the request, and a following receive task or receive message event, to wait for the response (like in the example)
 
 ## 4. Wrap Up - Key Takeaways
 
+- **Messages enable the communication between processes and other systems.** (You can express messages as events, tasks, or flows).
+- **The execution semantics of send and receive message events is identical** with send and receive tasks, so you can express the very same thing with tasks or events.
+- **In a collaboration diagram each participant in a process is represented in a separate pool.** Message flows between pools illustrate how participants communicate. This enables you to highlight the collaboration between different processes or participants.
+- **In synchronous communication,** the sender of a message expects an immediate response.
+- **In asynchronous communication,** you can use a send task for the request, and use a following receive task or receive message event to wait for the response.
+
 ---
 
-Last updated at 2026-12-12
+Last updated at 2026-12-15
