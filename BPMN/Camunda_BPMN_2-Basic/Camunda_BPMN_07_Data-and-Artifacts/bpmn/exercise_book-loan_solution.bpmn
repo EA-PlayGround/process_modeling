@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1ksue5u" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.22.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:process id="Process_0vf1lkj" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1" name="Loan request received">
+      <bpmn:outgoing>Flow_1dnwlqh</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_15zu5tw">
+        <bpmn:targetRef>DataObjectReference_1to97dg</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_0tsq87v" />
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Gateway_0n2egrp" name="Book is available?">
+      <bpmn:categoryValueRef>CategoryValue_0sp8bja</bpmn:categoryValueRef>
+      <bpmn:incoming>Flow_1ez5obt</bpmn:incoming>
+      <bpmn:outgoing>Flow_18c8ggt</bpmn:outgoing>
+      <bpmn:outgoing>Flow_0nc4vkt</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_1dnwlqh" sourceRef="StartEvent_1" targetRef="Activity_0rooyu4" />
+    <bpmn:task id="Activity_0da6s9t" name="Update book status">
+      <bpmn:categoryValueRef>CategoryValue_0sp8bja</bpmn:categoryValueRef>
+      <bpmn:incoming>Flow_18c8ggt</bpmn:incoming>
+      <bpmn:outgoing>Flow_009xa28</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_1msvlrw">
+        <bpmn:targetRef>DataStoreReference_1bxxtv1</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_18c8ggt" name="yes" sourceRef="Gateway_0n2egrp" targetRef="Activity_0da6s9t">
+      <bpmn:categoryValueRef>CategoryValue_0sp8bja</bpmn:categoryValueRef>
+    </bpmn:sequenceFlow>
+    <bpmn:task id="Activity_0ppayan" name="Notify member (book not available)">
+      <bpmn:incoming>Flow_0nc4vkt</bpmn:incoming>
+      <bpmn:outgoing>Flow_08x3xd6</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_0nc4vkt" name="no" sourceRef="Gateway_0n2egrp" targetRef="Activity_0ppayan" />
+    <bpmn:task id="Activity_0aw6lkm" name="Notify requester (bok available)">
+      <bpmn:incoming>Flow_009xa28</bpmn:incoming>
+      <bpmn:outgoing>Flow_0hqnpb8</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="Event_09jk9qo" name="Loan request handled">
+      <bpmn:incoming>Flow_0hqnpb8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0hqnpb8" sourceRef="Activity_0aw6lkm" targetRef="Event_09jk9qo" />
+    <bpmn:task id="Activity_0rooyu4" name="Check book availability">
+      <bpmn:categoryValueRef>CategoryValue_0sp8bja</bpmn:categoryValueRef>
+      <bpmn:incoming>Flow_1dnwlqh</bpmn:incoming>
+      <bpmn:outgoing>Flow_1ez5obt</bpmn:outgoing>
+      <bpmn:property id="Property_1686rqk" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_0ls5xj3">
+        <bpmn:sourceRef>DataStoreReference_1bxxtv1</bpmn:sourceRef>
+        <bpmn:targetRef>Property_1686rqk</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataInputAssociation id="DataInputAssociation_1ro6ijd">
+        <bpmn:sourceRef>DataObjectReference_1to97dg</bpmn:sourceRef>
+        <bpmn:targetRef>Property_1686rqk</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1ez5obt" sourceRef="Activity_0rooyu4" targetRef="Gateway_0n2egrp">
+      <bpmn:categoryValueRef>CategoryValue_0sp8bja</bpmn:categoryValueRef>
+    </bpmn:sequenceFlow>
+    <bpmn:endEvent id="Event_0eqbdbw" name="Loan request rejected">
+      <bpmn:incoming>Flow_08x3xd6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_08x3xd6" sourceRef="Activity_0ppayan" targetRef="Event_0eqbdbw" />
+    <bpmn:sequenceFlow id="Flow_009xa28" sourceRef="Activity_0da6s9t" targetRef="Activity_0aw6lkm" />
+    <bpmn:dataStoreReference id="DataStoreReference_1bxxtv1" name="Book database" />
+    <bpmn:dataObjectReference id="DataObjectReference_1to97dg" name="Loan request form" dataObjectRef="DataObject_1wc36bn" />
+    <bpmn:dataObject id="DataObject_1wc36bn" />
+    <bpmn:group id="Group_1mded5d" categoryValueRef="CategoryValue_0sp8bja" />
+    <bpmn:textAnnotation id="TextAnnotation_0dy2o7n">
+      <bpmn:text>Captures book and member details.</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_00fpwsy" associationDirection="None" sourceRef="DataObjectReference_1to97dg" targetRef="TextAnnotation_0dy2o7n" />
+  </bpmn:process>
+  <bpmn:category id="Category_05um3ar">
+    <bpmn:categoryValue id="CategoryValue_0sp8bja" value="Book processing" />
+  </bpmn:category>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_0vf1lkj">
+      <bpmndi:BPMNShape id="Event_1bxo0kq_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="-448" y="-38" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-462" y="5" width="65" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0rooyu4_di" bpmnElement="Activity_0rooyu4">
+        <dc:Bounds x="-310" y="-60" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0n2egrp_di" bpmnElement="Gateway_0n2egrp" isMarkerVisible="true">
+        <dc:Bounds x="-145" y="-45" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-164.5" y="-69" width="89" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0da6s9t_di" bpmnElement="Activity_0da6s9t">
+        <dc:Bounds x="-30" y="-60" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ppayan_di" bpmnElement="Activity_0ppayan">
+        <dc:Bounds x="-30" y="80" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0eqbdbw_di" bpmnElement="Event_0eqbdbw">
+        <dc:Bounds x="142" y="102" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="128" y="145" width="65" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0aw6lkm_di" bpmnElement="Activity_0aw6lkm">
+        <dc:Bounds x="150" y="-60" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_09jk9qo_di" bpmnElement="Event_09jk9qo">
+        <dc:Bounds x="302" y="-38" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="288" y="5" width="65" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreReference_1bxxtv1_di" bpmnElement="DataStoreReference_1bxxtv1">
+        <dc:Bounds x="-145" y="-215" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-157" y="-237" width="74" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_1to97dg_di" bpmnElement="DataObjectReference_1to97dg">
+        <dc:Bounds x="-348" y="-215" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-375" y="-237" width="90" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_00fpwsy_di" bpmnElement="Association_00fpwsy">
+        <di:waypoint x="-348" y="-187" />
+        <di:waypoint x="-398" y="-179" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1dnwlqh_di" bpmnElement="Flow_1dnwlqh">
+        <di:waypoint x="-412" y="-20" />
+        <di:waypoint x="-310" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_18c8ggt_di" bpmnElement="Flow_18c8ggt">
+        <di:waypoint x="-95" y="-20" />
+        <di:waypoint x="-30" y="-20" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-76" y="-12.5" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0nc4vkt_di" bpmnElement="Flow_0nc4vkt">
+        <di:waypoint x="-120" y="5" />
+        <di:waypoint x="-120" y="120" />
+        <di:waypoint x="-30" y="120" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-111" y="64.5" width="13" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0hqnpb8_di" bpmnElement="Flow_0hqnpb8">
+        <di:waypoint x="250" y="-20" />
+        <di:waypoint x="302" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ez5obt_di" bpmnElement="Flow_1ez5obt">
+        <di:waypoint x="-210" y="-20" />
+        <di:waypoint x="-145" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_08x3xd6_di" bpmnElement="Flow_08x3xd6">
+        <di:waypoint x="70" y="120" />
+        <di:waypoint x="142" y="120" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_009xa28_di" bpmnElement="Flow_009xa28">
+        <di:waypoint x="70" y="-20" />
+        <di:waypoint x="150" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_0ls5xj3_di" bpmnElement="DataInputAssociation_0ls5xj3">
+        <di:waypoint x="-136" y="-165" />
+        <di:waypoint x="-210" y="-51" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_1msvlrw_di" bpmnElement="DataOutputAssociation_1msvlrw">
+        <di:waypoint x="-12" y="-60" />
+        <di:waypoint x="-95" y="-165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_15zu5tw_di" bpmnElement="DataOutputAssociation_15zu5tw">
+        <di:waypoint x="-421" y="-35" />
+        <di:waypoint x="-343" y="-165" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_1ro6ijd_di" bpmnElement="DataInputAssociation_1ro6ijd">
+        <di:waypoint x="-320" y="-165" />
+        <di:waypoint x="-276" y="-60" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Group_1mded5d_di" bpmnElement="Group_1mded5d">
+        <dc:Bounds x="-340" y="-120" width="450" height="170" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-156" y="-113" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="TextAnnotation_0dy2o7n_di" bpmnElement="TextAnnotation_0dy2o7n">
+        <dc:Bounds x="-500" y="-190" width="102" height="57" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1ksue5u" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.22.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:process id="Process_0vf1lkj" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_1" name="Daily">
+      <bpmn:outgoing>Flow_08wqrbn</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_01pvx0l" />
+    </bpmn:startEvent>
+    <bpmn:task id="Activity_124lkhh" name="Collect approved invoices">
+      <bpmn:incoming>Flow_08wqrbn</bpmn:incoming>
+      <bpmn:outgoing>Flow_13j4wwg</bpmn:outgoing>
+      <bpmn:property id="Property_02l5z3h" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_0qqa02w">
+        <bpmn:sourceRef>DataStoreReference_1kel6et</bpmn:sourceRef>
+        <bpmn:targetRef>Property_02l5z3h</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_04fvpik">
+        <bpmn:targetRef>DataObjectReference_1uuu1gb</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_08wqrbn" sourceRef="StartEvent_1" targetRef="Activity_124lkhh" />
+    <bpmn:task id="Activity_0d2m7b4" name="Pay invoices">
+      <bpmn:incoming>Flow_13j4wwg</bpmn:incoming>
+      <bpmn:outgoing>Flow_1ihgiyx</bpmn:outgoing>
+      <bpmn:property id="Property_1h2coar" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_0b4a31q">
+        <bpmn:sourceRef>DataObjectReference_1uuu1gb</bpmn:sourceRef>
+        <bpmn:targetRef>Property_1h2coar</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_13j4wwg" sourceRef="Activity_124lkhh" targetRef="Activity_0d2m7b4" />
+    <bpmn:endEvent id="Event_1cwme6j" name="Invoice paid">
+      <bpmn:incoming>Flow_1ihgiyx</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1ihgiyx" sourceRef="Activity_0d2m7b4" targetRef="Event_1cwme6j" />
+    <bpmn:dataObjectReference id="DataObjectReference_1uuu1gb" name="Invoices" dataObjectRef="DataObject_0svhlgg" />
+    <bpmn:dataObject id="DataObject_0svhlgg" />
+    <bpmn:dataStoreReference id="DataStoreReference_1kel6et" name="Invoice database" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_0vf1lkj">
+      <bpmndi:BPMNShape id="Event_0foevsi_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="-248" y="22" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-242" y="65" width="25" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_124lkhh_di" bpmnElement="Activity_124lkhh">
+        <dc:Bounds x="-160" y="0" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0d2m7b4_di" bpmnElement="Activity_0d2m7b4">
+        <dc:Bounds x="0" y="0" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1cwme6j_di" bpmnElement="Event_1cwme6j">
+        <dc:Bounds x="162" y="22" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="151" y="65" width="59" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_1uuu1gb_di" bpmnElement="DataObjectReference_1uuu1gb">
+        <dc:Bounds x="-38" y="-95" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-40" y="-38" width="41" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataStoreReference_1kel6et_di" bpmnElement="DataStoreReference_1kel6et">
+        <dc:Bounds x="-225" y="-95" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-242" y="-38" width="84" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_08wqrbn_di" bpmnElement="Flow_08wqrbn">
+        <di:waypoint x="-212" y="40" />
+        <di:waypoint x="-160" y="40" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13j4wwg_di" bpmnElement="Flow_13j4wwg">
+        <di:waypoint x="-60" y="40" />
+        <di:waypoint x="0" y="40" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1ihgiyx_di" bpmnElement="Flow_1ihgiyx">
+        <di:waypoint x="100" y="40" />
+        <di:waypoint x="162" y="40" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_0qqa02w_di" bpmnElement="DataInputAssociation_0qqa02w">
+        <di:waypoint x="-180" y="-45" />
+        <di:waypoint x="-143" y="0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_04fvpik_di" bpmnElement="DataOutputAssociation_04fvpik">
+        <di:waypoint x="-76" y="0" />
+        <di:waypoint x="-38" y="-46" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_0b4a31q_di" bpmnElement="DataInputAssociation_0b4a31q">
+        <di:waypoint x="-4" y="-45" />
+        <di:waypoint x="25" y="0" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

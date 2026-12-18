@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_neutral" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_neutral" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1">
+      <bpmn:outgoing>Flow_1xapn30</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Activity_11uzxpc" name="Task">
+      <bpmn:incoming>Flow_1xapn30</bpmn:incoming>
+      <bpmn:outgoing>Flow_0qveb13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1xapn30" sourceRef="StartEvent_1" targetRef="Activity_11uzxpc" />
+    <bpmn:endEvent id="Event_1olwy62">
+      <bpmn:incoming>Flow_0qveb13</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0qveb13" sourceRef="Activity_11uzxpc" targetRef="Event_1olwy62" />
+    <bpmn:textAnnotation id="TextAnnotation_0e23s4n">
+      <bpmn:text>Annotation</bpmn:text>
+    </bpmn:textAnnotation>
+    <bpmn:association id="Association_0y9i5qt" associationDirection="None" sourceRef="Activity_11uzxpc" targetRef="TextAnnotation_0e23s4n" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_neutral">
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="-218" y="-108" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_11uzxpc_di" bpmnElement="Activity_11uzxpc">
+        <dc:Bounds x="-130" y="-130" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1olwy62_di" bpmnElement="Event_1olwy62">
+        <dc:Bounds x="22" y="-108" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Association_0y9i5qt_di" bpmnElement="Association_0y9i5qt">
+        <di:waypoint x="-44" y="-130" />
+        <di:waypoint x="2" y="-180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1xapn30_di" bpmnElement="Flow_1xapn30">
+        <di:waypoint x="-182" y="-90" />
+        <di:waypoint x="-130" y="-90" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0qveb13_di" bpmnElement="Flow_0qveb13">
+        <di:waypoint x="-30" y="-90" />
+        <di:waypoint x="22" y="-90" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="TextAnnotation_0e23s4n_di" bpmnElement="TextAnnotation_0e23s4n">
+        <dc:Bounds x="-30" y="-220" width="102" height="40" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_neutral" targetNamespace="http://bpmn.io/schema/bpmn">
+  <bpmn:process id="Process_neutral" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_1" name="Order received">
+      <bpmn:outgoing>Flow_0f13ccy</bpmn:outgoing>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_1hqkgth">
+        <bpmn:targetRef>DataObjectReference_0nd3otg</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_120c9un" />
+    </bpmn:startEvent>
+    <bpmn:task id="Activity_1lplayl" name="Check order">
+      <bpmn:incoming>Flow_0f13ccy</bpmn:incoming>
+      <bpmn:outgoing>Flow_0zan1j0</bpmn:outgoing>
+      <bpmn:property id="Property_1bzz8po" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_0cqm4aj">
+        <bpmn:sourceRef>DataObjectReference_0nd3otg</bpmn:sourceRef>
+        <bpmn:targetRef>Property_1bzz8po</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_0f13ccy" sourceRef="StartEvent_1" targetRef="Activity_1lplayl" />
+    <bpmn:task id="Activity_0z6ietg" name="Print receipt">
+      <bpmn:incoming>Flow_0zan1j0</bpmn:incoming>
+      <bpmn:outgoing>Flow_1kc50dx</bpmn:outgoing>
+      <bpmn:property id="Property_1al47ec" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_1hvholx">
+        <bpmn:sourceRef>DataObjectReference_0nd3otg</bpmn:sourceRef>
+        <bpmn:targetRef>Property_1al47ec</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+      <bpmn:dataOutputAssociation id="DataOutputAssociation_00qkos4">
+        <bpmn:targetRef>DataObjectReference_064rse6</bpmn:targetRef>
+      </bpmn:dataOutputAssociation>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_0zan1j0" sourceRef="Activity_1lplayl" targetRef="Activity_0z6ietg" />
+    <bpmn:task id="Activity_0ertmuf" name="Send parcel">
+      <bpmn:incoming>Flow_1kc50dx</bpmn:incoming>
+      <bpmn:outgoing>Flow_0pgvyam</bpmn:outgoing>
+      <bpmn:property id="Property_1sgm7lm" name="__targetRef_placeholder" />
+      <bpmn:dataInputAssociation id="DataInputAssociation_0zj44ki">
+        <bpmn:sourceRef>DataObjectReference_064rse6</bpmn:sourceRef>
+        <bpmn:targetRef>Property_1sgm7lm</bpmn:targetRef>
+      </bpmn:dataInputAssociation>
+    </bpmn:task>
+    <bpmn:sequenceFlow id="Flow_1kc50dx" sourceRef="Activity_0z6ietg" targetRef="Activity_0ertmuf" />
+    <bpmn:endEvent id="Event_1qog8wb" name="Order processed">
+      <bpmn:incoming>Flow_0pgvyam</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_0pgvyam" sourceRef="Activity_0ertmuf" targetRef="Event_1qog8wb" />
+    <bpmn:dataObjectReference id="DataObjectReference_0nd3otg" name="Order data" dataObjectRef="DataObject_1mol6e5" />
+    <bpmn:dataObject id="DataObject_1mol6e5" />
+    <bpmn:dataObjectReference id="DataObjectReference_064rse6" name="Receipt" dataObjectRef="DataObject_062t9da" />
+    <bpmn:dataObject id="DataObject_062t9da" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_neutral">
+      <bpmndi:BPMNShape id="Event_0caatze_di" bpmnElement="StartEvent_1">
+        <dc:Bounds x="-258" y="2" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-276" y="45" width="73" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1lplayl_di" bpmnElement="Activity_1lplayl">
+        <dc:Bounds x="-170" y="-20" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0z6ietg_di" bpmnElement="Activity_0z6ietg">
+        <dc:Bounds x="-10" y="-20" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0ertmuf_di" bpmnElement="Activity_0ertmuf">
+        <dc:Bounds x="150" y="-20" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_1qog8wb_di" bpmnElement="Event_1qog8wb">
+        <dc:Bounds x="312" y="2" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="289" y="45" width="82" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_0nd3otg_di" bpmnElement="DataObjectReference_0nd3otg">
+        <dc:Bounds x="-138" y="-135" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="-147" y="-159" width="53" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="DataObjectReference_064rse6_di" bpmnElement="DataObjectReference_064rse6">
+        <dc:Bounds x="102" y="-135" width="36" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="101" y="-78" width="38" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_0f13ccy_di" bpmnElement="Flow_0f13ccy">
+        <di:waypoint x="-222" y="20" />
+        <di:waypoint x="-170" y="20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0zan1j0_di" bpmnElement="Flow_0zan1j0">
+        <di:waypoint x="-70" y="20" />
+        <di:waypoint x="-10" y="20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1kc50dx_di" bpmnElement="Flow_1kc50dx">
+        <di:waypoint x="90" y="20" />
+        <di:waypoint x="150" y="20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0pgvyam_di" bpmnElement="Flow_0pgvyam">
+        <di:waypoint x="250" y="20" />
+        <di:waypoint x="312" y="20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_1hqkgth_di" bpmnElement="DataOutputAssociation_1hqkgth">
+        <di:waypoint x="-240" y="2" />
+        <di:waypoint x="-240" y="-110" />
+        <di:waypoint x="-138" y="-110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_0cqm4aj_di" bpmnElement="DataInputAssociation_0cqm4aj">
+        <di:waypoint x="-120" y="-85" />
+        <di:waypoint x="-120" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_1hvholx_di" bpmnElement="DataInputAssociation_1hvholx">
+        <di:waypoint x="-102" y="-110" />
+        <di:waypoint x="20" y="-110" />
+        <di:waypoint x="20" y="-20" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataOutputAssociation_00qkos4_di" bpmnElement="DataOutputAssociation_00qkos4">
+        <di:waypoint x="60" y="-20" />
+        <di:waypoint x="60" y="-110" />
+        <di:waypoint x="102" y="-110" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="DataInputAssociation_0zj44ki_di" bpmnElement="DataInputAssociation_0zj44ki">
+        <di:waypoint x="138" y="-110" />
+        <di:waypoint x="200" y="-110" />
+        <di:waypoint x="200" y="-20" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
