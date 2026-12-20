@@ -119,9 +119,36 @@ It's intuitive, easy to understand and organizes elements logically.
 
 ### 3.2 Creating readable sequence flows
 
+Clear sequence flows allow anyone viewing the process—whether they're a business stakeholder, developer, or process analyst—to easily follow the logic and progression of activities.
+
+To ensure that your sequence flows are easy to read and understand, make sure that they:
+
+- ✅ Go along with the reading direction: Flows should go along with the direction of the process model - left to right (or top to bottom).
+  - 🚫Avoid flows that go against the reading direction. There shouldn't be any outgoing flows on the left, or incoming flows on the right, of any symbol.
+- ✅ Are visible on a single page: Sequence flows should all be visible on a single page so that the reader doesn't have to scroll.
+  - 🚫 Don't extend sequence flows beyond the page, as this makes it harder to understand what the lines mean. Instead, use link events to connect points which are not on the same page or screen anymore.
+
 ## 4. Exercise 2 - Help the team
 
+Scenario:
+
+- You are a process analyst at a bustling tech company. The company is renowned for its innovative software solutions. Amidst the fast-paced environment, the team has been struggling with inefficiencies and miscommunications, largely due to the unclear documentation of business processes.
+- The latest project, a critical software update, faces delays and the root cause traces back to a poorly designed BPMN diagram that is hard to read and inconsistently modeled. Your task is to rescue the project from further delays.
+
+Task: optimize [exercise-2-help-team.bpmn](bpmn/exercise-2-help-team.bpmn)
+
+Mine practice: [exercise-2-help-team_mine.bpmn](bpmn/.)
+
+![exercise-2-help-team_mine](img/exercise-2-help-team_mine.png)
+
+Solution file: [exercise-2-help-team-solution.bpmn](bpmn/exercise-2-help-team-solution.bpmn)
+
 ## 5. Key Takeaways
+
+- Guidelines provide a framework and orientation to create clear, effective models.
+- Labeling elements will consistently inform the reader of the business semantics.
+- Naming conventions provide consistency, clarity, and effective communication.
+- Modeling symmetrically from left to right makes BPMN diagrams more intuitive and easier to understand.
 
 ---
 
