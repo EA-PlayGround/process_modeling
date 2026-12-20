@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Web Modeler" exporterVersion="b1f3017" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.7.0">
+  <bpmn:collaboration id="Collaboration_1eegcik" name="Exercise - Dog Grooming Service">
+    <bpmn:participant id="Participant_1x514f8" name="Dog grooming service" processRef="Process_0mkevwc" />
+    <bpmn:group id="Group_1rg6nz2" categoryValueRef="CategoryValue_07m9wq8" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_0mkevwc" name="Exercise - Updated" isExecutable="true">
+    <bpmn:task id="Activity_1rx8yb3" name="Brush dog&#39;s hair">
+      <bpmn:categoryValueRef>CategoryValue_07m9wq8</bpmn:categoryValueRef>
+      <bpmn:incoming>Flow_1bhxtc2</bpmn:incoming>
+      <bpmn:outgoing>Flow_1k3tbb0</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_1hwiw5e" name="Wash dog&#39;s hair">
+      <bpmn:categoryValueRef>CategoryValue_07m9wq8</bpmn:categoryValueRef>
+      <bpmn:incoming>Flow_1k3tbb0</bpmn:incoming>
+      <bpmn:outgoing>Flow_1r24njj</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Activity_0w5ad4q" name="Dry dog&#39;s&#10;hair">
+      <bpmn:categoryValueRef>CategoryValue_07m9wq8</bpmn:categoryValueRef>
+      <bpmn:incoming>Flow_1r24njj</bpmn:incoming>
+      <bpmn:outgoing>Flow_1huwp6m</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="Gateway_0js34yq" name="Haircut&#10;requested?">
+      <bpmn:incoming>Flow_1huwp6m</bpmn:incoming>
+      <bpmn:outgoing>Flow_0ocwv5y</bpmn:outgoing>
+      <bpmn:outgoing>Flow_1xnoozi</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Gateway_1dxu51c">
+      <bpmn:incoming>Flow_1xnoozi</bpmn:incoming>
+      <bpmn:incoming>Flow_05xiv9y</bpmn:incoming>
+      <bpmn:outgoing>Flow_0cred18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Activity_0jd25o9" name="Cut dog&#39;s hair">
+      <bpmn:incoming>Flow_0ocwv5y</bpmn:incoming>
+      <bpmn:outgoing>Flow_05xiv9y</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:startEvent id="StartEvent_1" name="Dog arrives">
+      <bpmn:outgoing>Flow_1bhxtc2</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:endEvent id="Event_0i90k7q" name="Dog is groomed">
+      <bpmn:incoming>Flow_0cred18</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1bhxtc2" sourceRef="StartEvent_1" targetRef="Activity_1rx8yb3" />
+    <bpmn:sequenceFlow id="Flow_1k3tbb0" sourceRef="Activity_1rx8yb3" targetRef="Activity_1hwiw5e">
+      <bpmn:categoryValueRef>CategoryValue_07m9wq8</bpmn:categoryValueRef>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1r24njj" sourceRef="Activity_1hwiw5e" targetRef="Activity_0w5ad4q">
+      <bpmn:categoryValueRef>CategoryValue_07m9wq8</bpmn:categoryValueRef>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_1huwp6m" sourceRef="Activity_0w5ad4q" targetRef="Gateway_0js34yq" />
+    <bpmn:sequenceFlow id="Flow_0ocwv5y" name="Yes" sourceRef="Gateway_0js34yq" targetRef="Activity_0jd25o9" />
+    <bpmn:sequenceFlow id="Flow_1xnoozi" name="No" sourceRef="Gateway_0js34yq" targetRef="Gateway_1dxu51c" />
+    <bpmn:sequenceFlow id="Flow_05xiv9y" sourceRef="Activity_0jd25o9" targetRef="Gateway_1dxu51c" />
+    <bpmn:sequenceFlow id="Flow_0cred18" sourceRef="Gateway_1dxu51c" targetRef="Event_0i90k7q" />
+    <bpmn:subProcess id="Activity_05wfavu" triggeredByEvent="true">
+      <bpmn:startEvent id="Event_0qdepre" name="Customer requests nail trim">
+        <bpmn:outgoing>Flow_1ncfima</bpmn:outgoing>
+        <bpmn:messageEventDefinition id="MessageEventDefinition_11xaxu7" />
+      </bpmn:startEvent>
+      <bpmn:task id="Activity_0uz35dg" name="Trim dog&#39;s nails">
+        <bpmn:incoming>Flow_1ncfima</bpmn:incoming>
+        <bpmn:outgoing>Flow_1vn1n8h</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:sequenceFlow id="Flow_1ncfima" sourceRef="Event_0qdepre" targetRef="Activity_0uz35dg" />
+      <bpmn:endEvent id="Event_0yvne6e" name="Nail trim completed">
+        <bpmn:incoming>Flow_1vn1n8h</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_1vn1n8h" sourceRef="Activity_0uz35dg" targetRef="Event_0yvne6e" />
+    </bpmn:subProcess>
+  </bpmn:process>
+  <bpmn:category id="Category_0ecfa4t">
+    <bpmn:categoryValue id="CategoryValue_07m9wq8" value="Basic grooming services" />
+  </bpmn:category>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_1eegcik">
+      <bpmndi:BPMNShape id="Participant_1x514f8_di" bpmnElement="Participant_1x514f8" isHorizontal="true">
+        <dc:Bounds x="110" y="-70" width="1120" height="530" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1rx8yb3_di" bpmnElement="Activity_1rx8yb3">
+        <dc:Bounds x="310" y="60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_1hwiw5e_di" bpmnElement="Activity_1hwiw5e">
+        <dc:Bounds x="470" y="60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0w5ad4q_di" bpmnElement="Activity_0w5ad4q">
+        <dc:Bounds x="630" y="60" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_0js34yq_di" bpmnElement="Gateway_0js34yq" isMarkerVisible="true">
+        <dc:Bounds x="795" y="75" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="792" y="38" width="56" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_1dxu51c_di" bpmnElement="Gateway_1dxu51c" isMarkerVisible="true">
+        <dc:Bounds x="1015" y="75" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0jd25o9_di" bpmnElement="Activity_0jd25o9">
+        <dc:Bounds x="880" y="150" width="100" height="80" />
+        <bpmndi:BPMNLabel />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="_BPMNShape_StartEvent_2" bpmnElement="StartEvent_1">
+        <dc:Bounds x="202" y="82" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="192" y="125" width="57" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0i90k7q_di" bpmnElement="Event_0i90k7q">
+        <dc:Bounds x="1132" y="82" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1111" y="125" width="78" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_150jbq0_di" bpmnElement="Activity_05wfavu" isExpanded="true">
+        <dc:Bounds x="270" y="230" width="360" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0v8byeb_di" bpmnElement="Event_0qdepre">
+        <dc:Bounds x="310" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="287" y="355" width="84" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Activity_0uz35dg_di" bpmnElement="Activity_0uz35dg">
+        <dc:Bounds x="400" y="290" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Event_0yvne6e_di" bpmnElement="Event_0yvne6e">
+        <dc:Bounds x="562" y="312" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="555" y="355" width="51" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1ncfima_di" bpmnElement="Flow_1ncfima">
+        <di:waypoint x="346" y="330" />
+        <di:waypoint x="400" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1vn1n8h_di" bpmnElement="Flow_1vn1n8h">
+        <di:waypoint x="500" y="330" />
+        <di:waypoint x="562" y="330" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1bhxtc2_di" bpmnElement="Flow_1bhxtc2">
+        <di:waypoint x="238" y="100" />
+        <di:waypoint x="310" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1k3tbb0_di" bpmnElement="Flow_1k3tbb0">
+        <di:waypoint x="410" y="100" />
+        <di:waypoint x="470" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1r24njj_di" bpmnElement="Flow_1r24njj">
+        <di:waypoint x="570" y="100" />
+        <di:waypoint x="630" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1huwp6m_di" bpmnElement="Flow_1huwp6m">
+        <di:waypoint x="730" y="100" />
+        <di:waypoint x="795" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0ocwv5y_di" bpmnElement="Flow_0ocwv5y">
+        <di:waypoint x="820" y="125" />
+        <di:waypoint x="820" y="190" />
+        <di:waypoint x="880" y="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="826" y="153" width="19" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_1xnoozi_di" bpmnElement="Flow_1xnoozi">
+        <di:waypoint x="845" y="100" />
+        <di:waypoint x="1015" y="100" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="850" y="82" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_05xiv9y_di" bpmnElement="Flow_05xiv9y">
+        <di:waypoint x="980" y="190" />
+        <di:waypoint x="1040" y="190" />
+        <di:waypoint x="1040" y="125" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_0cred18_di" bpmnElement="Flow_0cred18">
+        <di:waypoint x="1065" y="100" />
+        <di:waypoint x="1132" y="100" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Group_1rg6nz2_di" bpmnElement="Group_1rg6nz2">
+        <dc:Bounds x="280" y="0" width="480" height="190" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="483" y="7" width="76" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
