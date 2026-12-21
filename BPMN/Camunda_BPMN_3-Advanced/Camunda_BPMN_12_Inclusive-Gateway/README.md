@@ -6,7 +6,10 @@
   - [3. Adding a Default Flow](#3-adding-a-default-flow)
   - [4. Merging with a Converging Inclusive Gateway](#4-merging-with-a-converging-inclusive-gateway)
   - [5. Exercise - Flight booking scenario](#5-exercise---flight-booking-scenario)
-  - [6. Fixe the process: Inclusive gateway challenge](#6-fixe-the-process-inclusive-gateway-challenge)
+  - [6. Fix the process: Inclusive gateway challenge](#6-fix-the-process-inclusive-gateway-challenge)
+    - [Step 1: Choose the correct gateway](#step-1-choose-the-correct-gateway)
+    - [Step 2: Synchronize the process](#step-2-synchronize-the-process)
+    - [Step 3: When does the process continue?](#step-3-when-does-the-process-continue)
   - [7. Takeaways](#7-takeaways)
 
 ## 1. Introduction to the Inclusive Gateway
@@ -92,10 +95,72 @@ The tasks are:
 1. Redesign the process using an **inclusive gateway**
 2. Add a **default flow** fro when no add-ons are selected
 
-## 6. Fixe the process: Inclusive gateway challenge
+BPMN file: [flight-booking.bpmn](bpmn/flight-booking.bpmn)
+
+![flight-booking](img/flight-booking.png)
+
+Elements explanation:
+
+- Flight booking started: the process begins when a customer initiates a flight booking
+- Choose flight: the customer selects their desired flight.
+- Choose add-ons: the customer is presented with options to add a meal, extra luggage, and priority boarding.
+- Inclusive gateway: an inclusive gateway labeled "Add-ons selected?" is used to manage the selection of add-ons.
+- Path one: Meal: If the meal option is selected, the task "Add meal to booking" is executed, followed by an end event "Meal added".
+- Path two: Extra Luggage: If extra luggage option is selected, the task "Add extra luggage to booking" is executed, followed by an end event "Luggage added".
+- Path three: Meal: If priority boarding option is selected, the task "Add priority boarding to booking" is executed, followed by an end event "Priority boarding added".
+- Path four: Default path: If no add-ons are selected, the process follows the default path to an end event labeled "No add-ons selected".
+- Pay for flight: after handling the add-ons, the customer proceeds to the payment for the flight and any selected add-ons.
+- Flight booked: the process concludes with the flight booking confirmed.
+
+Key points of this process: 
+
+1. The inclusive gateway "Add-ons selected?" allows for multiple or no add-ons to be chosen.
+2. A clearly defined default flow ensures that the process handles scenarios where no add-ons are selected.
+3. The subprocess encapsulates the add-ons logic, simplifying the main process and making it more modular.
+
+> Inclusive Gateway allows multiple add-ons to run independently and merge safely.
+
+## 6. Fix the process: Inclusive gateway challenge
+
+You're troubleshooting an e-commerce checkout process. Customers can select optional add-ons before placing an order, but something's wrong with how the flow behaves.
+
+Your task: Identify and replace the incorrect gateways to ensure the process runs correctly.
+
+Goal: Choose the right gateway configuration so the process handles multiple, single, or no add-ons without errors.
+
+### Step 1: Choose the correct gateway
+
+Customers can add options like:
+
+- Gift wrapping
+- Expedited shipping
+- Personalized message
+
+Some pick one, some pick all, some pick none.
+
+Which gateway should you use to model this decision?
+
+Answer: Inclusive gateways evaluate each condition independently and can activate multiple paths when their conditions are true.
+
+### Step 2: Synchronize the process
+
+Each add-on runs as its own task. Before the system can process a payment, it needs to wait until all active add-ons have finished. Which gateway should you use to merge them safely?
+
+Answer: Converging inclusive gateway (Merge/Join). A converging inclusive gateway waits for all active paths to finish, or confirms that no other paths can still reach it before continuing. There's no need for a default flow here; the join automatically continues once conditions are met.
+
+### Step 3: When does the process continue?
+
+In a case where only "Gift wrapping" was selected, when does the converging inclusive gateway allow the process to continue?
+
+Answer: When the gift wrapping task is done, and no other active paths remain. The inclusive join completes when all active tokens have arrived or when no other active branches can reach it
 
 ## 7. Takeaways
 
+- Inclusive gateways (OR gateways) are used in BPMN to diverge the flow of multiple paths based on conditions.
+- Inclusive gateways can activate multiple paths simultaneously.
+- Using a default flow on diverging inclusive gateways ensures that your process continues even if no conditions are met.
+- Converging inclusive gateways merge incoming paths before the sequence flow continues.
+
 ---
 
-Last updated at 2026-12-20
+Last updated at 2026-12-21
